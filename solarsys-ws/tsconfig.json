@@ -19,5 +19,10 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true
   },
-  "files": []
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/main-app/tsconfig.app.json"
+    }
+  ]
 }
