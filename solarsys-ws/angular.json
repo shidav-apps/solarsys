@@ -4,6 +4,12 @@
   "cli": {
     "packageManager": "npm"
   },
+  "schematics": {
+    "@schematics/angular:application": {
+      "skipTests": true,
+      "fileNameStyleGuide": "2016"
+    }
+  },
   "newProjectRoot": "projects",
   "projects": {}
 }
