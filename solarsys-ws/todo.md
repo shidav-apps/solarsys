@@ -342,6 +342,9 @@ Step 7 verification notes:
 - Required Functions deployment APIs are pre-enabled in both projects,
   including Cloud Functions, Cloud Build, Artifact Registry, Cloud Run,
   Eventarc, Pub/Sub, Cloud Storage, and Firebase Extensions.
+- Foundational Firebase, Firebase Hosting, Identity Toolkit, Cloud APIs, and
+  Cloud Resource Manager APIs are also pre-enabled so the deployment identities
+  do not need permission to enable services.
 - Both deployment service accounts have no user-managed keys.
 - Both GitHub environments define `FIREBASE_PROJECT_ID`,
   `WORKLOAD_IDENTITY_PROVIDER`, and `DEPLOY_SERVICE_ACCOUNT` as non-secret
