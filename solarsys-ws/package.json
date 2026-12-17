@@ -12,8 +12,8 @@
     "kill": "kill-port 4000 4400 4500 5001 9099 9199 9229",
     "ci:build:dev": "npm run build:dev && npm --prefix functions run build",
     "ci:build:prod": "npm run build:prod && npm --prefix functions run build",
-    "deploy:dev": "firebase deploy --project dev --non-interactive",
-    "deploy:prod": "firebase deploy --project prod --non-interactive",
+    "deploy:dev": "firebase deploy --project dev --non-interactive --force",
+    "deploy:prod": "firebase deploy --project prod --non-interactive --force",
     "test": "ng test"
   },
   "private": true,

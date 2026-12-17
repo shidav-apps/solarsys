@@ -612,8 +612,8 @@ The scripts are defined in the root `package.json`:
 
 ```json
 {
-  "deploy:dev": "firebase deploy --project dev --non-interactive",
-  "deploy:prod": "firebase deploy --project prod --non-interactive"
+  "deploy:dev": "firebase deploy --project dev --non-interactive --force",
+  "deploy:prod": "firebase deploy --project prod --non-interactive --force"
 }
 ```
 
@@ -630,6 +630,9 @@ The scripts are defined in the root `package.json`:
 
 - `--non-interactive` prevents the automated workflow from waiting for answers
   that nobody can provide.
+- `--force` lets CI create the Functions artifact cleanup policy and apply
+  deletions without waiting for confirmation. A Function removed from source
+  can therefore also be removed from Firebase by the next deployment.
 - `firebase deploy` reads `firebase.json` and deploys the declared Hosting,
   Functions, Storage rules, and email/password Authentication configuration.
 - The development service account has permissions only in the development
