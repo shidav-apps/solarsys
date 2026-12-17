@@ -304,18 +304,40 @@ Step 6 verification notes:
 
 ## 7. Prepare secure GitHub deployment access
 
-- [ ] Create separate deployment identities for development and production.
-- [ ] Prefer GitHub Actions OpenID Connect/Workload Identity Federation over
+- [x] Create separate deployment identities for development and production.
+- [x] Prefer GitHub Actions OpenID Connect/Workload Identity Federation over
       storing long-lived service-account keys.
-- [ ] Grant each deployment identity only the Firebase and Google Cloud roles
+- [x] Grant each deployment identity only the Firebase and Google Cloud roles
       required by the resources deployed from `firebase.json`.
-- [ ] Create GitHub environments named `development` and `production`.
-- [ ] Store each project ID and any environment-specific deployment values in
+- [x] Create GitHub environments named `development` and `production`.
+- [x] Store each project ID and any environment-specific deployment values in
       the matching GitHub environment.
-- [ ] Restrict the production environment to the `deploy-prod` branch and add
-      required reviewers if production deployments need approval.
-- [ ] Confirm that no credentials, private keys, or sensitive runtime values
+- [x] Restrict the production environment to the `deploy-prod` branch. Manual
+      approval is intentionally disabled so production deploys automatically.
+- [x] Confirm that no credentials, private keys, or sensitive runtime values
       are committed to the repository.
+
+Step 7 verification notes:
+
+- Development deployer:
+  `github-deployer@solarsys-dev.iam.gserviceaccount.com`.
+- Production deployer:
+  `github-deployer@solarsys-prod.iam.gserviceaccount.com`.
+- Each project has its own `github-actions` Workload Identity Pool and
+  `solarsys` OIDC provider.
+- Providers accept only GitHub repository ID `1491313386`, organization ID
+  `212333886`, and the matching `deploy-dev` or `deploy-prod` branch.
+- Each deployer has product-scoped Hosting, Functions, Auth, Storage Rules,
+  API-key lookup, and service-usage roles. A one-permission custom role allows
+  the Firebase CLI to update the declared Auth configuration.
+- Each deployer can act only as its own project's default Functions runtime
+  service account.
+- Both deployment service accounts have no user-managed keys.
+- Both GitHub environments define `FIREBASE_PROJECT_ID`,
+  `WORKLOAD_IDENTITY_PROVIDER`, and `DEPLOY_SERVICE_ACCOUNT` as non-secret
+  environment variables and contain no environment secrets.
+- `development` allows only `deploy-dev`; `production` allows only
+  `deploy-prod`.
 
 ## 8. Add the GitHub Actions deployment workflow
 
