@@ -131,17 +131,46 @@
 
 ## 4. Add Angular environment configuration
 
-- [ ] Add development and production Angular environment files.
+- [ ] Define a typed environment model with:
+  - `name`: `local`, `dev`, or `prod`.
+  - `isLocal`: whether the application is running through the local
+    development configuration.
+  - `useEmulators`: whether local Firebase SDK instances should connect to the
+    Firebase Emulator Suite.
+  - `firebase`: the Firebase Web SDK configuration for the selected project.
+- [ ] Add three Angular environment files:
+  - Local: used by `ng serve`; uses the development Firebase project identity
+    and can connect the SDKs to local emulators.
+  - Development: used by the deployable development build; connects to
+    `solarsys-dev`.
+  - Production: used by the deployable production build; connects to
+    `solarsys-prod`.
 - [ ] Put each Firebase Web app's SDK configuration in its corresponding
-      environment file.
-- [ ] Configure Angular build configurations/file replacements so development
-      builds use the development Firebase project and production builds use the
-      production Firebase project.
+      environment file. Do not treat the public Web SDK configuration as a
+      server-side secret.
+- [ ] Configure Angular build configurations and file replacements for
+      `local`, `development`, and `production`.
+- [ ] Make `ng serve` use the `local` configuration by default.
+- [ ] Keep production as the default `ng build` configuration, while requiring
+      an explicit named script for a development deployment build.
 - [ ] Initialize the Firebase client SDK from the selected Angular environment.
-- [ ] Add build scripts with unambiguous names, such as `build:dev` and
-      `build:prod`.
-- [ ] Verify locally that each build connects only to its intended Firebase
-      project.
+- [ ] Connect Firebase SDK services to emulators only when
+      `environment.useEmulators` is true; do not silently fall back to remote
+      Firebase services.
+- [ ] Display the current non-sensitive environment name and local/emulator
+      status in the root app component.
+- [ ] Add unambiguous scripts:
+  - `start`: serve the local configuration.
+  - `build:dev`: build for `solarsys-dev`.
+  - `build:prod`: build for `solarsys-prod`.
+- [ ] Verify all three modes:
+  - The local build reports `local` and uses the configured emulator setting.
+  - The development build reports `dev` and contains only the
+    `solarsys-dev` Firebase configuration.
+  - The production build reports `prod` and contains only the
+    `solarsys-prod` Firebase configuration.
+- [ ] Confirm that all build outputs remain compatible with
+      `dist/main-app/browser` in `firebase.json`.
 
 ## 5. Enable email/password authentication
 
