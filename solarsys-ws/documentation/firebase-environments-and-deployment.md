@@ -33,8 +33,8 @@ solarsys/
 ```
 
 Important consequence: GitHub workflow files must remain under the repository
-root [`.github/workflows/`](../.github/workflows/), while workflow shell commands
-run from the [`solarsys-ws/`](../solarsys-ws/) workspace.
+root [`.github/workflows/`](../../.github/workflows/), while workflow shell commands
+run from the [`solarsys-ws/`](../) workspace.
 
 ## Environment model
 
@@ -59,37 +59,37 @@ Remote project data:
 
 The public Firebase Web SDK configurations live in:
 
-- [`environment.ts`](../solarsys-ws/projects/main-app/src/environments/environment.ts)
+- [`environment.ts`](../projects/main-app/src/environments/environment.ts)
   for local development.
-- [`environment.development.ts`](../solarsys-ws/projects/main-app/src/environments/environment.development.ts)
+- [`environment.development.ts`](../projects/main-app/src/environments/environment.development.ts)
   for remote development.
-- [`environment.production.ts`](../solarsys-ws/projects/main-app/src/environments/environment.production.ts)
+- [`environment.production.ts`](../projects/main-app/src/environments/environment.production.ts)
   for production.
 
 Firebase Web API keys and app identifiers are public client configuration, not
 server credentials. Private service-account keys, passwords, and production
 data must never be added to these files.
 
-[`environment.model.ts`](../solarsys-ws/projects/main-app/src/environments/environment.model.ts)
+[`environment.model.ts`](../projects/main-app/src/environments/environment.model.ts)
 uses a discriminated type so deployable `dev` and `prod` environments cannot
-enable emulators. [`angular.json`](../solarsys-ws/angular.json) replaces the
+enable emulators. [`angular.json`](../angular.json) replaces the
 environment file for development and production builds. Production remains the
 default `ng build` configuration.
 
 ## Shared Firebase structure
 
-[`firebase.json`](../solarsys-ws/firebase.json) is the shared source of truth
+[`firebase.json`](../firebase.json) is the shared source of truth
 for both remote projects. It declares:
 
-- Second-generation Cloud Functions from [`functions/`](../solarsys-ws/functions/).
+- Second-generation Cloud Functions from [`functions/`](../functions/).
 - Firebase Hosting from `dist/main-app/browser`.
 - Single-page application rewrites to `index.html`.
-- Cloud Storage rules from [`storage.rules`](../solarsys-ws/storage.rules).
+- Cloud Storage rules from [`storage.rules`](../storage.rules).
 - Email/password Firebase Authentication.
 - Local Auth, Functions, and Storage emulators.
 
 The file contains no development or production project ID. Project selection is
-always explicit through [`.firebaserc`](../solarsys-ws/.firebaserc):
+always explicit through [`.firebaserc`](../.firebaserc):
 
 ```json
 {
@@ -109,7 +109,7 @@ until application-specific authorization rules are designed.
 ## Angular Firebase integration
 
 Reusable Firebase setup lives under
-[`projects/main-app/src/lib/firebase/`](../solarsys-ws/projects/main-app/src/lib/firebase/).
+[`projects/main-app/src/lib/firebase/`](../projects/main-app/src/lib/firebase/).
 It provides feature builders for Authentication, Functions, Storage, and
 Firestore.
 
@@ -123,7 +123,7 @@ Firestore support exists in the reusable layer but is not currently registered
 by the application.
 
 The authentication UI lives under
-[`projects/main-app/src/app/auth/`](../solarsys-ws/projects/main-app/src/app/auth/).
+[`projects/main-app/src/app/auth/`](../projects/main-app/src/app/auth/).
 It supports:
 
 - Email/password account creation.
@@ -136,7 +136,7 @@ Email/password Authentication is enabled in both remote projects.
 
 ## Cloud Functions
 
-[`functions/src/index.ts`](../solarsys-ws/functions/src/index.ts) sets global
+[`functions/src/index.ts`](../functions/src/index.ts) sets global
 Functions options:
 
 ```ts
@@ -193,7 +193,7 @@ The command:
 1. Clears stale Firebase emulator ports.
 2. Builds Functions.
 3. Starts Auth, Functions, and Storage emulators.
-4. Imports persisted data from [`emulator-data/`](../solarsys-ws/emulator-data/).
+4. Imports persisted data from [`emulator-data/`](../emulator-data/).
 5. Waits for each emulator to become ready.
 6. Runs the idempotent seed.
 7. Exports emulator state on shutdown.
@@ -220,10 +220,10 @@ currently use it.
 ### Emulator seeding
 
 Local Auth users are defined as a typed array in
-[`functions/src/seeding/emulator-users.ts`](../solarsys-ws/functions/src/seeding/emulator-users.ts).
+[`functions/src/seeding/emulator-users.ts`](../functions/src/seeding/emulator-users.ts).
 Do not duplicate fixture passwords in documentation.
 
-[`emulator-seed.ts`](../solarsys-ws/functions/src/seeding/emulator-seed.ts):
+[`emulator-seed.ts`](../functions/src/seeding/emulator-seed.ts):
 
 - Requires Auth and Storage emulator host variables.
 - Rejects execution when Google application credentials are present.
@@ -245,7 +245,7 @@ and CI behavior.
 
 ## Build and deployment commands
 
-Defined in [`solarsys-ws/package.json`](../solarsys-ws/package.json):
+Defined in [`package.json`](../package.json):
 
 | Command | Purpose |
 | ------- | ------- |
@@ -332,7 +332,7 @@ View the environments at:
 ### Workflow
 
 The single workflow is
-[`firebase-deploy.yml`](../.github/workflows/firebase-deploy.yml). It:
+[`firebase-deploy.yml`](../../.github/workflows/firebase-deploy.yml). It:
 
 1. Runs on pushes to `deploy-dev` and `deploy-prod`.
 2. Selects `development` or `production`.
@@ -494,7 +494,7 @@ Preserve these decisions unless the developer explicitly changes them:
 15. Do not commit credentials, service-account keys, remote passwords, or
     copied production data.
 16. Use `firebase-functions/params`, not legacy runtime config.
-17. Treat [`todo.md`](../solarsys-ws/todo.md) as the completed implementation
+17. Treat [`todo.md`](../todo.md) as the completed implementation
     history; use this document as the ongoing architecture reference.
 
 ## Completed outcome

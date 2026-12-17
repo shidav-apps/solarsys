@@ -2,4 +2,4 @@
 
 ## Documentation
 
-- [Firebase environments and deployment](documentation/firebase-environments-and-deployment.md)
+- [Firebase environments and deployment](solarsys-ws/documentation/firebase-environments-and-deployment.md)
