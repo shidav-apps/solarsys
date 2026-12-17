@@ -82,20 +82,52 @@
 
 ## 3. Keep both projects structurally identical
 
-- [ ] Review `firebase.json` as the shared source of truth for Hosting,
+- [x] Review `firebase.json` as the shared source of truth for Hosting,
       Functions, Storage, and Authentication configuration.
-- [ ] Review `storage.rules` and confirm that the same rules should be deployed
+- [x] Review `storage.rules` and confirm that the same rules should be deployed
       to both environments.
-- [ ] Confirm that environment-specific values are not hard-coded in
+- [x] Confirm that environment-specific values are not hard-coded in
       `firebase.json`, source code, or rules.
-- [ ] Define how Functions runtime configuration and secrets will be created
+- [x] Define how Functions runtime configuration and secrets will be created
       separately in each project.
-- [ ] Deploy the shared configuration to development with the explicit `dev`
-      project alias.
-- [ ] Deploy the same configuration to production with the explicit `prod`
-      project alias.
-- [ ] Verify in both Firebase projects that Hosting, Functions, Storage, and
+- [x] Deploy the shared Auth and Storage configuration to development with the
+      explicit `dev` project alias.
+- [x] Deploy the same Auth and Storage configuration to production with the
+      explicit `prod` project alias.
+- [x] Verify in both Firebase projects that Hosting, Functions, Storage, and
       Authentication have the expected structure.
+
+### Step 3 results
+
+- `firebase.json` remains the shared deployment configuration for both
+  environments and contains no project-specific values.
+- `storage.rules` denies all client reads and writes in both environments until
+  application-specific access rules are designed.
+- Both default Storage buckets are regional and located in `me-west1`:
+  - `solarsys-dev.firebasestorage.app`
+  - `solarsys-prod.firebasestorage.app`
+- Email/password Authentication and the shared Storage rules were deployed
+  successfully with:
+  - `npx -y firebase-tools@latest deploy --only storage,auth --project dev --non-interactive`
+  - `npx -y firebase-tools@latest deploy --only storage,auth --project prod --non-interactive`
+- Both projects have their default Hosting site:
+  - `https://solarsys-dev.web.app`
+  - `https://solarsys-prod.web.app`
+- Both Functions backends and required APIs are initialized. No functions are
+  deployed because the source currently exports no functions.
+- The global Functions region is explicitly set to `me-west1`; Functions in
+  this region must use 2nd gen triggers.
+- Hosting configuration has not been released yet because there is no Angular
+  build output in `dist/main-app/browser`. It will be deployed after the
+  Angular application and environment builds are configured.
+- Future Functions configuration must use `firebase-functions/params`:
+  - Use `defineSecret` for sensitive values and set each secret separately with
+    `npx -y firebase-tools@latest functions:secrets:set <NAME> --project dev`
+    and `--project prod`.
+  - Use typed parameter definitions such as `defineString` for non-secret
+    environment-specific values.
+  - Do not use legacy `functions.config()`; `firebase.json` enforces
+    `disallowLegacyRuntimeConfig`.
 
 ## 4. Add Angular environment configuration
 
