@@ -662,7 +662,7 @@ cannot display a successful deployment when one of the required steps failed.
 ## 9. Configure the promotion branches
 
 - [x] Create `deploy-dev` from `main`.
-- [ ] Create `deploy-prod` from `main`.
+- [x] Create `deploy-prod` from `main`.
 - [x] Keep `main`, `deploy-dev`, and `deploy-prod` unprotected for now.
 - [x] Do not require pull requests, approvals, or pre-merge status checks.
 - [x] Document the direct promotion flow.
@@ -707,16 +707,18 @@ development history without adding a separate hotfix process.
 Step 9 progress:
 
 - `deploy-dev` exists on GitHub and accepts direct pushes.
-- The first development deployment is being verified before `deploy-prod` is
-  created.
+- The first complete development deployment succeeded through GitHub Actions.
+- `deploy-prod` exists on GitHub and accepts direct pushes.
+- The first complete production deployment succeeded from the same commit that
+  was verified in development.
 
 ## 10. End-to-end verification
 
-- [ ] Merge a harmless test change into `deploy-dev` and confirm that only the
+- [x] Merge a harmless test change into `deploy-dev` and confirm that only the
       development Firebase project is deployed.
 - [ ] Verify development Hosting, Functions, Storage rules, and email/password
       authentication.
-- [ ] Promote the same commit to `deploy-prod` and confirm that only the
+- [x] Promote the same commit to `deploy-prod` and confirm that only the
       production Firebase project is deployed.
 - [ ] Verify production Hosting, Functions, Storage rules, and email/password
       authentication.
