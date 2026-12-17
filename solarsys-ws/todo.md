@@ -363,9 +363,11 @@ Step 7 verification notes:
 
 ### How `firebase-deploy.yml` works
 
-The workflow is stored at `.github/workflows/firebase-deploy.yml`. GitHub
-automatically recognizes YAML files in this directory as GitHub Actions
-workflows.
+The workflow is stored at the repository root in
+`.github/workflows/firebase-deploy.yml`. GitHub automatically recognizes YAML
+files in this directory as GitHub Actions workflows. The Angular/Firebase
+workspace is inside `solarsys-ws`, so workflow shell commands use that directory
+as their working directory.
 
 #### 1. Workflow and run names
 
@@ -445,6 +447,9 @@ jobs:
     name: Deploy to ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
     runs-on: ubuntu-latest
     environment: ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+    defaults:
+      run:
+        working-directory: solarsys-ws
 ```
 
 - `jobs` contains the work the workflow performs.
@@ -455,6 +460,8 @@ jobs:
 - `environment` selects the GitHub environment:
   - `deploy-dev` selects `development`.
   - `deploy-prod` selects `production`.
+- `defaults.run.working-directory` makes every `run` command execute inside the
+  `solarsys-ws` application workspace instead of the repository root.
 - Selecting the environment loads that environment's
   `FIREBASE_PROJECT_ID`, `WORKLOAD_IDENTITY_PROVIDER`, and
   `DEPLOY_SERVICE_ACCOUNT` variables.
@@ -484,16 +491,17 @@ jobs:
     node-version: 24
     cache: npm
     cache-dependency-path: |
-      package-lock.json
-      functions/package-lock.json
+      solarsys-ws/package-lock.json
+      solarsys-ws/functions/package-lock.json
 ```
 
 - `actions/setup-node` installs Node.js 24 on the temporary runner.
 - Node.js 24 matches the runtime declared by the Functions package.
 - `cache: npm` caches npm's downloaded package archive to make later workflow
   runs faster. It does not reuse an old `node_modules` directory.
-- Both lockfiles are included because the Angular application and Functions
-  package have separate dependency trees.
+- Both lockfiles are addressed from the repository root and included because
+  the Angular application and Functions package have separate dependency
+  trees.
 - If either lockfile changes, GitHub creates a new cache key instead of using an
   outdated dependency cache.
 
@@ -638,19 +646,48 @@ cannot display a successful deployment when one of the required steps failed.
 
 ## 9. Configure the promotion branches
 
-- [ ] Create `deploy-dev` from `main`.
-- [ ] Create `deploy-prod` from the intended production baseline.
-- [ ] Protect `main`, `deploy-dev`, and `deploy-prod` from accidental direct
-      pushes.
-- [ ] Require pull requests and successful checks before merging into the
-      deployment branches.
-- [ ] Document the promotion flow:
-  1. Develop and merge changes into `main`.
-  2. Merge `main` into `deploy-dev` to deploy and verify development.
-  3. Merge the verified commit from `main` into `deploy-prod` to deploy
-     production.
-- [ ] Decide and document how hotfixes made for production are merged back into
-      `main` to prevent branch drift.
+- [x] Create `deploy-dev` from `main`.
+- [ ] Create `deploy-prod` from `main`.
+- [x] Keep `main`, `deploy-dev`, and `deploy-prod` unprotected for now.
+- [x] Do not require pull requests, approvals, or pre-merge status checks.
+- [x] Document the direct promotion flow.
+
+Branch protection is intentionally not being added. The repository currently
+has one developer, and neither environment is serving a live production
+system. Deployment should remain quick and direct during this stage.
+
+### Deploy the latest `main` commit to development
+
+```bash
+git switch main
+git pull --ff-only
+git switch deploy-dev
+git merge main
+git push origin deploy-dev
+git switch main
+```
+
+Pushing `deploy-dev` starts `firebase-deploy.yml`, selects the `development`
+GitHub environment, and deploys to `solarsys-dev`.
+
+### Deploy the latest `main` commit to production
+
+```bash
+git switch main
+git pull --ff-only
+git switch deploy-prod
+git merge main
+git push origin deploy-prod
+git switch main
+```
+
+Pushing `deploy-prod` starts the same workflow, selects the `production`
+GitHub environment, and deploys to `solarsys-prod`. No pull request or approval
+is required.
+
+For now, fixes should be made on `main` and then merged into whichever
+deployment branch needs the fix. This keeps `main` as the source of the
+development history without adding a separate hotfix process.
 
 ## 10. End-to-end verification
 

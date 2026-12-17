@@ -21,6 +21,9 @@ jobs:
     name: Deploy to ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
     runs-on: ubuntu-latest
     environment: ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+    defaults:
+      run:
+        working-directory: solarsys-ws
 
     steps:
       - name: Check out repository
@@ -32,8 +35,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
+            solarsys-ws/package-lock.json
+            solarsys-ws/functions/package-lock.json
 
       - name: Install dependencies
         run: |
