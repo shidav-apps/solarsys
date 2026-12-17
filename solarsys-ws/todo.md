@@ -1,0 +1,148 @@
+# Firebase environments and deployment TODO
+
+## Target state
+
+- The repository has one shared Firebase configuration that can be deployed to
+  two Firebase projects with the same structure:
+  - Development: `solarsys-dev`
+  - Production: `solarsys-prod`
+- A push or merge to `deploy-dev` deploys to development.
+- A push or merge to `deploy-prod` deploys to production.
+- Development work is merged into `main`, then promoted by merging `main` into
+  the appropriate deployment branch.
+- Email/password authentication is enabled and verified in both projects.
+
+## 1. Prepare the Firebase projects
+
+- [ ] Confirm that `solarsys-dev` is the correct development Firebase project.
+- [ ] Create or identify the production Firebase project and record its project
+      ID.
+- [ ] Confirm that both projects use the same billing plan and Firebase region
+      requirements needed by Hosting, Functions, Storage, and Authentication.
+- [ ] Register a Web app in each Firebase project.
+- [ ] Record the non-secret Web SDK configuration for each app for later use by
+      the Angular environment configuration.
+
+## 2. Configure project aliases
+
+- [ ] Replace the single `default` project mapping in `.firebaserc` with
+      explicit `dev` and `prod` aliases.
+- [ ] Map `dev` to `solarsys-dev`.
+- [ ] Map `prod` to `solarsys-prod`.
+- [ ] Verify the aliases with
+      `npx -y firebase-tools@latest use --list`.
+- [ ] Avoid relying on a `default` alias in scripts and CI; always select the
+      target project explicitly.
+
+## 3. Keep both projects structurally identical
+
+- [ ] Review `firebase.json` as the shared source of truth for Hosting,
+      Functions, Storage, and Authentication configuration.
+- [ ] Review `storage.rules` and confirm that the same rules should be deployed
+      to both environments.
+- [ ] Confirm that environment-specific values are not hard-coded in
+      `firebase.json`, source code, or rules.
+- [ ] Define how Functions runtime configuration and secrets will be created
+      separately in each project.
+- [ ] Deploy the shared configuration to development with the explicit `dev`
+      project alias.
+- [ ] Deploy the same configuration to production with the explicit `prod`
+      project alias.
+- [ ] Verify in both Firebase projects that Hosting, Functions, Storage, and
+      Authentication have the expected structure.
+
+## 4. Add Angular environment configuration
+
+- [ ] Add development and production Angular environment files.
+- [ ] Put each Firebase Web app's SDK configuration in its corresponding
+      environment file.
+- [ ] Configure Angular build configurations/file replacements so development
+      builds use the development Firebase project and production builds use the
+      production Firebase project.
+- [ ] Initialize the Firebase client SDK from the selected Angular environment.
+- [ ] Add build scripts with unambiguous names, such as `build:dev` and
+      `build:prod`.
+- [ ] Verify locally that each build connects only to its intended Firebase
+      project.
+
+## 5. Enable email/password authentication
+
+- [ ] Keep `auth.providers.emailPassword` enabled in `firebase.json`.
+- [ ] Deploy the Auth configuration to development:
+      `npx -y firebase-tools@latest deploy --only auth --project dev`.
+- [ ] Deploy the Auth configuration to production:
+      `npx -y firebase-tools@latest deploy --only auth --project prod`.
+- [ ] Verify in each Firebase console that the Email/Password sign-in provider
+      is enabled.
+- [ ] Add the Firebase Authentication SDK to the Angular application.
+- [ ] Implement and test sign-up, sign-in, sign-out, authentication-state
+      restoration, and user-facing authentication errors.
+- [ ] Create separate test users in development and production; do not copy
+      production users or credentials into development.
+
+## 6. Prepare secure GitHub deployment access
+
+- [ ] Create separate deployment identities for development and production.
+- [ ] Prefer GitHub Actions OpenID Connect/Workload Identity Federation over
+      storing long-lived service-account keys.
+- [ ] Grant each deployment identity only the Firebase and Google Cloud roles
+      required by the resources deployed from `firebase.json`.
+- [ ] Create GitHub environments named `development` and `production`.
+- [ ] Store each project ID and any environment-specific deployment values in
+      the matching GitHub environment.
+- [ ] Restrict the production environment to the `deploy-prod` branch and add
+      required reviewers if production deployments need approval.
+- [ ] Confirm that no credentials, private keys, or sensitive runtime values
+      are committed to the repository.
+
+## 7. Add the GitHub Actions deployment workflow
+
+- [ ] Create `.github/workflows/firebase-deploy.yml`.
+- [ ] Trigger the workflow on pushes to `deploy-dev` and `deploy-prod`.
+- [ ] Map `deploy-dev` to the `development` GitHub environment, development
+      build, and development Firebase project.
+- [ ] Map `deploy-prod` to the `production` GitHub environment, production
+      build, and production Firebase project.
+- [ ] Install dependencies with `npm ci`.
+- [ ] Run the relevant tests before deployment.
+- [ ] Build Angular with the configuration matching the target environment.
+- [ ] Build the Functions package.
+- [ ] Authenticate to Google Cloud using the target environment's deployment
+      identity.
+- [ ] Deploy with `npx -y firebase-tools@latest deploy --project <project-id>`
+      so the target cannot depend on local Firebase CLI state.
+- [ ] Add per-environment concurrency so two deployments to the same Firebase
+      project cannot run at the same time.
+- [ ] Ensure a failed test, build, authentication, or deployment step fails the
+      workflow visibly.
+
+## 8. Configure the promotion branches
+
+- [ ] Create `deploy-dev` from `main`.
+- [ ] Create `deploy-prod` from the intended production baseline.
+- [ ] Protect `main`, `deploy-dev`, and `deploy-prod` from accidental direct
+      pushes.
+- [ ] Require pull requests and successful checks before merging into the
+      deployment branches.
+- [ ] Document the promotion flow:
+  1. Develop and merge changes into `main`.
+  2. Merge `main` into `deploy-dev` to deploy and verify development.
+  3. Merge the verified commit from `main` into `deploy-prod` to deploy
+     production.
+- [ ] Decide and document how hotfixes made for production are merged back into
+      `main` to prevent branch drift.
+
+## 9. End-to-end verification
+
+- [ ] Merge a harmless test change into `deploy-dev` and confirm that only the
+      development Firebase project is deployed.
+- [ ] Verify development Hosting, Functions, Storage rules, and email/password
+      authentication.
+- [ ] Promote the same commit to `deploy-prod` and confirm that only the
+      production Firebase project is deployed.
+- [ ] Verify production Hosting, Functions, Storage rules, and email/password
+      authentication.
+- [ ] Confirm that an intentional test or build failure prevents deployment.
+- [ ] Confirm that a workflow run from any other branch cannot deploy either
+      Firebase project.
+- [ ] Add deployment and rollback instructions to `README.md`.
