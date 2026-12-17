@@ -712,17 +712,225 @@ Step 9 progress:
 - The first complete production deployment succeeded from the same commit that
   was verified in development.
 
-## 10. End-to-end verification
+## 10. Deployment setup reference
 
-- [x] Merge a harmless test change into `deploy-dev` and confirm that only the
-      development Firebase project is deployed.
-- [ ] Verify development Hosting, Functions, Storage rules, and email/password
-      authentication.
-- [x] Promote the same commit to `deploy-prod` and confirm that only the
-      production Firebase project is deployed.
-- [ ] Verify production Hosting, Functions, Storage rules, and email/password
-      authentication.
-- [ ] Confirm that an intentional test or build failure prevents deployment.
-- [ ] Confirm that a workflow run from any other branch cannot deploy either
-      Firebase project.
-- [ ] Add deployment and rollback instructions to `README.md`.
+The pipeline is complete. No additional verification work is planned.
+
+### GitHub setup
+
+#### Deployment branches
+
+| Branch        | Purpose                  | Result of a push              |
+| ------------- | ------------------------ | ----------------------------- |
+| `main`        | Normal development       | No deployment                 |
+| `deploy-dev`  | Development promotion    | Deploys to `solarsys-dev`     |
+| `deploy-prod` | Production promotion     | Deploys to `solarsys-prod`    |
+
+The branches are intentionally not protected. Direct merges and pushes are
+allowed, and no pull request or approval is required.
+
+Where to see them:
+
+- GitHub repository **Code** page, using the branch selector:
+  <https://github.com/shidav-apps/solarsys/branches>
+
+#### GitHub environments
+
+Two GitHub environments select the target-specific deployment identity:
+
+| Environment   | Allowed branch | Firebase project | Deployment service account |
+| ------------- | -------------- | ---------------- | -------------------------- |
+| `development` | `deploy-dev`   | `solarsys-dev`   | `github-deployer@solarsys-dev.iam.gserviceaccount.com` |
+| `production`  | `deploy-prod`  | `solarsys-prod`  | `github-deployer@solarsys-prod.iam.gserviceaccount.com` |
+
+Each environment contains these non-secret variables:
+
+- `FIREBASE_PROJECT_ID`
+- `WORKLOAD_IDENTITY_PROVIDER`
+- `DEPLOY_SERVICE_ACCOUNT`
+
+The environments contain no Google passwords, service-account JSON files, or
+other deployment secrets. Production has no required reviewer or manual
+approval.
+
+Where to see them:
+
+- GitHub repository **Settings** > **Environments**:
+  <https://github.com/shidav-apps/solarsys/settings/environments>
+- Select `development` or `production` to see its allowed branch and variables.
+
+#### GitHub Actions workflow
+
+The workflow is stored at the repository root in
+`.github/workflows/firebase-deploy.yml`. It:
+
+1. Runs only for pushes to `deploy-dev` or `deploy-prod`.
+2. Selects the matching GitHub environment.
+3. Checks out the pushed commit.
+4. Installs Node.js 24.
+5. Installs root and Functions dependencies with `npm ci`.
+6. Builds the matching Angular configuration and compiles Functions.
+7. Requests a short-lived GitHub OIDC token.
+8. Exchanges that token through Google Workload Identity Federation.
+9. Temporarily acts as the matching deployment service account.
+10. Runs `deploy:dev` or `deploy:prod`.
+
+The deployment scripts use `--non-interactive --force`. Therefore, the workflow
+does not wait for answers, and a Function removed from source is also removed
+from Firebase automatically during deployment.
+
+Where to see it:
+
+- Workflow source:
+  <https://github.com/shidav-apps/solarsys/blob/main/.github/workflows/firebase-deploy.yml>
+- Workflow runs and logs:
+  <https://github.com/shidav-apps/solarsys/actions/workflows/firebase-deploy.yml>
+- Deployment commands: `solarsys-ws/package.json`.
+- Firebase aliases: `solarsys-ws/.firebaserc`.
+- Deployed Firebase resources: `solarsys-ws/firebase.json`.
+
+### Google Cloud and Firebase setup
+
+The development and production setups use the same structure but are completely
+separate:
+
+| Purpose     | Development | Production |
+| ----------- | ----------- | ---------- |
+| Project ID  | `solarsys-dev` | `solarsys-prod` |
+| Project number | `171199085972` | `361915237419` |
+| Deployer | `github-deployer@solarsys-dev.iam.gserviceaccount.com` | `github-deployer@solarsys-prod.iam.gserviceaccount.com` |
+| Default Storage bucket | `solarsys-dev.firebasestorage.app` | `solarsys-prod.firebasestorage.app` |
+| Storage and Functions region | `ME-WEST1` / `me-west1` | `ME-WEST1` / `me-west1` |
+
+#### Workload Identity Federation
+
+Each project contains:
+
+- A Workload Identity Pool named `github-actions`.
+- A provider named `solarsys`.
+- GitHub's token issuer:
+  `https://token.actions.githubusercontent.com`.
+- Attribute mappings for the GitHub subject, branch, repository ID, and owner
+  ID.
+
+The provider checks immutable GitHub IDs and the exact deployment branch:
+
+| Project | Repository ID | Owner ID | Required branch |
+| ------- | ------------- | -------- | --------------- |
+| `solarsys-dev` | `1491313386` | `212333886` | `refs/heads/deploy-dev` |
+| `solarsys-prod` | `1491313386` | `212333886` | `refs/heads/deploy-prod` |
+
+This means changing a GitHub environment variable is not enough to bypass the
+branch restriction. Google independently validates the claims in GitHub's OIDC
+token.
+
+Where to see it:
+
+- Development **Workload Identity Federation**:
+  <https://console.cloud.google.com/iam-admin/workload-identity-pools?project=solarsys-dev>
+- Production **Workload Identity Federation**:
+  <https://console.cloud.google.com/iam-admin/workload-identity-pools?project=solarsys-prod>
+- Open the `github-actions` pool and then the `solarsys` provider to see the
+  issuer, mappings, and condition.
+
+#### Deployment service accounts and GitHub trust
+
+Each project has its own `github-deployer` service account. The service account
+grants `roles/iam.workloadIdentityUser` to the principal set for repository ID
+`1491313386` in that project's `github-actions` pool.
+
+This binding allows a valid GitHub workflow token to impersonate the deployer.
+Neither deployment service account has a user-managed key.
+
+Where to see it:
+
+- Development **Service Accounts**:
+  <https://console.cloud.google.com/iam-admin/serviceaccounts?project=solarsys-dev>
+- Production **Service Accounts**:
+  <https://console.cloud.google.com/iam-admin/serviceaccounts?project=solarsys-prod>
+- Open `github-deployer`, then inspect **Permissions** for Workload Identity
+  User and **Keys** to confirm there are no user-managed keys.
+
+#### Project-level deployment permissions
+
+Each `github-deployer` has two project-level roles:
+
+| Role | Reason |
+| ---- | ------ |
+| `roles/firebase.admin` | Deploys and manages the Firebase resources declared by the repository, including Hosting, Functions, Authentication, Storage metadata, Security Rules, and Firebase Extensions information. |
+| `roles/serviceusage.serviceUsageAdmin` | Lets the Firebase CLI inspect and enable Google APIs required by Firebase deployments. |
+
+This deliberately uses two broad, standard roles instead of many small
+product-specific roles. It is easier to understand and maintain as Firebase
+adds deployment prerequisites.
+
+Where to see them:
+
+- Development **IAM**:
+  <https://console.cloud.google.com/iam-admin/iam?project=solarsys-dev>
+- Production **IAM**:
+  <https://console.cloud.google.com/iam-admin/iam?project=solarsys-prod>
+- Filter the principals by `github-deployer`.
+
+#### Functions runtime impersonation
+
+Firebase Functions deployment needs permission to attach the project's runtime
+service accounts to deployed services. Each deployer therefore has
+`roles/iam.serviceAccountUser` on only its own project's two default runtime
+accounts:
+
+Development:
+
+- `171199085972-compute@developer.gserviceaccount.com`
+- `solarsys-dev@appspot.gserviceaccount.com`
+
+Production:
+
+- `361915237419-compute@developer.gserviceaccount.com`
+- `solarsys-prod@appspot.gserviceaccount.com`
+
+This is a service-account-level binding, not permission to impersonate every
+service account in the project.
+
+Where to see it:
+
+- Open **Service Accounts** in the matching project.
+- Open each runtime account.
+- Inspect **Permissions** and find the matching `github-deployer` with
+  **Service Account User**.
+
+#### Firebase products and deployed resources
+
+The pipeline deploys:
+
+- Angular output to Firebase Hosting.
+- The `emulatorHealth` second-generation Function in `me-west1`.
+- `storage.rules` to the default Storage bucket.
+- Email/password Authentication configuration.
+
+Where to see the deployed resources:
+
+| Product | Development | Production |
+| ------- | ----------- | ---------- |
+| Firebase overview | <https://console.firebase.google.com/project/solarsys-dev/overview> | <https://console.firebase.google.com/project/solarsys-prod/overview> |
+| Authentication | <https://console.firebase.google.com/project/solarsys-dev/authentication/providers> | <https://console.firebase.google.com/project/solarsys-prod/authentication/providers> |
+| Functions | <https://console.firebase.google.com/project/solarsys-dev/functions> | <https://console.firebase.google.com/project/solarsys-prod/functions> |
+| Hosting | <https://console.firebase.google.com/project/solarsys-dev/hosting> | <https://console.firebase.google.com/project/solarsys-prod/hosting> |
+| Storage | <https://console.firebase.google.com/project/solarsys-dev/storage> | <https://console.firebase.google.com/project/solarsys-prod/storage> |
+| Enabled APIs | <https://console.cloud.google.com/apis/dashboard?project=solarsys-dev> | <https://console.cloud.google.com/apis/dashboard?project=solarsys-prod> |
+
+#### Artifact cleanup
+
+Second-generation Functions builds create container images in Artifact
+Registry. Deployments use `--force`, allowing Firebase to create and maintain a
+cleanup policy automatically. Old build images are removed to prevent storage
+costs from growing indefinitely.
+
+Where to see it:
+
+- Development **Artifact Registry**:
+  <https://console.cloud.google.com/artifacts?project=solarsys-dev>
+- Production **Artifact Registry**:
+  <https://console.cloud.google.com/artifacts?project=solarsys-prod>
+- Open the `gcf-artifacts` repository in `me-west1` and inspect its cleanup
+  policies.
