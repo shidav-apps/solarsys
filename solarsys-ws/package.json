@@ -8,7 +8,8 @@
     "build:dev": "ng build main-app --configuration development",
     "build:prod": "ng build main-app --configuration production",
     "watch": "ng build main-app --watch --configuration local",
-    "emulators": "npx -y firebase-tools@latest emulators:start --only auth,functions,storage",
+    "emulators": "npx -y firebase-tools@latest emulators:start --only auth,functions,storage --project dev",
+    "emulators:auth": "npx -y firebase-tools@latest emulators:start --only auth --project dev",
     "test": "ng test"
   },
   "private": true,

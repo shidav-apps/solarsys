@@ -211,18 +211,41 @@
 
 ## 5. Enable email/password authentication
 
-- [ ] Keep `auth.providers.emailPassword` enabled in `firebase.json`.
-- [ ] Deploy the Auth configuration to development:
+- [x] Keep `auth.providers.emailPassword` enabled in `firebase.json`.
+- [x] Deploy the Auth configuration to development:
       `npx -y firebase-tools@latest deploy --only auth --project dev`.
-- [ ] Deploy the Auth configuration to production:
+- [x] Deploy the Auth configuration to production:
       `npx -y firebase-tools@latest deploy --only auth --project prod`.
-- [ ] Verify in each Firebase console that the Email/Password sign-in provider
+- [x] Verify in each Firebase console that the Email/Password sign-in provider
       is enabled.
-- [ ] Add the Firebase Authentication SDK to the Angular application.
-- [ ] Implement and test sign-up, sign-in, sign-out, authentication-state
+- [x] Add the Firebase Authentication SDK to the Angular application.
+- [x] Implement and test sign-up, sign-in, sign-out, authentication-state
       restoration, and user-facing authentication errors.
-- [ ] Create separate test users in development and production; do not copy
+- [x] Create separate test users in development and production; do not copy
       production users or credentials into development.
+
+### Step 5 results
+
+- Added a standalone email/password authentication panel with validated email
+  and password fields.
+- Implemented account creation, sign-in, sign-out, and restored authentication
+  state through AngularFire.
+- Added explicit user-facing messages for validation, invalid credentials,
+  disabled users, unavailable providers, rate limiting, weak passwords, and
+  network failures. Unexpected failures are logged and surfaced without silent
+  fallback behavior.
+- Verified against the local Auth emulator:
+  - Created an emulator-only user.
+  - Confirmed the signed-in state survived an application reload.
+  - Confirmed sign-out and subsequent sign-in.
+  - Confirmed an incorrect password produces the expected visible error.
+- Use `npm run emulators:auth` for Auth-only local development.
+- `npm run emulators` targets the development project and starts Auth,
+  Functions, and Storage, but this machine must be upgraded to JDK 25 or later
+  before the full suite can start with Firebase CLI 16.
+- Separate remote test-user records were created through Firebase Console in
+  the development and production projects. Passwords were entered directly by
+  the user and were not exposed to or stored in the repository or chat.
 
 ## 6. Prepare secure GitHub deployment access
 
