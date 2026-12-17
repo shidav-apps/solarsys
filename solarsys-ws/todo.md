@@ -335,6 +335,9 @@ Step 7 verification notes:
   default runtime service accounts. Firebase Functions deployment requires the
   App Engine account even though the deployed v2 Functions run with the Compute
   account.
+- Both projects have a Firebase default Storage bucket in `ME-WEST1`:
+  `solarsys-dev.firebasestorage.app` and
+  `solarsys-prod.firebasestorage.app`.
 - Both deployment service accounts have no user-managed keys.
 - Both GitHub environments define `FIREBASE_PROJECT_ID`,
   `WORKLOAD_IDENTITY_PROVIDER`, and `DEPLOY_SERVICE_ACCOUNT` as non-secret
