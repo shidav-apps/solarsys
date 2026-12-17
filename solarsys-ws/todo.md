@@ -131,46 +131,71 @@
 
 ## 4. Add Angular environment configuration
 
-- [ ] Define a typed environment model with:
+- [x] Define a typed environment model with:
   - `name`: `local`, `dev`, or `prod`.
   - `isLocal`: whether the application is running through the local
     development configuration.
   - `useEmulators`: whether local Firebase SDK instances should connect to the
     Firebase Emulator Suite.
   - `firebase`: the Firebase Web SDK configuration for the selected project.
-- [ ] Add three Angular environment files:
+- [x] Add three Angular environment files:
   - Local: used by `ng serve`; uses the development Firebase project identity
     and can connect the SDKs to local emulators.
   - Development: used by the deployable development build; connects to
     `solarsys-dev`.
   - Production: used by the deployable production build; connects to
     `solarsys-prod`.
-- [ ] Put each Firebase Web app's SDK configuration in its corresponding
+- [x] Put each Firebase Web app's SDK configuration in its corresponding
       environment file. Do not treat the public Web SDK configuration as a
       server-side secret.
-- [ ] Configure Angular build configurations and file replacements for
+- [x] Configure Angular build configurations and file replacements for
       `local`, `development`, and `production`.
-- [ ] Make `ng serve` use the `local` configuration by default.
-- [ ] Keep production as the default `ng build` configuration, while requiring
+- [x] Make `ng serve` use the `local` configuration by default.
+- [x] Keep production as the default `ng build` configuration, while requiring
       an explicit named script for a development deployment build.
-- [ ] Initialize the Firebase client SDK from the selected Angular environment.
-- [ ] Connect Firebase SDK services to emulators only when
+- [x] Initialize the Firebase client SDK from the selected Angular environment.
+- [x] Connect Firebase SDK services to emulators only when
       `environment.useEmulators` is true; do not silently fall back to remote
       Firebase services.
-- [ ] Display the current non-sensitive environment name and local/emulator
+- [x] Display the current non-sensitive environment name and local/emulator
       status in the root app component.
-- [ ] Add unambiguous scripts:
+- [x] Add unambiguous scripts:
   - `start`: serve the local configuration.
   - `build:dev`: build for `solarsys-dev`.
   - `build:prod`: build for `solarsys-prod`.
-- [ ] Verify all three modes:
+- [x] Verify all three modes:
   - The local build reports `local` and uses the configured emulator setting.
   - The development build reports `dev` and contains only the
     `solarsys-dev` Firebase configuration.
   - The production build reports `prod` and contains only the
     `solarsys-prod` Firebase configuration.
-- [ ] Confirm that all build outputs remain compatible with
+- [x] Confirm that all build outputs remain compatible with
       `dist/main-app/browser` in `firebase.json`.
+
+### Step 4 results
+
+- Installed the modular Firebase Web SDK.
+- Added a typed discriminated environment model that prevents deployable
+  `dev` and `prod` configurations from enabling emulators.
+- Added:
+  - `environment.ts` for local development using the `solarsys-dev` identity
+    with Auth and Storage emulators enabled.
+  - `environment.development.ts` for remote `solarsys-dev`.
+  - `environment.production.ts` for remote `solarsys-prod`.
+- Added Angular DI providers for the Firebase app, Authentication, and Storage.
+- Added local Auth and Storage emulator configuration on ports `9099` and
+  `9199`. Start them with `npm run emulators`.
+- `npm start` serves the `local` configuration.
+- `npm run build:dev` builds the remote development configuration.
+- `npm run build:prod` builds the production configuration.
+- The root component displays the selected environment, local status, and
+  emulator status.
+- Local, development, and production builds all passed. Bundle inspection
+  confirmed that development contains only the `solarsys-dev` identity and
+  production contains only the `solarsys-prod` identity.
+- A browser runtime check confirmed that the local app displays `local`,
+  reports local mode, and reports emulators enabled.
+- All build modes output to `dist/main-app/browser`, matching Firebase Hosting.
 
 ## 5. Enable email/password authentication
 

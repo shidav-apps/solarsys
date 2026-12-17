@@ -3,9 +3,12 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "ng serve main-app --configuration local",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development",
+    "build:dev": "ng build main-app --configuration development",
+    "build:prod": "ng build main-app --configuration production",
+    "watch": "ng build main-app --watch --configuration local",
+    "emulators": "npx -y firebase-tools@latest emulators:start --only auth,storage",
     "test": "ng test"
   },
   "private": true,
@@ -17,6 +20,7 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "firebase": "^13.5.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -23,6 +23,6 @@
   "references": [
     {
       "path": "./projects/main-app/tsconfig.app.json"
-    },
+    }
   ]
 }

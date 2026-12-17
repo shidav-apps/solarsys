@@ -7,6 +7,12 @@
 <!-- * * * * * * * to get started with your project! * * * * * * * -->
 <!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
 
+<aside class="environment-status" [attr.data-environment]="environment.name">
+  <strong>Environment: {{ environment.name }}</strong>
+  <span>Local: {{ environment.isLocal ? 'yes' : 'no' }}</span>
+  <span>Firebase emulators: {{ environment.useEmulators ? 'enabled' : 'disabled' }}</span>
+</aside>
+
 <style>
   :host {
     --bright-blue: oklch(51.01% 0.274 263.83);
