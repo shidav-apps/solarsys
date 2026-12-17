@@ -327,11 +327,10 @@ Step 7 verification notes:
   `solarsys` OIDC provider.
 - Providers accept only GitHub repository ID `1491313386`, organization ID
   `212333886`, and the matching `deploy-dev` or `deploy-prod` branch.
-- Each deployer has product-scoped Hosting, Functions, Auth, Storage Rules,
-  Firebase Storage metadata viewer, API-key lookup, and service-usage roles.
-  Each deployer also has Cloud Storage Bucket Viewer directly on its own default
-  bucket. A one-permission custom role allows the Firebase CLI to update the
-  declared Auth configuration.
+- Each deployer has the standard `roles/firebase.admin` role for the Firebase
+  deployment surface and `roles/serviceusage.serviceUsageAdmin` so the Firebase
+  CLI can manage required APIs. This deliberately replaces the brittle set of
+  separate product roles and bucket bindings.
 - Each deployer can act only as its own project's Compute and App Engine
   default runtime service accounts. Firebase Functions deployment requires the
   App Engine account even though the deployed v2 Functions run with the Compute
@@ -343,8 +342,8 @@ Step 7 verification notes:
   including Cloud Functions, Cloud Build, Artifact Registry, Cloud Run,
   Eventarc, Pub/Sub, Cloud Storage, and Firebase Extensions.
 - Foundational Firebase, Firebase Hosting, Identity Toolkit, Cloud APIs, and
-  Cloud Resource Manager APIs are also pre-enabled so the deployment identities
-  do not need permission to enable services.
+  Cloud Resource Manager APIs are also pre-enabled. Service Usage Admin allows
+  the deployment identities to handle future required Firebase API activation.
 - Both deployment service accounts have no user-managed keys.
 - Both GitHub environments define `FIREBASE_PROJECT_ID`,
   `WORKLOAD_IDENTITY_PROVIDER`, and `DEPLOY_SERVICE_ACCOUNT` as non-secret
