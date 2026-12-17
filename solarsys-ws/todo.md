@@ -339,6 +339,9 @@ Step 7 verification notes:
 - Both projects have a Firebase default Storage bucket in `ME-WEST1`:
   `solarsys-dev.firebasestorage.app` and
   `solarsys-prod.firebasestorage.app`.
+- Required Functions deployment APIs are pre-enabled in both projects,
+  including Cloud Functions, Cloud Build, Artifact Registry, Cloud Run,
+  Eventarc, Pub/Sub, Cloud Storage, and Firebase Extensions.
 - Both deployment service accounts have no user-managed keys.
 - Both GitHub environments define `FIREBASE_PROJECT_ID`,
   `WORKLOAD_IDENTITY_PROVIDER`, and `DEPLOY_SERVICE_ACCOUNT` as non-secret
