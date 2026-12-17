@@ -328,8 +328,9 @@ Step 7 verification notes:
 - Providers accept only GitHub repository ID `1491313386`, organization ID
   `212333886`, and the matching `deploy-dev` or `deploy-prod` branch.
 - Each deployer has product-scoped Hosting, Functions, Auth, Storage Rules,
-  API-key lookup, and service-usage roles. A one-permission custom role allows
-  the Firebase CLI to update the declared Auth configuration.
+  Storage metadata viewer, API-key lookup, and service-usage roles. A
+  one-permission custom role allows the Firebase CLI to update the declared Auth
+  configuration.
 - Each deployer can act only as its own project's Compute and App Engine
   default runtime service accounts. Firebase Functions deployment requires the
   App Engine account even though the deployed v2 Functions run with the Compute
