@@ -341,24 +341,300 @@ Step 7 verification notes:
 
 ## 8. Add the GitHub Actions deployment workflow
 
-- [ ] Create `.github/workflows/firebase-deploy.yml`.
-- [ ] Trigger the workflow on pushes to `deploy-dev` and `deploy-prod`.
-- [ ] Map `deploy-dev` to the `development` GitHub environment, development
+- [x] Create `.github/workflows/firebase-deploy.yml`.
+- [x] Trigger the workflow on pushes to `deploy-dev` and `deploy-prod`.
+- [x] Map `deploy-dev` to the `development` GitHub environment, development
       build, and development Firebase project.
-- [ ] Map `deploy-prod` to the `production` GitHub environment, production
+- [x] Map `deploy-prod` to the `production` GitHub environment, production
       build, and production Firebase project.
-- [ ] Install dependencies with `npm ci`.
-- [ ] Run the relevant tests before deployment.
-- [ ] Build Angular with the configuration matching the target environment.
-- [ ] Build the Functions package.
-- [ ] Authenticate to Google Cloud using the target environment's deployment
+- [x] Install root and Functions dependencies with `npm ci`.
+- [x] Use the environment-specific Angular and Functions builds as the current
+      pre-deployment checks. No automated test target or test files exist yet.
+- [x] Build Angular with the configuration matching the target environment.
+- [x] Build the Functions package.
+- [x] Authenticate to Google Cloud using the target environment's deployment
       identity.
-- [ ] Deploy through the root `deploy:dev` or `deploy:prod` script so GitHub
+- [x] Deploy through the root `deploy:dev` or `deploy:prod` script so GitHub
       Actions uses the pinned Firebase CLI and an explicit project alias.
-- [ ] Add per-environment concurrency so two deployments to the same Firebase
+- [x] Add per-environment concurrency so two deployments to the same Firebase
       project cannot run at the same time.
-- [ ] Ensure a failed test, build, authentication, or deployment step fails the
+- [x] Ensure a failed check, build, authentication, or deployment step fails the
       workflow visibly.
+
+### How `firebase-deploy.yml` works
+
+The workflow is stored at `.github/workflows/firebase-deploy.yml`. GitHub
+automatically recognizes YAML files in this directory as GitHub Actions
+workflows.
+
+#### 1. Workflow and run names
+
+```yaml
+name: Deploy Firebase
+
+run-name: Deploy ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+```
+
+- `name` is the workflow name displayed in the GitHub **Actions** tab.
+- `run-name` is the name displayed for an individual execution.
+- `github.ref_name` contains the branch that started the workflow.
+- The expression checks whether the branch is `deploy-prod`.
+  - For `deploy-prod`, the run is named `Deploy production`.
+  - Otherwise, the run is named `Deploy development`.
+- The workflow can only be triggered by `deploy-dev` and `deploy-prod`, so the
+  `otherwise` case can only mean `deploy-dev`.
+
+#### 2. Branch triggers
+
+```yaml
+on:
+  push:
+    branches:
+      - deploy-dev
+      - deploy-prod
+```
+
+- `on` defines when GitHub starts the workflow.
+- `push` means the workflow starts after a commit is pushed to a matching
+  branch. Merging a pull request into one of these branches also counts as a
+  push.
+- Changes pushed to `main` do not deploy anything.
+- A push to `deploy-dev` starts a development deployment.
+- A push to `deploy-prod` starts a production deployment.
+
+#### 3. Workflow permissions
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+```
+
+- `contents: read` allows the workflow to read and check out the repository.
+  It does not allow the workflow to modify the repository.
+- `id-token: write` allows GitHub to create a short-lived OIDC identity token
+  for this workflow run.
+- The OIDC token is presented to Google Cloud during authentication. Google
+  checks the repository, owner, and branch before allowing the workflow to act
+  as the matching deployment service account.
+- This is why no service-account JSON key or Google password is stored in
+  GitHub.
+
+#### 4. Deployment concurrency
+
+```yaml
+concurrency:
+  group: firebase-${{ github.ref_name }}
+  cancel-in-progress: false
+```
+
+- A concurrency group prevents two runs in the same group from deploying at
+  the same time.
+- A development run uses the group `firebase-deploy-dev`.
+- A production run uses the group `firebase-deploy-prod`.
+- Development and production can run independently because they use different
+  groups and different Firebase projects.
+- `cancel-in-progress: false` means a newer deployment waits for an active
+  deployment instead of cancelling it halfway through.
+
+#### 5. The deployment job
+
+```yaml
+jobs:
+  deploy:
+    name: Deploy to ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+```
+
+- `jobs` contains the work the workflow performs.
+- This workflow has one job with the internal ID `deploy`.
+- `name` gives that job a readable name in GitHub.
+- `runs-on: ubuntu-latest` asks GitHub to create a temporary Linux machine for
+  the job. GitHub deletes that machine after the job finishes.
+- `environment` selects the GitHub environment:
+  - `deploy-dev` selects `development`.
+  - `deploy-prod` selects `production`.
+- Selecting the environment loads that environment's
+  `FIREBASE_PROJECT_ID`, `WORKLOAD_IDENTITY_PROVIDER`, and
+  `DEPLOY_SERVICE_ACCOUNT` variables.
+- GitHub also applies the environment's branch restriction before the job can
+  use it.
+
+#### 6. Check out the repository
+
+```yaml
+- name: Check out repository
+  uses: actions/checkout@v7
+```
+
+- A new GitHub runner starts without the SolarSys source code.
+- `actions/checkout` downloads the exact commit that triggered the workflow.
+- Later `npm` and Firebase commands therefore operate on the commit being
+  deployed.
+- This step must run before Google authentication because the authentication
+  action writes its temporary credential file into the checked-out workspace.
+
+#### 7. Set up Node.js and npm caching
+
+```yaml
+- name: Set up Node.js
+  uses: actions/setup-node@v7
+  with:
+    node-version: 24
+    cache: npm
+    cache-dependency-path: |
+      package-lock.json
+      functions/package-lock.json
+```
+
+- `actions/setup-node` installs Node.js 24 on the temporary runner.
+- Node.js 24 matches the runtime declared by the Functions package.
+- `cache: npm` caches npm's downloaded package archive to make later workflow
+  runs faster. It does not reuse an old `node_modules` directory.
+- Both lockfiles are included because the Angular application and Functions
+  package have separate dependency trees.
+- If either lockfile changes, GitHub creates a new cache key instead of using an
+  outdated dependency cache.
+
+#### 8. Install exact dependencies
+
+```yaml
+- name: Install dependencies
+  run: |
+    npm ci
+    npm --prefix functions ci
+```
+
+- The first `npm ci` installs the root Angular and Firebase CLI dependencies.
+- `npm --prefix functions ci` runs `npm ci` inside the `functions` directory
+  and installs the Functions dependencies.
+- `npm ci` uses the exact versions recorded in each `package-lock.json`.
+- It fails if a lockfile does not agree with its `package.json`, which prevents
+  an uncertain dependency set from being deployed.
+- If either command fails, GitHub stops the job and does not authenticate or
+  deploy.
+
+#### 9. Build the correct environment
+
+```yaml
+- name: Build development
+  if: github.ref_name == 'deploy-dev'
+  run: npm run ci:build:dev
+
+- name: Build production
+  if: github.ref_name == 'deploy-prod'
+  run: npm run ci:build:prod
+```
+
+- `if` makes each step branch-specific.
+- A `deploy-dev` run executes only `ci:build:dev`.
+- A `deploy-prod` run executes only `ci:build:prod`.
+- Each script builds Angular with the matching Firebase client configuration
+  and then compiles the Functions TypeScript package.
+- There is currently no automated test target or test suite. These complete
+  builds are therefore the current pre-deployment checks.
+- Authentication happens only after a successful build, so invalid code never
+  receives deployment credentials.
+
+The scripts are defined in the root `package.json`:
+
+```json
+{
+  "ci:build:dev": "npm run build:dev && npm --prefix functions run build",
+  "ci:build:prod": "npm run build:prod && npm --prefix functions run build"
+}
+```
+
+#### 10. Authenticate to Google Cloud
+
+```yaml
+- name: Authenticate to Google Cloud
+  uses: google-github-actions/auth@v3
+  with:
+    project_id: ${{ vars.FIREBASE_PROJECT_ID }}
+    workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+    service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+```
+
+- `google-github-actions/auth` requests the OIDC token allowed by
+  `id-token: write`.
+- The three `vars` values come from the selected GitHub environment, not from
+  this file.
+- `project_id` identifies the target Google Cloud/Firebase project.
+- `workload_identity_provider` identifies the Google configuration that trusts
+  this GitHub repository and the matching deployment branch.
+- `service_account` identifies the development or production machine identity
+  the workflow wants to use.
+- Google independently validates the token before issuing short-lived
+  credentials.
+- The generated credentials exist only for this job and are removed after the
+  job. No permanent service-account key is used.
+- If the repository, owner, branch, provider, or service account does not
+  match Google's configuration, this step fails and deployment never runs.
+
+#### 11. Deploy the correct Firebase project
+
+```yaml
+- name: Deploy development
+  if: github.ref_name == 'deploy-dev'
+  run: npm run deploy:dev
+
+- name: Deploy production
+  if: github.ref_name == 'deploy-prod'
+  run: npm run deploy:prod
+```
+
+- A `deploy-dev` run executes only `deploy:dev`.
+- A `deploy-prod` run executes only `deploy:prod`.
+- The scripts use the repository's pinned Firebase CLI and explicit Firebase
+  aliases:
+
+```json
+{
+  "deploy:dev": "firebase deploy --project dev --non-interactive",
+  "deploy:prod": "firebase deploy --project prod --non-interactive"
+}
+```
+
+- The aliases are defined in `.firebaserc`:
+
+```json
+{
+  "projects": {
+    "dev": "solarsys-dev",
+    "prod": "solarsys-prod"
+  }
+}
+```
+
+- `--non-interactive` prevents the automated workflow from waiting for answers
+  that nobody can provide.
+- `firebase deploy` reads `firebase.json` and deploys the declared Hosting,
+  Functions, Storage rules, and email/password Authentication configuration.
+- The development service account has permissions only in the development
+  project, and the production service account has permissions only in the
+  production project.
+
+#### 12. Failure behavior
+
+GitHub runs steps from top to bottom. A normal command that returns an error
+stops the job immediately. Therefore:
+
+1. A dependency installation failure prevents the build.
+2. A build failure prevents authentication.
+3. An authentication failure prevents deployment.
+4. A Firebase deployment failure marks the entire workflow run as failed.
+
+There are no broad error handlers or `continue-on-error` settings, so GitHub
+cannot display a successful deployment when one of the required steps failed.
+
+#### Complete branch mapping
+
+| Pushed branch | GitHub environment | Build script        | Deploy script     | Firebase project |
+| ------------- | ------------------ | ------------------- | ----------------- | ---------------- |
+| `deploy-dev`  | `development`      | `ci:build:dev`      | `deploy:dev`      | `solarsys-dev`   |
+| `deploy-prod` | `production`       | `ci:build:prod`     | `deploy:prod`     | `solarsys-prod`  |
 
 ## 9. Configure the promotion branches
 

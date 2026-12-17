@@ -1,0 +1,64 @@
+name: Deploy Firebase
+
+run-name: Deploy ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+
+on:
+  push:
+    branches:
+      - deploy-dev
+      - deploy-prod
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: firebase-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'deploy-prod' && 'production' || 'development' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix functions ci
+
+      - name: Build development
+        if: github.ref_name == 'deploy-dev'
+        run: npm run ci:build:dev
+
+      - name: Build production
+        if: github.ref_name == 'deploy-prod'
+        run: npm run ci:build:prod
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.FIREBASE_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Deploy development
+        if: github.ref_name == 'deploy-dev'
+        run: npm run deploy:dev
+
+      - name: Deploy production
+        if: github.ref_name == 'deploy-prod'
+        run: npm run deploy:prod
