@@ -689,6 +689,12 @@ For now, fixes should be made on `main` and then merged into whichever
 deployment branch needs the fix. This keeps `main` as the source of the
 development history without adding a separate hotfix process.
 
+Step 9 progress:
+
+- `deploy-dev` exists on GitHub and accepts direct pushes.
+- The first development deployment is being verified before `deploy-prod` is
+  created.
+
 ## 10. End-to-end verification
 
 - [ ] Merge a harmless test change into `deploy-dev` and confirm that only the
