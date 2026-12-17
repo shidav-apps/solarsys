@@ -19,8 +19,6 @@ solarsys/
 ├── .github/
 │   └── workflows/
 │       └── firebase-deploy.yml
-├── documentation/
-│   └── firebase-environments-and-deployment.md
 └── solarsys-ws/
     ├── angular.json
     ├── firebase.json
