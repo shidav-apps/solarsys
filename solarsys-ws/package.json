@@ -8,7 +8,7 @@
     "build:dev": "ng build main-app --configuration development",
     "build:prod": "ng build main-app --configuration production",
     "watch": "ng build main-app --watch --configuration local",
-    "emulators": "npx -y firebase-tools@latest emulators:start --only auth,storage",
+    "emulators": "npx -y firebase-tools@latest emulators:start --only auth,functions,storage",
     "test": "ng test"
   },
   "private": true,
@@ -17,6 +17,7 @@
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
+    "@angular/fire": "^22.0.0",
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",

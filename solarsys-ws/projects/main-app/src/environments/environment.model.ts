@@ -2,6 +2,7 @@ import type { FirebaseOptions } from 'firebase/app';
 
 interface BaseEnvironment {
   readonly firebase: FirebaseOptions;
+  readonly firebaseFunctionsRegion: string;
 }
 
 export type AppEnvironment =

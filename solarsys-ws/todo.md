@@ -174,7 +174,7 @@
 
 ### Step 4 results
 
-- Installed the modular Firebase Web SDK.
+- Installed the modular Firebase Web SDK and AngularFire 22.
 - Added a typed discriminated environment model that prevents deployable
   `dev` and `prod` configurations from enabling emulators.
 - Added:
@@ -182,9 +182,21 @@
     with Auth and Storage emulators enabled.
   - `environment.development.ts` for remote `solarsys-dev`.
   - `environment.production.ts` for remote `solarsys-prod`.
-- Added Angular DI providers for the Firebase app, Authentication, and Storage.
-- Added local Auth and Storage emulator configuration on ports `9099` and
-  `9199`. Start them with `npm run emulators`.
+- Added reusable Firebase infrastructure under `src/lib/firebase` with feature
+  builders for Authentication, Storage, Firestore, and Functions.
+- The application selects Authentication, Functions, and Storage through
+  `provideFirebaseConfig`; unused Firebase products remain out of the bundle.
+- Emulator defaults are owned by the reusable Firebase layer:
+  - Authentication: `127.0.0.1:9099`
+  - Storage: `127.0.0.1:9199`
+  - Firestore: `127.0.0.1:8080`
+  - Functions: `127.0.0.1:5001`
+- Each feature builder accepts optional host and port overrides, while normal
+  application configuration only passes `environment.useEmulators`.
+- Functions use the `me-west1` region in local, development, and production
+  configurations.
+- Start the configured Auth, Functions, and Storage emulators with
+  `npm run emulators`.
 - `npm start` serves the `local` configuration.
 - `npm run build:dev` builds the remote development configuration.
 - `npm run build:prod` builds the production configuration.

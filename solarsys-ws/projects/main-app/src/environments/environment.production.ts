@@ -4,6 +4,7 @@ export const environment = {
   name: 'prod',
   isLocal: false,
   useEmulators: false,
+  firebaseFunctionsRegion: 'me-west1',
   firebase: {
     projectId: 'solarsys-prod',
     appId: '1:361915237419:web:1b5f5920ec8a77ea72966e',
