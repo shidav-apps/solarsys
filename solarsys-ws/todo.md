@@ -14,14 +14,49 @@
 
 ## 1. Prepare the Firebase projects
 
-- [ ] Confirm that `solarsys-dev` is the correct development Firebase project.
-- [ ] Create or identify the production Firebase project and record its project
+- [x] Confirm that `solarsys-dev` is the correct development Firebase project.
+- [x] Create or identify the production Firebase project and record its project
       ID.
-- [ ] Confirm that both projects use the same billing plan and Firebase region
+- [x] Confirm that both projects use the same billing plan and Firebase region
       requirements needed by Hosting, Functions, Storage, and Authentication.
-- [ ] Register a Web app in each Firebase project.
-- [ ] Record the non-secret Web SDK configuration for each app for later use by
+- [x] Register a Web app in each Firebase project.
+- [x] Record the non-secret Web SDK configuration for each app for later use by
       the Angular environment configuration.
+
+### Step 1 results
+
+- Both projects are active and use the Blaze billing plan.
+- Hosting and Authentication do not require a matching regional resource.
+- The existing development Storage bucket is in `me-west1` (Tel Aviv), and a
+  bucket location cannot be changed after provisioning. Provision the
+  production Storage bucket in `me-west1`.
+- Use `me-west1` for 2nd gen Functions that interact with Storage to avoid
+  unnecessary latency and network costs.
+- Development Web app: `Solarsys Dev Web`
+
+```json
+{
+  "projectId": "solarsys-dev",
+  "appId": "1:171199085972:web:f3e4f68d235eea8b88e381",
+  "storageBucket": "solarsys-dev.firebasestorage.app",
+  "apiKey": "AIzaSyAPUOrVtJn6buuJZzMI63u0axuwxSO5Y0Y",
+  "authDomain": "solarsys-dev.firebaseapp.com",
+  "messagingSenderId": "171199085972"
+}
+```
+
+- Production Web app: `Solarsys Prod Web`
+
+```json
+{
+  "projectId": "solarsys-prod",
+  "appId": "1:361915237419:web:1b5f5920ec8a77ea72966e",
+  "storageBucket": "solarsys-prod.firebasestorage.app",
+  "apiKey": "AIzaSyDmOEH_lrhJH5V9PZHkqPAntDvU3XECIkU",
+  "authDomain": "solarsys-prod.firebaseapp.com",
+  "messagingSenderId": "361915237419"
+}
+```
 
 ## 2. Configure project aliases
 
