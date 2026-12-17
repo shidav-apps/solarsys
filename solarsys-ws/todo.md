@@ -60,14 +60,25 @@
 
 ## 2. Configure project aliases
 
-- [ ] Replace the single `default` project mapping in `.firebaserc` with
+- [x] Replace the single `default` project mapping in `.firebaserc` with
       explicit `dev` and `prod` aliases.
-- [ ] Map `dev` to `solarsys-dev`.
-- [ ] Map `prod` to `solarsys-prod`.
-- [ ] Verify the aliases with
-      `npx -y firebase-tools@latest use --list`.
-- [ ] Avoid relying on a `default` alias in scripts and CI; always select the
+- [x] Map `dev` to `solarsys-dev`.
+- [x] Map `prod` to `solarsys-prod`.
+- [x] Verify the aliases and clear the active project with
+      `npx -y firebase-tools@latest use --clear`.
+- [x] Avoid relying on a `default` alias in scripts and CI; always select the
       target project explicitly.
+
+### Step 2 results
+
+- `.firebaserc` now maps `dev` to `solarsys-dev` and `prod` to
+  `solarsys-prod`.
+- The previous `default` alias was removed to prevent accidental deployments
+  to an implicit project.
+- The local active-project selection was cleared. Firebase commands must use
+  `--project dev` or `--project prod`.
+- Both aliases were verified by listing the registered Web app through each
+  alias.
 
 ## 3. Keep both projects structurally identical
 

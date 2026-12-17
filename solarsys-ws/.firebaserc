@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "solarsys-dev"
-  }
+    "dev": "solarsys-dev",
+    "prod": "solarsys-prod"
+  },
+  "targets": {},
+  "etags": {}
 }
