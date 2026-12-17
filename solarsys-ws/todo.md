@@ -247,7 +247,62 @@
   the development and production projects. Passwords were entered directly by
   the user and were not exposed to or stored in the repository or chat.
 
-## 6. Prepare secure GitHub deployment access
+## 6. Add local Firebase tooling and emulator workflow
+
+- [x] Install and pin `firebase-tools` as a root development dependency so npm
+      scripts and GitHub Actions use the repository version rather than a
+      globally installed or dynamically downloaded CLI.
+- [x] Install the local orchestration dependencies:
+  - `concurrently` to keep the Emulator Suite running while the seed task
+    executes.
+  - `wait-on` to delay seeding until each required emulator is listening.
+  - A TypeScript runner such as `tsx` in `functions` for the seed utility.
+- [x] Add one `srv` command that clears stale emulator ports, builds Functions,
+      starts Auth, Functions, and Storage with persisted data, and runs the
+      minimal idempotent seed after the emulators are ready.
+- [x] Create a root `emulator-data` baseline that can be imported on the first
+      normal `npm run srv` execution and updated when the emulators exit.
+- [x] Add an idempotent emulator seed utility under `functions/src/seeding`.
+- [x] Make the seed utility refuse to run unless the expected Firebase emulator
+      host environment variables are present.
+- [x] Seed only the minimum local records needed to use the application. Do not
+      include remote development or production passwords, service accounts, or
+      copied production data.
+- [x] Verify the installed Java runtime against the Firebase CLI requirement.
+- [x] If required, install JDK 25 or later and configure `JAVA_HOME` and `PATH`.
+- [x] Run `npm run srv` and verify:
+  - Functions compile before startup.
+  - Auth, Functions, and Storage become ready.
+  - Persisted emulator data is imported.
+  - Minimal seed data is added without duplicating existing records.
+  - Emulator data is exported on shutdown.
+- [x] Run `npm start` alongside `npm run srv` and verify the local Angular
+      application can create/sign in users and call Functions through the
+      emulators. Verify the Storage SDK reaches the Storage emulator and the
+      current deny-all rules are enforced.
+- [x] Add CI-oriented root scripts that use the pinned Firebase CLI:
+  - `ci:build:dev` and `ci:build:prod`.
+  - `deploy:dev` and `deploy:prod`, each with an explicit project alias and
+    non-interactive deployment.
+
+Step 6 verification notes:
+
+- Firebase CLI is pinned to `15.40.0`, the newest compatible major release for
+  AngularFire 22's declared Firebase CLI peer range. CLI 16 is not forced.
+- Java `27.0.1.1` is active, and the machine-level `JAVA_HOME` points to
+  `C:\Program Files\Java\jdk-27.0.1.1`.
+- The intentionally non-secret local user is `local-user@solarsys.test` with
+  password `local-password`.
+- `emulatorHealth` returned `{ "status": "ok" }` through the Functions
+  emulator, and the Storage emulator loaded and enforced `storage.rules`.
+- `ci:build:dev` and `ci:build:prod` both compile the Angular application and
+  Functions package successfully.
+- Emulator import, explicit export, and idempotent reseeding were verified.
+- Remaining npm audit findings are transitive Firebase CLI/Admin dependencies.
+  Their suggested remediations require incompatible or breaking major
+  upgrades, so no forced audit upgrade was applied.
+
+## 7. Prepare secure GitHub deployment access
 
 - [ ] Create separate deployment identities for development and production.
 - [ ] Prefer GitHub Actions OpenID Connect/Workload Identity Federation over
@@ -262,7 +317,7 @@
 - [ ] Confirm that no credentials, private keys, or sensitive runtime values
       are committed to the repository.
 
-## 7. Add the GitHub Actions deployment workflow
+## 8. Add the GitHub Actions deployment workflow
 
 - [ ] Create `.github/workflows/firebase-deploy.yml`.
 - [ ] Trigger the workflow on pushes to `deploy-dev` and `deploy-prod`.
@@ -276,14 +331,14 @@
 - [ ] Build the Functions package.
 - [ ] Authenticate to Google Cloud using the target environment's deployment
       identity.
-- [ ] Deploy with `npx -y firebase-tools@latest deploy --project <project-id>`
-      so the target cannot depend on local Firebase CLI state.
+- [ ] Deploy through the root `deploy:dev` or `deploy:prod` script so GitHub
+      Actions uses the pinned Firebase CLI and an explicit project alias.
 - [ ] Add per-environment concurrency so two deployments to the same Firebase
       project cannot run at the same time.
 - [ ] Ensure a failed test, build, authentication, or deployment step fails the
       workflow visibly.
 
-## 8. Configure the promotion branches
+## 9. Configure the promotion branches
 
 - [ ] Create `deploy-dev` from `main`.
 - [ ] Create `deploy-prod` from the intended production baseline.
@@ -299,7 +354,7 @@
 - [ ] Decide and document how hotfixes made for production are merged back into
       `main` to prevent branch drift.
 
-## 9. End-to-end verification
+## 10. End-to-end verification
 
 - [ ] Merge a harmless test change into `deploy-dev` and confirm that only the
       development Firebase project is deployed.

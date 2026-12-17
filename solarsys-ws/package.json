@@ -8,8 +8,12 @@
     "build:dev": "ng build main-app --configuration development",
     "build:prod": "ng build main-app --configuration production",
     "watch": "ng build main-app --watch --configuration local",
-    "emulators": "npx -y firebase-tools@latest emulators:start --only auth,functions,storage --project dev",
-    "emulators:auth": "npx -y firebase-tools@latest emulators:start --only auth --project dev",
+    "srv": "npm run kill && npm --prefix functions run build && concurrently --kill-others-on-fail \"firebase emulators:start --only auth,functions,storage --project dev --inspect-functions --import emulator-data --export-on-exit emulator-data\" \"wait-on tcp:127.0.0.1:9099 tcp:127.0.0.1:5001 tcp:127.0.0.1:9199 && cross-env FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 GCLOUD_PROJECT=solarsys-dev npm --prefix functions run seed:emulators\"",
+    "kill": "kill-port 4000 4400 4500 5001 9099 9199 9229",
+    "ci:build:dev": "npm run build:dev && npm --prefix functions run build",
+    "ci:build:prod": "npm run build:prod && npm --prefix functions run build",
+    "deploy:dev": "firebase deploy --project dev --non-interactive",
+    "deploy:prod": "firebase deploy --project prod --non-interactive",
     "test": "ng test"
   },
   "private": true,
@@ -30,7 +34,12 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "firebase-tools": "^15.40.0",
+    "kill-port": "^2.0.1",
     "prettier": "^3.8.1",
-    "typescript": "~6.0.2"
+    "typescript": "~6.0.2",
+    "wait-on": "^9.5.1"
   }
 }
