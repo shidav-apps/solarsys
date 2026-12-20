@@ -1,0 +1,100 @@
+:root {
+  // Brand and core palette
+  --color-brand-yellow: var(--yellow-500);
+  --color-brand-magenta: var(--pink-500);
+  --color-brand-green: var(--green-500);
+  --color-brand-blue: var(--blue-500);
+
+  --color-primary: var(--color-brand-blue);
+  --color-primary-dark: var(--primary-700);
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-ink: var(--neutral-800);
+  --color-ink-secondary: var(--neutral-700);
+  --color-muted: var(--neutral-500);
+  --color-faint: var(--neutral-400);
+  --color-line: var(--neutral-200);
+  --color-line-subtle: var(--color-primary-50);
+  --color-canvas: var(--neutral-100);
+  --color-surface: var(--neutral-0);
+  --color-surface-secondary: var(--neutral-50);
+
+  // Semantic colors
+  --color-info: var(--color-primary);
+  --color-info-background: var(--primary-75);
+  --color-success: var(--success-500);
+  --color-success-background: var(--success-50);
+  --color-warning: var(--warning-500);
+  --color-warning-background: var(--warning-50);
+  --color-danger: var(--danger-500);
+  --color-danger-background: var(--danger-50);
+  --color-exception: var(--pink-600);
+  --color-exception-background: var(--pink-50);
+  --color-neutral: var(--neutral-600);
+  --color-neutral-background: var(--color-primary-50);
+
+  --color-status-awaiting: var(--color-info);
+  --color-status-scheduling: var(--color-warning);
+  --color-status-handled: var(--color-success);
+  --color-status-closed: var(--color-neutral);
+  --color-status-reopened: var(--color-exception);
+
+  --color-priority-critical: var(--color-danger);
+  --color-priority-high: var(--yellow-550);
+  --color-priority-medium: var(--color-primary);
+  --color-priority-low: var(--color-faint);
+
+  --color-highlight-background: var(--yellow-25);
+  --color-highlight-border: var(--yellow-250);
+  --color-row-hover: var(--neutral-25);
+  --color-row-selected: var(--neutral-150);
+
+  // Typography
+  --font-family-hebrew: 'Heebo', system-ui, sans-serif;
+  --font-family-latin: 'Roboto', system-ui, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-size-keyboard-shortcut: 11px;
+  --font-size-caption: 11.5px;
+  --font-size-label: 12px;
+  --font-size-body: 13px;
+  --font-size-body-large: 14px;
+  --font-size-section: 15px;
+  --font-size-section-large: 16px;
+  --font-size-page-title: 20px;
+  --font-size-modal-title: 22px;
+  --font-size-page-title-large: 24px;
+  --font-size-kpi: 28px;
+  --line-height-base: 1.45;
+
+  // Spacing and shape
+  --spacing-icon-gap: 6px;
+  --spacing-table-row: 9px;
+  --spacing-box: 14px;
+  --spacing-card-gap: 16px;
+  --spacing-page-inline: 24px;
+  --radius-input: 8px;
+  --radius-menu: 10px;
+  --radius-card: 12px;
+  --radius-modal: 14px;
+  --radius-chip: 6px;
+  --radius-pill: 9999px;
+  --border-width: 1px;
+  --focus-ring-width: 3px;
+  --focus-ring-color: var(--color-primary-100);
+
+  // Layout, elevation, and motion
+  --layout-content-max-width: 1600px;
+  --layout-top-bar-height: 56px;
+  --layout-modal-min-width: 1260px;
+  --layout-modal-max-width: 1460px;
+  --layout-modal-side-column-min-width: 330px;
+  --layout-modal-side-column-max-width: 380px;
+  --shadow-dropdown: 0 12px 30px color-mix(in srgb, var(--primary-700) 15%, transparent);
+  --shadow-modal: 0 30px 80px color-mix(in srgb, var(--neutral-1000) 30%, transparent);
+  --color-overlay: color-mix(in srgb, var(--primary-700) 28%, transparent);
+  --transition-duration: 150ms;
+}
