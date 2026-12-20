@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <style>
+    text { font-family:'Heebo','Roboto','Segoe UI',Arial,sans-serif; fill:#333333; font-size:14px; direction:rtl; unicode-bidi:plaintext; }
+    .logo { font-size:19px; font-weight:700; direction:ltr; fill:#2D52A0; }
+    .nav { fill:#6B6B6B; font-weight:500; font-size:13px; }
+    .navon { fill:#2D52A0; font-weight:600; font-size:13px; }
+    .page-title { font-size:24px; font-weight:600; fill:#1F3B78; }
+    .h1 { font-size:22px; font-weight:600; fill:#1F3B78; }
+    .h2 { font-size:16px; font-weight:600; }
+    .lbl { font-size:12px; fill:#6B6B6B; font-weight:500; }
+    .sm { font-size:12px; fill:#6B6B6B; }
+    .bold { font-weight:600; }
+    .badge { font-size:12px; font-weight:500; }
+    .step { font-size:12.5px; font-weight:500; }
+    .num { fill:#2D52A0; font-weight:500; }
+    .ro { fill:#F6F8FC; stroke:#E1E7F2; }
+    .box { fill:#FFFFFF; stroke:#E1E7F2; }
+  </style>
+  <defs>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="26" flood-color="#0A1A3A" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- ===== Backdrop: service-calls grid (dimmed) ===== -->
+  <g>
+    <rect x="0" y="0" width="1600" height="1000" fill="#F3F6FB"/>
+    <rect x="1200" y="0" width="400" height="4" fill="#FAB719"/>
+    <rect x="800" y="0" width="400" height="4" fill="#E61B7A"/>
+    <rect x="400" y="0" width="400" height="4" fill="#2DA948"/>
+    <rect x="0" y="0" width="400" height="4" fill="#2D52A0"/>
+    <rect x="0" y="4" width="1600" height="56" fill="#FFFFFF"/>
+    <line x1="0" y1="60" x2="1600" y2="60" stroke="#E1E7F2"/>
+    <text x="1580" y="40" text-anchor="end" class="logo">SolarSys</text>
+    <text x="1380" y="40" text-anchor="start" class="navon">קריאות שירות</text>
+    <rect x="1292" y="57" width="88" height="3" fill="#2D52A0"/>
+    <text x="1262" y="40" text-anchor="start" class="nav">אתרים</text>
+    <text x="1196" y="40" text-anchor="start" class="nav">חוזים</text>
+    <text x="1132" y="40" text-anchor="start" class="nav">מלאי</text>
+    <text x="1066" y="40" text-anchor="start" class="nav">דוחות</text>
+    <text x="1520" y="110" text-anchor="start" class="page-title">קריאות שירות</text>
+    <rect x="70" y="145" width="1460" height="306" rx="12" fill="#FFFFFF"/>
+    <path d="M82,145 h1436 a12,12 0 0 1 12,12 v34 h-1460 v-34 a12,12 0 0 1 12,-12 z" fill="#F6F8FC"/>
+    <rect x="70" y="145" width="1460" height="306" rx="12" fill="none" stroke="#E1E7F2"/>
+    <text x="1500" y="174" text-anchor="start" class="lbl">מספר</text>
+    <text x="1300" y="174" text-anchor="start" class="lbl">אתר</text>
+    <text x="900" y="174" text-anchor="start" class="lbl">סוג</text>
+    <text x="420" y="174" text-anchor="start" class="lbl">סטטוס</text>
+    <line x1="70" y1="191" x2="1530" y2="191" stroke="#E1E7F2"/>
+    <text x="1500" y="221" text-anchor="start" class="num">22/613</text>
+    <text x="1300" y="221" text-anchor="start" class="bold">גבים — שדה א׳</text>
+    <text x="900" y="221" text-anchor="start">תקלה</text>
+    <rect x="300" y="207" width="120" height="24" rx="12" fill="#E3EAF7"/>
+    <text x="360" y="223" text-anchor="middle" class="badge" style="fill:#2D52A0">ממתין ללקוח</text>
+    <line x1="70" y1="256" x2="1530" y2="256" stroke="#EEF2FA"/>
+    <text x="1500" y="286" text-anchor="start" class="num">22/612</text>
+    <text x="1300" y="286" text-anchor="start" class="bold">מרכז לוגיסטי אשדוד</text>
+    <text x="900" y="286" text-anchor="start">פיקוח שנתי</text>
+    <rect x="300" y="272" width="120" height="24" rx="12" fill="#FEF1CC"/>
+    <text x="360" y="288" text-anchor="middle" class="badge" style="fill:#8A5A00">בשיבוץ</text>
+    <line x1="70" y1="321" x2="1530" y2="321" stroke="#EEF2FA"/>
+    <text x="1500" y="351" text-anchor="start" class="num">22/611</text>
+    <text x="1300" y="351" text-anchor="start" class="bold">רפת אפיקים</text>
+    <text x="900" y="351" text-anchor="start">תחזוקה</text>
+    <rect x="300" y="337" width="120" height="24" rx="12" fill="#FEF1CC"/>
+    <text x="360" y="353" text-anchor="middle" class="badge" style="fill:#8A5A00">בשיבוץ</text>
+    <line x1="70" y1="386" x2="1530" y2="386" stroke="#EEF2FA"/>
+    <text x="1500" y="416" text-anchor="start" class="num">22/610</text>
+    <text x="1300" y="416" text-anchor="start" class="bold">מושב דקל</text>
+    <text x="900" y="416" text-anchor="start">עבודה</text>
+    <rect x="300" y="402" width="120" height="24" rx="12" fill="#DFF3E3"/>
+    <text x="360" y="418" text-anchor="middle" class="badge" style="fill:#1E8A3A">טופל</text>
+    <rect x="0" y="0" width="1600" height="1000" fill="#1F3B78" opacity="0.4"/>
+  </g>
+
+  <!-- ===== Modal: service call — Closed (terminal, read-only) ===== -->
+  <g direction="rtl">
+    <rect x="70" y="40" width="1460" height="920" rx="14" fill="#FFFFFF" filter="url(#sh)"/>
+    <path d="M71,222 h1458 v725 a13,13 0 0 1 -13,13 h-1432 a13,13 0 0 1 -13,-13 z" fill="#F6F8FC"/>
+    <rect x="70" y="40" width="1460" height="920" rx="14" fill="none" stroke="#D6DEEF"/>
+
+    <text x="1490" y="78" text-anchor="start" class="h1">קריאת שירות 22/613</text>
+    <text x="98" y="80" text-anchor="middle" style="font-size:22px;fill:#6B6B6B">×</text>
+    <text x="1490" y="103" text-anchor="start" class="sm">סטטוס נוכחי:</text>
+    <rect x="1322" y="87" width="82" height="24" rx="12" fill="#EEF2FA"/>
+    <text x="1363" y="103" text-anchor="middle" class="badge" style="fill:#4B5563">סגור</text>
+    <text x="1310" y="103" text-anchor="start" class="sm">· ללא פעולות סטטוס</text>
+    <text x="1186" y="103" text-anchor="start" class="sm">SLA:</text>
+    <rect x="1014" y="87" width="144" height="24" rx="6" fill="#FFFFFF" stroke="#B7E4C1"/>
+    <circle cx="1144" cy="99" r="4" fill="#1E8A3A"/>
+    <text x="1132" y="103" text-anchor="start" class="badge" style="fill:#1E8A3A">נסגר בתוך היעד</text>
+
+    <!-- status stepper (chevrons, RTL) — terminal -->
+    <polygon points="1480,120 1372,120 1360,133 1372,146 1480,146" fill="#C9D3E8"/>
+    <text x="1424" y="137.5" text-anchor="middle" class="step" style="fill:#1F3B78">ממתין</text>
+    <polygon points="1340,120 1232,120 1220,133 1232,146 1340,146 1328,133" fill="#C9D3E8"/>
+    <text x="1283" y="137.5" text-anchor="middle" class="step" style="fill:#1F3B78">בשיבוץ</text>
+    <polygon points="1200,120 1092,120 1080,133 1092,146 1200,146 1188,133" fill="#C9D3E8"/>
+    <text x="1143" y="137.5" text-anchor="middle" class="step" style="fill:#1F3B78">טופל</text>
+    <polygon points="1060,120 940,120 940,146 1060,146 1048,133" fill="#4B5563"/>
+    <text x="1001" y="137.5" text-anchor="middle" class="step" style="fill:#fff">סגור</text>
+
+    <!-- side column: site -->
+    <rect x="120" y="235" width="330" height="190" rx="12" class="box"/>
+    <text x="420" y="264" text-anchor="start" class="h2">האתר  🔒</text>
+    <line x1="120" y1="276" x2="450" y2="276" stroke="#EEF2FA"/>
+    <text x="420" y="300" text-anchor="start" class="bold">גבים — שדה א׳</text>
+    <text x="420" y="320" text-anchor="start" class="sm">1042 · דרום · כביש 232, גבים</text>
+    <text x="420" y="350" text-anchor="start">לקוח: מגה אנרגיה בע״מ</text>
+    <text x="420" y="374" text-anchor="start">חוזה: מלא · זמן תגובה 48 שעות</text>
+    <text x="420" y="400" text-anchor="start">מנהל אתר: יוסי פרץ</text>
+
+    <!-- side column: scheduling details (read-only) -->
+    <rect x="120" y="445" width="330" height="160" rx="12" class="box"/>
+    <text x="420" y="474" text-anchor="start" class="h2">פרטי שיבוץ  🔒</text>
+    <line x1="120" y1="486" x2="450" y2="486" stroke="#EEF2FA"/>
+    <text x="420" y="510" text-anchor="start" class="lbl">תאריך ושעה</text>
+    <text x="420" y="532" text-anchor="start">8 בדצמבר 2026 · 09:30</text>
+    <text x="420" y="562" text-anchor="start" class="lbl">טכנאי</text>
+    <text x="420" y="584" text-anchor="start">משה ביטון</text>
+
+    <!-- side column: contacts -->
+    <rect x="120" y="625" width="330" height="210" rx="12" class="box"/>
+    <text x="420" y="654" text-anchor="start" class="h2">אנשי קשר באתר  🔒</text>
+    <line x1="120" y1="666" x2="450" y2="666" stroke="#EEF2FA"/>
+    <text x="420" y="690" text-anchor="start">יוסי פרץ · מנהל אתר</text>
+    <rect x="150" y="674" width="64" height="22" rx="11" fill="#FEF1CC"/>
+    <text x="182" y="689" text-anchor="middle" class="badge" style="fill:#8A5A00">לעדכון</text>
+    <text x="420" y="708" text-anchor="start" class="sm">052-1234567</text>
+    <text x="420" y="736" text-anchor="start">רונית כהן · נציגת לקוח</text>
+    <rect x="150" y="720" width="64" height="22" rx="11" fill="#FEF1CC"/>
+    <text x="182" y="735" text-anchor="middle" class="badge" style="fill:#8A5A00">לעדכון</text>
+    <text x="420" y="754" text-anchor="start" class="sm">054-7654321</text>
+    <text x="420" y="782" text-anchor="start">אבי לוי · חשמלאי</text>
+    <text x="420" y="800" text-anchor="start" class="sm">050-9988776</text>
+    <text x="420" y="822" text-anchor="start" class="sm" style="fill:#8C9BB8">צפייה בלבד · מנוהל בכרטיס האתר</text>
+
+    <!-- main: tabs + call details (all read-only) -->
+    <rect x="480" y="235" width="1000" height="382" rx="12" class="box"/>
+    <line x1="480" y1="287" x2="1480" y2="287" stroke="#E1E7F2"/>
+    <rect x="1290" y="284" width="170" height="3" fill="#2D52A0"/>
+    <text x="1375" y="267" text-anchor="middle" class="h2" style="fill:#2D52A0;font-size:15px">פרטי קריאה</text>
+    <text x="1160" y="267" text-anchor="middle" style="fill:#6B6B6B">תמונות (2)</text>
+    <text x="1000" y="267" text-anchor="middle" style="fill:#6B6B6B">היסטוריה</text>
+
+    <text x="1450" y="320" text-anchor="start" class="h2" style="font-size:15px">פרטי הקריאה · צפייה בלבד</text>
+    <text x="1450" y="345" text-anchor="start" class="lbl">סוג קריאת שירות  🔒</text>
+    <rect x="1150" y="353" width="300" height="40" rx="8" class="ro"/>
+    <text x="1436" y="379" text-anchor="start">תקלה</text>
+    <text x="1120" y="345" text-anchor="start" class="lbl">אבחנה  🔒</text>
+    <rect x="820" y="353" width="300" height="40" rx="8" class="ro"/>
+    <text x="1106" y="379" text-anchor="start">תקלה בממיר — אין ייצור</text>
+    <text x="790" y="345" text-anchor="start" class="lbl">דיווח לקוח (אופציונלי)  🔒</text>
+    <rect x="500" y="353" width="290" height="40" rx="8" class="ro"/>
+    <text x="776" y="379" text-anchor="start">המערכת הפסיקה לייצר</text>
+    <text x="1450" y="420" text-anchor="start" class="lbl">תיאור הקריאה  🔒</text>
+    <rect x="500" y="430" width="950" height="105" rx="8" class="ro"/>
+    <text x="1428" y="458" text-anchor="start">יש לבדוק חיווט במחרוזות 7–9 ולהחליף נתיך במקרה הצורך.</text>
+    <text x="1450" y="570" text-anchor="start" class="lbl">עדיפות  🔒</text>
+    <rect x="1270" y="578" width="180" height="36" rx="8" class="ro"/>
+    <rect x="1432" y="589" width="3" height="13" rx="1.5" fill="#E0A100"/>
+    <text x="1424" y="601" text-anchor="start">גבוהה</text>
+    <text x="1230" y="570" text-anchor="start" class="lbl">SLA  🔒</text>
+    <rect x="910" y="578" width="300" height="36" rx="8" class="ro"/>
+    <circle cx="1192" cy="596" r="4" fill="#1E8A3A"/>
+    <text x="1180" y="601" text-anchor="start" style="fill:#1E8A3A">יעד: 8.12.2026 09:00 · נסגר בתוך היעד</text>
+
+    <!-- execution details (read-only) -->
+    <rect x="480" y="645" width="1000" height="200" rx="12" class="box"/>
+    <text x="1450" y="678" text-anchor="start" class="h2" style="font-size:15px">פרטי ביצוע · צפייה בלבד</text>
+    <text x="1450" y="716" text-anchor="start" class="lbl">תיאור ביצוע  🔒</text>
+    <rect x="500" y="726" width="950" height="60" rx="8" class="ro"/>
+    <text x="1428" y="755" text-anchor="start">הוחלף נתיך שרוף וחודש חיבור במחרוזת 7. הממיר חזר לפעילות תקינה.</text>
+    <text x="1428" y="818" text-anchor="start" class="sm">נסגר על ידי: דנה לוי · 8 בדצמבר 2026, 11:45</text>
+
+    <!-- recent activity -->
+    <rect x="120" y="870" width="1360" height="52" rx="12" class="box"/>
+    <text x="1450" y="902" text-anchor="start" class="sm">פעילות אחרונה: 11:45 · הסטטוס שונה לסגור</text>
+  </g>
+</svg>

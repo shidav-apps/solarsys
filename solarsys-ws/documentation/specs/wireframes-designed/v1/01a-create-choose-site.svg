@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <style>
+    text { font-family:'Heebo','Roboto','Segoe UI',Arial,sans-serif; fill:#333333; font-size:14px; direction:rtl; unicode-bidi:plaintext; }
+    .logo { font-size:19px; font-weight:700; direction:ltr; fill:#2D52A0; }
+    .nav { fill:#6B6B6B; font-weight:500; font-size:13px; }
+    .navon { fill:#2D52A0; font-weight:600; font-size:13px; }
+    .page-title { font-size:24px; font-weight:600; fill:#1F3B78; }
+    .h1 { font-size:22px; font-weight:600; fill:#1F3B78; }
+    .h2 { font-size:16px; font-weight:600; }
+    .lbl { font-size:12px; fill:#6B6B6B; font-weight:500; }
+    .sm { font-size:12px; fill:#6B6B6B; }
+    .btn { font-size:14px; font-weight:500; }
+    .bold { font-weight:600; }
+    .badge { font-size:12px; font-weight:500; }
+    .num { fill:#2D52A0; font-weight:500; }
+    .inp { fill:#FFFFFF; stroke:#E1E7F2; }
+    .ph { fill:#8C9BB8; }
+  </style>
+  <defs>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="26" flood-color="#0A1A3A" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- ===== Backdrop: service-calls grid (dimmed) ===== -->
+  <g>
+    <rect x="0" y="0" width="1600" height="1000" fill="#F3F6FB"/>
+    <!-- brand stripe (RTL mirrored) -->
+    <rect x="1200" y="0" width="400" height="4" fill="#FAB719"/>
+    <rect x="800" y="0" width="400" height="4" fill="#E61B7A"/>
+    <rect x="400" y="0" width="400" height="4" fill="#2DA948"/>
+    <rect x="0" y="0" width="400" height="4" fill="#2D52A0"/>
+    <!-- top bar -->
+    <rect x="0" y="4" width="1600" height="56" fill="#FFFFFF"/>
+    <line x1="0" y1="60" x2="1600" y2="60" stroke="#E1E7F2"/>
+    <text x="1580" y="40" text-anchor="end" class="logo">SolarSys</text>
+    <text x="1380" y="40" text-anchor="start" class="navon">קריאות שירות</text>
+    <rect x="1292" y="57" width="88" height="3" fill="#2D52A0"/>
+    <text x="1262" y="40" text-anchor="start" class="nav">אתרים</text>
+    <text x="1196" y="40" text-anchor="start" class="nav">חוזים</text>
+    <text x="1132" y="40" text-anchor="start" class="nav">מלאי</text>
+    <text x="1066" y="40" text-anchor="start" class="nav">דוחות</text>
+    <!-- page header -->
+    <text x="1520" y="112" text-anchor="start" class="page-title">קריאות שירות</text>
+    <rect x="1050" y="120" width="330" height="36" rx="8" class="inp"/>
+    <text x="1368" y="143" text-anchor="start" class="sm" style="fill:#8C9BB8">חיפוש לפי מספר, אתר או לקוח…</text>
+    <text x="1062" y="143" text-anchor="start" class="ph">⌕</text>
+    <rect x="70" y="118" width="180" height="40" rx="8" fill="#2D52A0"/>
+    <text x="160" y="143" text-anchor="middle" class="btn" style="fill:#fff">קריאת שירות חדשה</text>
+    <!-- table card -->
+    <rect x="70" y="175" width="1460" height="418" rx="12" fill="#FFFFFF"/>
+    <path d="M82,175 h1436 a12,12 0 0 1 12,12 v34 h-1460 v-34 a12,12 0 0 1 12,-12 z" fill="#F6F8FC"/>
+    <rect x="70" y="175" width="1460" height="418" rx="12" fill="none" stroke="#E1E7F2"/>
+    <text x="1500" y="203" text-anchor="start" class="lbl">מספר</text>
+    <text x="1290" y="203" text-anchor="start" class="lbl">אתר</text>
+    <text x="950" y="203" text-anchor="start" class="lbl">סוג / אבחנה</text>
+    <text x="560" y="203" text-anchor="start" class="lbl">טכנאי</text>
+    <text x="320" y="203" text-anchor="start" class="lbl">סטטוס</text>
+    <line x1="70" y1="221" x2="1530" y2="221" stroke="#E1E7F2"/>
+    <text x="1500" y="248" text-anchor="start" class="num">22/613</text>
+    <text x="1290" y="248" text-anchor="start" class="bold">גבים — שדה א׳</text>
+    <text x="950" y="248" text-anchor="start">תקלה בממיר</text>
+    <text x="560" y="248" text-anchor="start">משה ביטון</text>
+    <rect x="200" y="234" width="120" height="24" rx="12" fill="#E3EAF7"/>
+    <text x="260" y="250" text-anchor="middle" class="badge" style="fill:#2D52A0">ממתין ללקוח</text>
+    <line x1="70" y1="283" x2="1530" y2="283" stroke="#EEF2FA"/>
+    <text x="1500" y="310" text-anchor="start" class="num">22/612</text>
+    <text x="1290" y="310" text-anchor="start" class="bold">מרכז לוגיסטי אשדוד</text>
+    <text x="950" y="310" text-anchor="start">בדיקה שנתית</text>
+    <text x="560" y="310" text-anchor="start">משה ביטון</text>
+    <rect x="200" y="296" width="120" height="24" rx="12" fill="#FEF1CC"/>
+    <text x="260" y="312" text-anchor="middle" class="badge" style="fill:#8A5A00">בשיבוץ</text>
+    <line x1="70" y1="345" x2="1530" y2="345" stroke="#EEF2FA"/>
+    <text x="1500" y="372" text-anchor="start" class="num">22/611</text>
+    <text x="1290" y="372" text-anchor="start" class="bold">רפת אפיקים</text>
+    <text x="950" y="372" text-anchor="start">ירידת תפוקה</text>
+    <text x="560" y="372" text-anchor="start">משה ביטון</text>
+    <rect x="200" y="358" width="120" height="24" rx="12" fill="#FEF1CC"/>
+    <text x="260" y="374" text-anchor="middle" class="badge" style="fill:#8A5A00">בשיבוץ</text>
+    <line x1="70" y1="407" x2="1530" y2="407" stroke="#EEF2FA"/>
+    <text x="1500" y="434" text-anchor="start" class="num">22/610</text>
+    <text x="1290" y="434" text-anchor="start" class="bold">מושב דקל — סככה 3</text>
+    <text x="950" y="434" text-anchor="start">תחזוקה תקופתית</text>
+    <text x="560" y="434" text-anchor="start">משה ביטון</text>
+    <rect x="200" y="420" width="120" height="24" rx="12" fill="#DFF3E3"/>
+    <text x="260" y="436" text-anchor="middle" class="badge" style="fill:#1E8A3A">טופל</text>
+    <line x1="70" y1="469" x2="1530" y2="469" stroke="#EEF2FA"/>
+    <text x="1500" y="496" text-anchor="start" class="num">22/609</text>
+    <text x="1290" y="496" text-anchor="start" class="bold">גבים — שדה ב׳</text>
+    <text x="950" y="496" text-anchor="start">ניקוי פאנלים</text>
+    <text x="560" y="496" text-anchor="start">משה ביטון</text>
+    <rect x="200" y="482" width="120" height="24" rx="12" fill="#EEF2FA"/>
+    <text x="260" y="498" text-anchor="middle" class="badge" style="fill:#4B5563">סגור</text>
+    <line x1="70" y1="531" x2="1530" y2="531" stroke="#EEF2FA"/>
+    <text x="1500" y="558" text-anchor="start" class="num">22/608</text>
+    <text x="1290" y="558" text-anchor="start" class="bold">בית אריזה עמק</text>
+    <text x="950" y="558" text-anchor="start">תקשורת</text>
+    <text x="560" y="558" text-anchor="start">משה ביטון</text>
+    <rect x="200" y="544" width="120" height="24" rx="12" fill="#E3EAF7"/>
+    <text x="260" y="560" text-anchor="middle" class="badge" style="fill:#2D52A0">ממתין למלאי</text>
+    <!-- overlay dim -->
+    <rect x="0" y="0" width="1600" height="1000" fill="#1F3B78" opacity="0.4"/>
+  </g>
+
+  <!-- ===== Modal: create service call, step 1 ===== -->
+  <g direction="rtl">
+    <rect x="170" y="70" width="1260" height="820" rx="14" fill="#FFFFFF" filter="url(#sh)"/>
+    <rect x="170" y="70" width="1260" height="820" rx="14" fill="none" stroke="#D6DEEF"/>
+    <text x="1400" y="104" text-anchor="start" class="h1">יצירת קריאת שירות</text>
+    <text x="1400" y="126" text-anchor="start" class="sm">שלב בחירת האתר</text>
+    <text x="198" y="108" text-anchor="middle" style="font-size:22px;fill:#6B6B6B">×</text>
+    <line x1="170" y1="140" x2="1430" y2="140" stroke="#E1E7F2"/>
+
+    <text x="1395" y="185" text-anchor="start" class="h2">שלב 1 מתוך 2 — בחירת אתר</text>
+    <text x="1395" y="207" text-anchor="start" class="sm">בחרו את האתר שעבורו נפתחת קריאת השירות</text>
+
+    <!-- search field (focused: primary border + focus ring) -->
+    <rect x="192" y="228" width="1216" height="50" rx="10" fill="none" stroke="#D6DEEF" stroke-width="3"/>
+    <rect x="195" y="231" width="1210" height="44" rx="8" fill="#FFFFFF" stroke="#2D52A0"/>
+    <text x="1385" y="258" text-anchor="start" class="sm" style="fill:#8C9BB8">חיפוש לפי שם אתר, קוד, כתובת, לקוח או טלפון איש קשר…</text>
+    <text x="213" y="259" text-anchor="start" class="ph">⌕</text>
+
+    <!-- results table -->
+    <rect x="195" y="300" width="1210" height="296" rx="10" fill="#FFFFFF"/>
+    <path d="M205,300 h1190 a10,10 0 0 1 10,10 v26 h-1210 v-26 a10,10 0 0 1 10,-10 z" fill="#F6F8FC"/>
+    <rect x="195" y="300" width="1210" height="296" rx="10" fill="none" stroke="#E1E7F2"/>
+    <text x="1380" y="323" text-anchor="start" class="lbl">קוד</text>
+    <text x="1230" y="323" text-anchor="start" class="lbl">אתר / כתובת</text>
+    <text x="840" y="323" text-anchor="start" class="lbl">לקוח</text>
+    <text x="590" y="323" text-anchor="start" class="lbl">אזור</text>
+    <text x="440" y="323" text-anchor="start" class="lbl">חוזה</text>
+    <line x1="195" y1="336" x2="1405" y2="336" stroke="#E1E7F2"/>
+    <!-- row 1 (highlighted) -->
+    <rect x="196" y="337" width="1208" height="64" fill="#F8FAFD"/>
+    <rect x="1401" y="337" width="3" height="64" fill="#2D52A0"/>
+    <text x="1380" y="366" text-anchor="start" class="num">1042</text>
+    <text x="1230" y="362" text-anchor="start" class="bold">גבים — שדה א׳</text>
+    <text x="1230" y="382" text-anchor="start" class="sm">כביש 232, גבים</text>
+    <text x="840" y="366" text-anchor="start">מגה אנרגיה בע״מ</text>
+    <text x="590" y="366" text-anchor="start">דרום</text>
+    <text x="440" y="366" text-anchor="start">מלא · 48 שעות</text>
+    <rect x="215" y="350" width="100" height="38" rx="8" fill="#2D52A0"/>
+    <text x="265" y="374" text-anchor="middle" class="btn" style="fill:#fff">בחירה</text>
+    <line x1="195" y1="401" x2="1405" y2="401" stroke="#EEF2FA"/>
+    <!-- row 2 -->
+    <text x="1380" y="431" text-anchor="start" class="num">0877</text>
+    <text x="1230" y="427" text-anchor="start" class="bold">גג רפת אפיקים</text>
+    <text x="1230" y="447" text-anchor="start" class="sm">אפיקים, עמק הירדן</text>
+    <text x="840" y="431" text-anchor="start">שדות ירוקים בע״מ</text>
+    <text x="590" y="431" text-anchor="start">צפון</text>
+    <text x="440" y="431" text-anchor="start">בסיסי · 72 שעות</text>
+    <rect x="215" y="415" width="100" height="38" rx="8" fill="#FFFFFF" stroke="#E1E7F2"/>
+    <text x="265" y="439" text-anchor="middle" class="btn" style="fill:#4A4A4A">בחירה</text>
+    <line x1="195" y1="466" x2="1405" y2="466" stroke="#EEF2FA"/>
+    <!-- row 3 -->
+    <text x="1380" y="496" text-anchor="start" class="num">1310</text>
+    <text x="1230" y="492" text-anchor="start" class="bold">מרכז לוגיסטי אשדוד</text>
+    <text x="1230" y="512" text-anchor="start" class="sm">הבנים 12, אשדוד</text>
+    <text x="840" y="496" text-anchor="start">אחזקות הנמל</text>
+    <text x="590" y="496" text-anchor="start">מרכז</text>
+    <text x="440" y="496" text-anchor="start" class="sm" style="fill:#8C9BB8;font-style:italic">ללא חוזה</text>
+    <rect x="215" y="480" width="100" height="38" rx="8" fill="#FFFFFF" stroke="#E1E7F2"/>
+    <text x="265" y="504" text-anchor="middle" class="btn" style="fill:#4A4A4A">בחירה</text>
+    <line x1="195" y1="531" x2="1405" y2="531" stroke="#EEF2FA"/>
+    <!-- row 4 -->
+    <text x="1380" y="561" text-anchor="start" class="num">0051</text>
+    <text x="1230" y="557" text-anchor="start" class="bold">מושב דקל — סככה 3</text>
+    <text x="1230" y="577" text-anchor="start" class="sm">דקל, אשכול</text>
+    <text x="840" y="561" text-anchor="start">מגה אנרגיה בע״מ</text>
+    <text x="590" y="561" text-anchor="start">דרום</text>
+    <text x="440" y="561" text-anchor="start">מלא · 24 שעות</text>
+    <rect x="215" y="545" width="100" height="38" rx="8" fill="#FFFFFF" stroke="#E1E7F2"/>
+    <text x="265" y="569" text-anchor="middle" class="btn" style="fill:#4A4A4A">בחירה</text>
+
+    <!-- warning -->
+    <rect x="195" y="630" width="1210" height="36" rx="8" fill="#FFF9EA" stroke="#FBDD8A"/>
+    <text x="1385" y="653" text-anchor="start" class="sm" style="fill:#8A5A00">⚠ לא ניתן לשנות את האתר לאחר יצירת הקריאה.</text>
+
+    <!-- footer -->
+    <line x1="170" y1="820" x2="1430" y2="820" stroke="#E1E7F2"/>
+    <rect x="195" y="836" width="110" height="40" rx="8" fill="#FFFFFF" stroke="#E1E7F2"/>
+    <text x="250" y="861" text-anchor="middle" class="btn" style="fill:#4A4A4A">ביטול</text>
+  </g>
+</svg>
