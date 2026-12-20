@@ -1,6 +1,6 @@
 <main class="login">
   <div class="login-card">
-    <section class="login-content" aria-labelledby="login-title">
+    <section class="login-content" aria-label="כניסה למערכת">
       <img
         class="logo"
         ngSrc="assets/solarsys-logo.svg"
@@ -10,50 +10,56 @@
         priority
       />
       <div class="separator" aria-hidden="true"></div>
-      <h1 #heading id="login-title" tabindex="-1">ברוכים הבאים</h1>
+      <h1>ברוכים הבאים</h1>
       <p class="subtitle">התחברו לחשבון שלכם</p>
 
-      <form novalidate (submit)="onSubmit($event)">
+      <form [formRoot]="loginForm">
+        @let credentialError = loginForm().getError('invalid-credentials');
         <div class="field">
-          <label for="email">כתובת דואר אלקטרוני</label>
-          <div class="input-wrap">
-            <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="2" y="4" width="16" height="12" rx="2" />
-              <path d="m3 6 7 5 7-5" />
-            </svg>
-            <input
-              id="email"
-              type="email"
-              autocomplete="username"
-              dir="auto"
-              placeholder="הזינו כתובת דואר אלקטרוני"
-              [formField]="loginForm.email"
-              [attr.aria-invalid]="(submitted() || loginForm.email().touched()) && loginForm.email().invalid()"
-              [attr.aria-describedby]="(submitted() || loginForm.email().touched()) && loginForm.email().invalid() ? 'email-error' : null"
-            />
-          </div>
-          @if ((submitted() || loginForm.email().touched()) && loginForm.email().invalid()) {
-            <p class="field-error" id="email-error">{{ loginForm.email().errors()[0].message }}</p>
+          <label>
+            <span class="field-label">כתובת דואר אלקטרוני</span>
+            <span class="input-wrap">
+              <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="2" y="4" width="16" height="12" rx="2" />
+                <path d="m3 6 7 5 7-5" />
+              </svg>
+              <input
+                type="email"
+                autocomplete="username"
+                dir="auto"
+                placeholder="הזינו כתובת דואר אלקטרוני"
+                [formField]="loginForm.email"
+                [attr.aria-invalid]="(loginForm.email().touched() && loginForm.email().invalid()) || !!credentialError"
+                [attr.aria-description]="loginForm.email().touched() && loginForm.email().invalid() ? loginForm.email().errors()[0].message : credentialError?.message"
+              />
+            </span>
+          </label>
+          @if (loginForm.email().touched() && loginForm.email().invalid()) {
+            <p class="field-error" role="alert">{{ loginForm.email().errors()[0].message }}</p>
           }
         </div>
 
         <div class="field">
-          <label for="password">סיסמה</label>
-          <div class="input-wrap">
-            <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="3" y="9" width="14" height="9" rx="2" />
-              <path d="M6 9V6a4 4 0 0 1 8 0v3" />
-            </svg>
-            <input
-              id="password"
-              [type]="showPassword() ? 'text' : 'password'"
-              autocomplete="current-password"
-              dir="auto"
-              placeholder="הזינו סיסמה"
-              [formField]="loginForm.password"
-              [attr.aria-invalid]="(submitted() || loginForm.password().touched()) && loginForm.password().invalid()"
-              [attr.aria-describedby]="(submitted() || loginForm.password().touched()) && loginForm.password().invalid() ? 'password-error' : null"
-            />
+          <div class="password-control">
+            <label>
+              <span class="field-label">סיסמה</span>
+              <span class="input-wrap">
+                <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="3" y="9" width="14" height="9" rx="2" />
+                  <path d="M6 9V6a4 4 0 0 1 8 0v3" />
+                </svg>
+                <input
+                  class="password-input"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  dir="auto"
+                  placeholder="הזינו סיסמה"
+                  [formField]="loginForm.password"
+                  [attr.aria-invalid]="(loginForm.password().touched() && loginForm.password().invalid()) || !!credentialError"
+                  [attr.aria-description]="loginForm.password().touched() && loginForm.password().invalid() ? loginForm.password().errors()[0].message : credentialError?.message"
+                />
+              </span>
+            </label>
             <button
               class="password-toggle"
               type="button"
@@ -67,13 +73,13 @@
               </svg>
             </button>
           </div>
-          @if ((submitted() || loginForm.password().touched()) && loginForm.password().invalid()) {
-            <p class="field-error" id="password-error">{{ loginForm.password().errors()[0].message }}</p>
+          @if (loginForm.password().touched() && loginForm.password().invalid()) {
+            <p class="field-error" role="alert">{{ loginForm.password().errors()[0].message }}</p>
           }
         </div>
 
-        @if (error()) {
-          <p class="form-error" role="alert">{{ error() }}</p>
+        @if (credentialError) {
+          <p class="form-error" role="alert">{{ credentialError.message }}</p>
         }
         <button class="submit" type="submit" [disabled]="loginForm().submitting()">
           {{ loginForm().submitting() ? 'מתחברים...' : 'כניסה למערכת' }}

@@ -1,5 +1,9 @@
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
+## Target Platform
+
+- This application targets desktop only. Do not design, implement, or test mobile-specific layouts or interactions.
+
 ## TypeScript Best Practices
 
 - Use strict type checking

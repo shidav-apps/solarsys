@@ -21,8 +21,13 @@
     linear-gradient(to bottom right, var(--color-login-background-start), var(--color-login-background-end));
 }
 
-.login-card {
+.login-card,
+.password-control,
+.art {
   position: relative;
+}
+
+.login-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--layout-login-art-width));
   inline-size: min(100%, var(--layout-login-max-width));
@@ -46,7 +51,6 @@
 
 .login-content {
   inline-size: min(100%, 488px);
-  min-inline-size: 0;
   margin-inline: auto;
   padding: 44px var(--spacing-page-inline);
 }
@@ -78,19 +82,23 @@ h1 {
   font-size: var(--font-size-body-large);
 }
 
-form {
+form,
+.field,
+label {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+
+form {
   gap: 29px;
 }
 
-.field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+.field,
+label {
   gap: 7px;
 }
 
-label {
+.field-label {
   color: var(--color-ink-secondary);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
@@ -110,12 +118,11 @@ label {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
 }
 
-.input-wrap:has(input[aria-invalid='true']) {
+.input-wrap:has([aria-invalid='true']) {
   border-color: var(--color-danger);
 }
 
-.field-icon,
-.password-toggle svg {
+.field svg {
   flex: none;
   inline-size: 20px;
   block-size: 20px;
@@ -150,12 +157,17 @@ input::placeholder {
 
 input:placeholder-shown {
   direction: rtl;
-  text-align: start;
+}
+
+.password-input {
+  padding-inline-end: calc(44px + var(--spacing-icon-gap));
 }
 
 .password-toggle {
+  position: absolute;
+  inset-inline-end: var(--border-width);
+  inset-block-end: var(--border-width);
   display: grid;
-  flex: none;
   inline-size: 44px;
   block-size: 42px;
   padding: 0;
@@ -204,7 +216,6 @@ input:placeholder-shown {
 }
 
 .art {
-  position: relative;
   min-block-size: calc(620px - 2 * var(--border-width));
 }
 

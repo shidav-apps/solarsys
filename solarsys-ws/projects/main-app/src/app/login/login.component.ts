@@ -1,55 +1,78 @@
-import { NgOptimizedImage } from '@angular/common';
-import { afterNextRender, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { email, form, FormField, required, submit } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
+import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { FirebaseError } from 'firebase/app';
 import { AuthStore } from '../auth/auth.store';
 
 @Component({
   selector: 'sol-login',
-  imports: [FormField, NgOptimizedImage],
+  imports: [FormField, FormRoot, NgOptimizedImage],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
 export class Login {
   private readonly auth = inject(AuthStore);
-  private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('heading');
+  private readonly document = inject(DOCUMENT);
   protected readonly credentials = signal({ email: '', password: '' });
-  protected readonly loginForm = form(this.credentials, (path) => {
-    required(path.email, { message: 'יש להזין כתובת דואר אלקטרוני.' });
-    email(path.email, { message: 'יש להזין כתובת דואר אלקטרוני תקינה.' });
-    required(path.password, { message: 'יש להזין סיסמה.' });
-  });
-  protected readonly submitted = signal(false);
+  protected readonly loginForm = form(
+    this.credentials,
+    (path) => {
+      required(path.email, { message: 'יש להזין כתובת דואר אלקטרוני.' });
+      email(path.email, { message: 'יש להזין כתובת דואר אלקטרוני תקינה.' });
+      required(path.password, { message: 'יש להזין סיסמה.' });
+    },
+    {
+      submission: {
+        action: async (field) => {
+          const { email: address, password } = field().value();
+          const focusedElement = this.document.activeElement;
+          try {
+            await this.auth.signIn(address.trim(), password);
+            return undefined;
+          } catch (error) {
+            if (error instanceof FirebaseError) {
+              const invalidEmail = error.code === 'auth/invalid-email';
+              const invalidCredentials =
+                error.code === 'auth/invalid-credential' ||
+                error.code === 'auth/wrong-password' ||
+                error.code === 'auth/user-not-found';
+              if (invalidEmail || invalidCredentials) {
+                if (
+                  this.document.hasFocus() &&
+                  (this.document.activeElement === focusedElement ||
+                    this.document.activeElement === this.document.body)
+                ) {
+                  field.email().focusBoundControl();
+                }
+                if (invalidEmail) {
+                  return {
+                    kind: 'server-email',
+                    message: 'יש להזין כתובת דואר אלקטרוני תקינה.',
+                    fieldTree: field.email,
+                  };
+                }
+                return {
+                  kind: 'invalid-credentials',
+                  message: 'לא ניתן להתחבר. יש לבדוק את פרטי ההתחברות ולנסות שוב.',
+                };
+              }
+            }
+            throw error;
+          }
+        },
+        onInvalid: (field) => {
+          if (field().getError('invalid-credentials')) {
+            field.email().focusBoundControl();
+          } else {
+            field().errorSummary()[0]?.fieldTree().focusBoundControl();
+          }
+        },
+      },
+    },
+  );
   protected readonly showPassword = signal(false);
-  protected readonly error = signal('');
 
   constructor() {
-    const isInitialNavigation = inject(Router).lastSuccessfulNavigation() === null;
-    if (!isInitialNavigation) {
-      afterNextRender(() => this.heading()?.nativeElement.focus());
-    }
-  }
-
-  protected async onSubmit(event: Event): Promise<void> {
-    event.preventDefault();
-    this.submitted.set(true);
-    this.error.set('');
-
-    await submit(this.loginForm, {
-      action: async () => {
-        const { email: address, password } = this.credentials();
-        try {
-          await this.auth.signIn(address.trim(), password);
-        } catch (error) {
-          console.error('Unable to sign in', error);
-          this.error.set(
-            error instanceof FirebaseError && error.code === 'auth/network-request-failed'
-              ? 'לא ניתן להתחבר. יש לבדוק את החיבור לאינטרנט ולנסות שוב.'
-              : 'לא ניתן להתחבר. יש לבדוק את פרטי ההתחברות ולנסות שוב.',
-          );
-        }
-      },
-    });
+    afterNextRender(() => this.loginForm.email().focusBoundControl());
   }
 }
