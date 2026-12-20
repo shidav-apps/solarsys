@@ -13,6 +13,7 @@
   --primary-900: color-mix(in srgb, var(--primary-500), black 55%);
 
   --neutral-0: #ffffff;
+  --neutral-10: #f8fbff;
   --neutral-25: #f8fafd;
   --neutral-50: #f6f8fc;
   --neutral-100: #f3f6fb;
@@ -65,7 +66,9 @@
 
   --blue-50: var(--primary-50);
   --blue-75: var(--primary-75);
+  --blue-85: #deeaf7;
   --blue-100: var(--primary-100);
+  --blue-150: #c9ddf0;
   --blue-200: var(--primary-200);
   --blue-300: var(--primary-300);
   --blue-400: var(--primary-400);

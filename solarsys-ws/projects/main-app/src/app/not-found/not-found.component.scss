@@ -1,0 +1,19 @@
+main {
+  padding: var(--spacing-page-inline);
+  text-align: center;
+}
+
+h1 {
+  color: var(--color-primary-dark);
+  font-size: var(--font-size-page-title);
+}
+
+a {
+  color: var(--color-primary-dark);
+}
+
+a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  box-shadow: 0 0 0 1px var(--color-primary-dark);
+  outline-offset: 2px;
+}

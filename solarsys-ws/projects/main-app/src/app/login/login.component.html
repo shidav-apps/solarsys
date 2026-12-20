@@ -1,0 +1,88 @@
+<main class="login">
+  <div class="login-card">
+    <section class="login-content" aria-labelledby="login-title">
+      <img
+        class="logo"
+        ngSrc="assets/solarsys-logo.svg"
+        width="639"
+        height="141"
+        alt="SolarSys"
+        priority
+      />
+      <div class="separator" aria-hidden="true"></div>
+      <h1 #heading id="login-title" tabindex="-1">ברוכים הבאים</h1>
+      <p class="subtitle">התחברו לחשבון שלכם</p>
+
+      <form novalidate (submit)="onSubmit($event)">
+        <div class="field">
+          <label for="email">כתובת דואר אלקטרוני</label>
+          <div class="input-wrap">
+            <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2" y="4" width="16" height="12" rx="2" />
+              <path d="m3 6 7 5 7-5" />
+            </svg>
+            <input
+              id="email"
+              type="email"
+              autocomplete="username"
+              dir="auto"
+              placeholder="הזינו כתובת דואר אלקטרוני"
+              [formField]="loginForm.email"
+              [attr.aria-invalid]="(submitted() || loginForm.email().touched()) && loginForm.email().invalid()"
+              [attr.aria-describedby]="(submitted() || loginForm.email().touched()) && loginForm.email().invalid() ? 'email-error' : null"
+            />
+          </div>
+          @if ((submitted() || loginForm.email().touched()) && loginForm.email().invalid()) {
+            <p class="field-error" id="email-error">{{ loginForm.email().errors()[0].message }}</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">סיסמה</label>
+          <div class="input-wrap">
+            <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="3" y="9" width="14" height="9" rx="2" />
+              <path d="M6 9V6a4 4 0 0 1 8 0v3" />
+            </svg>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="current-password"
+              dir="auto"
+              placeholder="הזינו סיסמה"
+              [formField]="loginForm.password"
+              [attr.aria-invalid]="(submitted() || loginForm.password().touched()) && loginForm.password().invalid()"
+              [attr.aria-describedby]="(submitted() || loginForm.password().touched()) && loginForm.password().invalid() ? 'password-error' : null"
+            />
+            <button
+              class="password-toggle"
+              type="button"
+              [attr.aria-label]="showPassword() ? 'הסתרת סיסמה' : 'הצגת סיסמה'"
+              [attr.aria-pressed]="showPassword()"
+              (click)="showPassword.set(!showPassword())"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z" />
+                <circle cx="10" cy="10" r="2" />
+              </svg>
+            </button>
+          </div>
+          @if ((submitted() || loginForm.password().touched()) && loginForm.password().invalid()) {
+            <p class="field-error" id="password-error">{{ loginForm.password().errors()[0].message }}</p>
+          }
+        </div>
+
+        @if (error()) {
+          <p class="form-error" role="alert">{{ error() }}</p>
+        }
+        <button class="submit" type="submit" [disabled]="loginForm().submitting()">
+          {{ loginForm().submitting() ? 'מתחברים...' : 'כניסה למערכת' }}
+        </button>
+      </form>
+    </section>
+
+    <div class="art" aria-hidden="true">
+      <img ngSrc="assets/login-art.svg" fill alt="" />
+    </div>
+  </div>
+</main>

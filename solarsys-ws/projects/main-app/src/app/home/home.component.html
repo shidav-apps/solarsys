@@ -1,0 +1,15 @@
+<main class="home">
+  <header>
+    <h1>SolarSys</h1>
+    <button type="button" [disabled]="signingOut()" (click)="logout()">יציאה</button>
+  </header>
+  <h2>ברוכים הבאים</h2>
+  @if (auth.session(); as session) {
+    @if (session.status === 'authenticated' && session.user.email) {
+      <p dir="auto">{{ session.user.email }}</p>
+    }
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</main>

@@ -12,6 +12,18 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Authentication
+
+The local configuration connects to the Firebase Auth emulator. The login form uses
+email and password; Firebase persists the session across page reloads and development
+server rebuilds. Routes are matched according to the restored authentication state.
+Signing in or an unexpected sign-out keeps the requested URL, including its query and
+fragment. Explicit sign-out returns to `/`.
+
+The authenticated home and not-found pages are placeholders until application
+features are added. New protected routes should be added under the authenticated
+route in `projects/main-app/src/app/app.routes.ts`.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
@@ -37,6 +49,8 @@ ng build
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
 ## Running unit tests
+
+There are currently no unit tests in the project.
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
 

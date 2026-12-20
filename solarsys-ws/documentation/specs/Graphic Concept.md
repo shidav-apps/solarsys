@@ -17,7 +17,7 @@ The application is a working tool used all day on a wide FHD display. The design
 ## 2. Brand identity
 
 - **Logo** — the SolarSys logo is the only Latin/LTR element in the UI. It sits at the far end of the top bar (right side in RTL).
-- **Brand stripe** — a thin (3–4 px) four-color stripe runs along the very top edge of every screen, built from the logo accent colors: yellow `#FAB719`, magenta `#E61B7A`, green `#2DA948`, blue `#2D52A0`. It is the single playful brand element; it never appears anywhere else.
+- **Brand stripe** — a thin four-color stripe runs along the very top edge of the screen, built from the logo accent colors: yellow `#FAB719`, magenta `#E61B7A`, green `#2DA948`, blue `#2D52A0`. On the login page, a 5 px stripe appears on the card's top edge instead. The stripe is not repeated elsewhere on the same screen.
 - **Light scheme only** — the application is light-mode only (`color-scheme: light`); no dark theme.
 
 ## 3. Color system

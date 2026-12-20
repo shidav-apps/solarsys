@@ -7,6 +7,7 @@ import {
   withFirebaseFunctions,
   withFirebaseStorage,
 } from '../lib/firebase';
+import { provideAuthAwareRouting } from './auth/auth-routing';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -19,5 +20,6 @@ export const appConfig: ApplicationConfig = {
       withFirebaseFunctions(environment.firebaseFunctionsRegion, environment.useEmulators),
       withFirebaseStorage(environment.useEmulators),
     ),
+    provideAuthAwareRouting(),
   ],
 };

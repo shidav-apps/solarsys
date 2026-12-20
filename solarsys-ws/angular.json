@@ -127,6 +127,12 @@
             }
           },
           "defaultConfiguration": "local"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/main-app/tsconfig.spec.json"
+          }
         }
       }
     }

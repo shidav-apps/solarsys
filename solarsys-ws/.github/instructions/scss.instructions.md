@@ -17,7 +17,7 @@ Follow the [Graphic Concept](../../documentation/specs/Graphic%20Concept.md) for
 ## Visual language
 
 - Create a calm, light, blue-tinted operational workspace: white cards on a soft canvas, moderate information density, and minimal decoration. Use color primarily to communicate status, priority, SLA, and warnings.
-- Use a light scheme only. Reserve the four-color brand stripe for the top edge of the screen; do not repeat it elsewhere.
+- Use a light scheme only. Place the four-color brand stripe at the top edge of the screen, except on the login page, where it belongs on the top edge of the card. Do not repeat it.
 - Use `--color-primary` for actions and selection, `--color-primary-dark` for headings and primary hover, `--color-ink` for body text, `--color-muted` for secondary text, `--color-line` for borders, `--color-canvas` for the page, and `--color-surface` or `--color-surface-secondary` for surfaces.
 - Pair semantic text and icon tokens with their corresponding backgrounds: `--color-info` / `--color-info-background`, `--color-success` / `--color-success-background`, `--color-warning` / `--color-warning-background`, `--color-danger` / `--color-danger-background`, `--color-exception` / `--color-exception-background`, and `--color-neutral` / `--color-neutral-background`. Avoid large saturated semantic fills.
 - Use `--font-family-hebrew` and `--font-family-latin` for Hebrew and Latin respectively, and the `--font-size-*` and `--font-weight-*` tokens for typography. Prefer `--font-weight-semibold` for emphasis; reserve `--font-weight-bold` for tiny elements.

@@ -1,0 +1,11 @@
+<div class="brand-stripe" aria-hidden="true"></div>
+@if (auth.session().status === 'initializing') {
+  <div class="startup" role="status">טוען את פרטי ההתחברות...</div>
+}
+@if (authRouting.navigationError()) {
+  <div class="navigation-error" role="alert">
+    <span>לא ניתן להציג את הדף המבוקש.</span>
+    <button type="button" (click)="authRouting.retry()">ניסיון נוסף</button>
+  </div>
+}
+<router-outlet />

@@ -4,6 +4,14 @@
   --color-brand-magenta: var(--pink-500);
   --color-brand-green: var(--green-500);
   --color-brand-blue: var(--blue-500);
+  --brand-stripe-height: 5px;
+  --brand-stripe: linear-gradient(
+    to right,
+    var(--color-brand-blue) 0% 25%,
+    var(--color-brand-green) 25% 50%,
+    var(--color-brand-magenta) 50% 75%,
+    var(--color-brand-yellow) 75% 100%
+  );
 
   --color-primary: var(--color-brand-blue);
   --color-primary-dark: var(--primary-700);
@@ -19,6 +27,10 @@
   --color-canvas: var(--neutral-100);
   --color-surface: var(--neutral-0);
   --color-surface-secondary: var(--neutral-50);
+  --color-login-background-start: var(--neutral-10);
+  --color-login-background-end: var(--blue-85);
+  --color-login-background-accent: var(--blue-150);
+  --color-login-border: color-mix(in srgb, var(--color-primary-100) 70%, transparent);
 
   // Semantic colors
   --color-info: var(--color-primary);
@@ -67,6 +79,7 @@
   --font-size-page-title: 20px;
   --font-size-modal-title: 22px;
   --font-size-page-title-large: 24px;
+  --font-size-login-title: 23px;
   --font-size-kpi: 28px;
   --line-height-base: 1.45;
 
@@ -79,6 +92,7 @@
   --radius-input: 8px;
   --radius-menu: 10px;
   --radius-card: 12px;
+  --radius-login-card: 20px;
   --radius-modal: 14px;
   --radius-chip: 6px;
   --radius-pill: 9999px;
@@ -93,6 +107,9 @@
   --layout-modal-max-width: 1460px;
   --layout-modal-side-column-min-width: 330px;
   --layout-modal-side-column-max-width: 380px;
+  --layout-login-max-width: 1110px;
+  --layout-login-art-width: 470px;
+  --shadow-login: 0 24px 32px color-mix(in srgb, var(--color-primary-dark) 16%, transparent);
   --shadow-dropdown: 0 12px 30px color-mix(in srgb, var(--primary-700) 15%, transparent);
   --shadow-modal: 0 30px 80px color-mix(in srgb, var(--neutral-1000) 30%, transparent);
   --color-overlay: color-mix(in srgb, var(--primary-700) 28%, transparent);

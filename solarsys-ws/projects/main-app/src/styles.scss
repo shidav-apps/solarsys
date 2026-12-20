@@ -1,2 +1,25 @@
 @use 'styles/palette';
 @use 'styles/tokens';
+
+html {
+  color-scheme: light;
+  background: var(--color-canvas);
+}
+
+body {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-family-hebrew);
+  line-height: var(--line-height-base);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+}
