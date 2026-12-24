@@ -20,20 +20,30 @@ server rebuilds. Routes are matched according to the restored authentication sta
 Signing in or an unexpected sign-out keeps the requested URL, including its query and
 fragment. Explicit sign-out returns to `/`.
 
-The authenticated home and not-found pages are placeholders until application
-features are added. New protected routes should be added under the authenticated
-route in `projects/main-app/src/app/app.routes.ts`.
+The authenticated shell loads shared references before displaying the Service Calls
+dashboard, while retaining sign-out and retry during initialization. Dashboard
+filters and sorting last for the current authenticated SPA session. Quick access,
+export, and the create and detail workflows are deferred; their controls are not
+shown. New protected routes belong under the authenticated route in
+`projects/main-app/src/app/app.routes.ts`.
+
+Redux DevTools shows dashboard and table row counts rather than full row arrays;
+the table also summarizes template references to avoid costly serialization.
+This only affects the debugging view, not the application data.
 
 ## Application API
 
 The application data contract and `API_SERVICE` injection token are in
 `projects/main-app/src/app/api/api.service.ts`; its models and mock
-implementation live alongside it. The initial
-operation returns a complete site snapshot backed by synthetic mock data. The
+implementation live alongside it. Reads provide complete site and configured-reference
+snapshots, global dashboard counts, and filtered, sorted dashboard pages backed by
+synthetic mock data, including 100 sites across 10 customers and 50 technicians.
+Dashboard pagination applies after filtering and sorting; cursors
+are opaque and tied to the query. The mock's literal text matching, SLA/at-risk and
+Billable values are illustrative, not rules for the future backend. The
 mock API is used in all configurations until a Firebase Functions-based
-implementation replaces it. The placeholder home page does not consume this
-API yet. Mock API calls simulate a random delay of 50–700 ms, most likely near
-200 ms.
+implementation replaces it. Mock API calls simulate a random delay of 50–700 ms,
+most likely near 200 ms, and support cancellation through an `AbortSignal`.
 
 Mocking application data does not mock authentication. Local sign-in still
 requires the Firebase Auth emulator, but the mock API does not check the session. See
@@ -46,7 +56,9 @@ input. The default `internal` mode sorts the supplied rows locally when `sortabl
 is enabled. In `external` mode, header clicks update the sort model without
 reordering the supplied rows; the parent must request and provide sorted data.
 Set `pending` while loading data for any reason to show a loading state instead of
-the rows. The parent owns requests, errors, and handling stale responses.
+the rows. The parent owns requests, errors, and handling stale responses. Sort
+headers are native buttons; the focused virtual viewport supports arrow, Page,
+Home and End keys. Row activation remains the consumer's responsibility.
 
 ## Code scaffolding
 

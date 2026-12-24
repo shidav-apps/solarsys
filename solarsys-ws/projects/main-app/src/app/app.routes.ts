@@ -5,11 +5,13 @@ export const routes: Routes = [
   {
     path: '',
     canMatch: [matchAuthenticated],
+    loadComponent: () =>
+      import('./authenticated-shell/authenticated-shell.component').then((m) => m.AuthenticatedShell),
     children: [
       {
         path: '',
         pathMatch: 'full',
-        loadComponent: () => import('./home/home.component').then((m) => m.Home),
+        loadComponent: () => import('./service-calls/dashboard.component').then((m) => m.Dashboard),
       },
       {
         path: '**',

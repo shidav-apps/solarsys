@@ -1,4 +1,4 @@
-import { Component, Input, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ColumnVm } from '../../view-models/column.vm';
 import { LibTableStore } from '../../store/lib-table.store';
 
@@ -6,7 +6,8 @@ import { LibTableStore } from '../../store/lib-table.store';
   standalone: false,
   selector: 'lib-header-row',
   templateUrl: './header-row.component.html',
-  styleUrl: './header-row.component.scss'
+  styleUrl: './header-row.component.scss',
+  host: { role: 'row' },
 })
 export class HeaderRowComponent {
   readonly store = inject(LibTableStore);

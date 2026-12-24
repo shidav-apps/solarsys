@@ -8,13 +8,17 @@
         font-size: 13px;
         width: auto;
         height: auto;
-        transition: 0.3s;
+        transition: var(--lib-table-sort-arrow-transition, transform 0.3s);
 
         &.desc {
             transform: rotate(180deg);
         }
         &.none {
             opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
         }
     }
 }

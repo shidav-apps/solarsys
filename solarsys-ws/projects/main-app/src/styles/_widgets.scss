@@ -16,6 +16,8 @@
   --lib-form-field-error-size: var(--font-size-label);
 
   --lib-text-input-padding-inline: var(--spacing-icon-gap);
+  --lib-text-input-border: var(--border-width) solid var(--color-primary-200);
+  --lib-text-input-border-radius: var(--radius-input);
   --lib-text-input-color: var(--color-ink);
   --lib-text-input-font-size: var(--font-size-body-large);
   --lib-text-input-placeholder-color: var(--color-muted);
@@ -40,6 +42,25 @@
 
   --lib-divider-thickness: var(--border-width);
   --lib-divider-color: var(--color-line-subtle);
+
+  --lib-popup-color: var(--color-ink);
+  --lib-popup-background: var(--color-surface);
+  --lib-popup-border: var(--color-line);
+  --lib-popup-radius: var(--radius-menu);
+  --lib-popup-shadow: var(--shadow-dropdown);
+  --lib-popup-font-size: var(--font-size-body-large);
+  --lib-checkbox-list-color: var(--color-ink);
+  --lib-checkbox-list-context-color: var(--color-muted);
+  --lib-checkbox-list-accent: var(--color-primary);
+  --lib-checkbox-list-selection-border: var(--color-primary-200);
+  --lib-checkbox-list-selection-background: var(--color-primary-50);
+  --lib-checkbox-list-focus: var(--focus-ring-color);
+  --lib-filter-chip-color: var(--color-ink);
+  --lib-filter-chip-border: var(--color-primary-200);
+  --lib-filter-chip-background: var(--color-surface);
+  --lib-filter-chip-active-background: var(--color-primary-50);
+  --lib-filter-chip-active-color: var(--color-primary-dark);
+  --lib-filter-chip-focus: var(--focus-ring-color);
 }
 
 lib-form-field {

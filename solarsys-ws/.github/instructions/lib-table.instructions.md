@@ -74,6 +74,9 @@ readonly pending = signal(false);
 - Width is pixels (`width: 100`) or `{ basis, grow }`; the default basis is 100 px
   and default grow is zero. The table currently hides horizontal overflow: choose
   widths that fit the available desktop space.
+- Header appearance and viewport direction can be customized with the
+  `--lib-table-header-*`, `--lib-table-viewport-direction`, and
+  `--lib-table-row-direction` CSS properties, without app-specific library styles.
 - Virtual scrolling uses fixed-height rows; `rowHeight` defaults to 40 px. Constrain
   the table host's maximum height in the consumer and make sure actual row height,
   including spacing, matches the configured value. Verify scrolling and focus in
@@ -140,7 +143,7 @@ of `item`, or add unchecked casts to hide a type mismatch.
   including in `'none'` mode. Do not assume `'none'` suppresses `selectedChange`,
   or use `selectedChange` alone as a guaranteed row-activation event. Selection is
   not automatically cleared when the data changes; the parent owns any reset.
-- The current header and row click handlers do not provide full keyboard
-  interaction. Do not assume the table already meets a feature's accessibility
-  requirements; verify and address relevant accessibility needs as part of the
-  integration, without introducing unrelated visual changes.
+- Sort headers use native buttons, and the focused virtual viewport supports
+  arrow, Page, Home and End scrolling. Rows do not provide keyboard activation.
+  Do not assume selection is activation; a feature that opens rows must implement
+  and verify accessible activation and virtual-scroll focus behavior.

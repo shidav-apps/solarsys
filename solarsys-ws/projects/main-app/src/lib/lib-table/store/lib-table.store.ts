@@ -1,5 +1,5 @@
 import { signalMethod, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { updateState, withDevtools, withGlitchTracking } from '@ngrx-toolkit/core';
+import { updateState, withDevtools, withGlitchTracking, withMapper } from '@ngrx-toolkit/core';
 import { initialLibTableSlice, LibTableSlice } from './lib-table.slice';
 import { computed, TemplateRef } from '@angular/core';
 import { buildLibTableVm } from './lib-table.vm-builder';
@@ -16,7 +16,18 @@ import {
 
 export const LibTableStore = signalStore(
   withState(initialLibTableSlice),
-  withDevtools('LibTable', withGlitchTracking()),
+  withDevtools('LibTable', withGlitchTracking(), withMapper<LibTableSlice>(({
+    data, columns, trackBy, defaultCellTemplate, defaultHeaderTemplate, cellTemplates, headerTemplates, ...state
+  }) => ({
+    ...state,
+    data: { count: data.length },
+    columns: columns.map(({ id, header, width, value }) => ({ id, header, width, sortable: !!value })),
+    trackBy: !!trackBy,
+    defaultCellTemplate: !!defaultCellTemplate,
+    defaultHeaderTemplate: !!defaultHeaderTemplate,
+    cellTemplates: Object.keys(cellTemplates),
+    headerTemplates: Object.keys(headerTemplates),
+  }))),
   withComputed((store) => ({
     vm: computed(() => buildLibTableVm(getCoreState(store))),
   })),

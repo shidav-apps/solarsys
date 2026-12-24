@@ -41,3 +41,21 @@ focus indicator.
 - `LibDivider`: `<lib-divider />`. It exposes the separator role by default;
   add `aria-hidden="true"` for decoration. Set `--lib-divider-thickness` and
   `--lib-divider-color` to customize.
+
+## Filters and popups
+
+`LibFilterChip` exposes its `CdkOverlayOrigin` through `origin()` and emits
+separate `openChange` and `clear` actions. Supply localized `label` and
+`clearLabel`, and a consumer-computed `summary`. `LibAnchoredPopup` accepts
+that origin, a localized `label`, an optional pixel `width`, and an `open` state; it projects arbitrary content, emits
+`dismissed` on outside click or Escape, and restores focus to the anchor.
+The application must load the CDK overlay structural styles.
+
+`LibCheckboxList` accepts stable option IDs, labels and optional context,
+selected IDs, and a `searchable` flag. Its `selectionChange` reports a draft;
+the consumer decides when to apply it. Search is literal and retains selected
+options in the visible list. Searchable lists also show removable selected-value
+chips; localize their accessible names with `removeLabel`.
+
+Each widget's stylesheet lists its `--lib-popup-*`,
+`--lib-checkbox-list-*`, or `--lib-filter-chip-*` customization properties.

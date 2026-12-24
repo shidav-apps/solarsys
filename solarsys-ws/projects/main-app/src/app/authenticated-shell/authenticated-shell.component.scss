@@ -1,0 +1,102 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  block-size: calc(100dvh - var(--brand-stripe-height));
+  overflow: hidden;
+
+  .top-bar {
+    flex-shrink: 0;
+    background: var(--color-surface);
+    border-block-end: var(--border-width) solid var(--color-line);
+
+    .top-bar-content {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-page-inline);
+      max-inline-size: var(--layout-content-max-width);
+      min-block-size: var(--layout-top-bar-height);
+      margin-inline: auto;
+      padding-inline: var(--spacing-page-inline);
+
+      img {
+        inline-size: 136px;
+        block-size: auto;
+        direction: ltr;
+      }
+
+      nav {
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+
+        a,
+        span {
+          padding: 18px 8px;
+          color: var(--color-primary-dark);
+          font-weight: var(--font-weight-semibold);
+          text-decoration: none;
+          border-block-end: 3px solid var(--color-primary);
+        }
+
+        span {
+          color: var(--color-muted);
+          border-color: transparent;
+        }
+      }
+
+      .account {
+        position: relative;
+        margin-inline-start: auto;
+
+        .user-button {
+          inline-size: 40px;
+          block-size: 40px;
+          border: 0;
+          border-radius: 50%;
+          background: var(--color-primary-100);
+          color: var(--color-primary-dark);
+          font-weight: var(--font-weight-semibold);
+          cursor: pointer;
+        }
+
+        .user-menu {
+          position: absolute;
+          z-index: 10;
+          inset-block-start: calc(100% + 8px);
+          inset-inline-end: 0;
+          min-inline-size: 220px;
+          padding: var(--spacing-box);
+          background: var(--color-surface);
+          border: var(--border-width) solid var(--color-line);
+          border-radius: var(--radius-menu);
+          box-shadow: var(--shadow-dropdown);
+
+          p {
+            margin-block: 0 var(--spacing-box);
+            overflow-wrap: anywhere;
+          }
+
+          .error {
+            margin-block: var(--spacing-box) 0;
+            color: var(--color-danger);
+          }
+        }
+      }
+    }
+  }
+
+  .initialization {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    padding: var(--spacing-page-inline);
+    text-align: center;
+    color: var(--color-primary-dark);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+}

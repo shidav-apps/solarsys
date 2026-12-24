@@ -9,12 +9,16 @@
   .header-area {
     display: flex;
     flex-direction: column;
-    background-color: white;
+    flex-shrink: 0;
+    background-color: var(--lib-table-header-background, white);
     color: var(--p-lib-table-header-text-color);
+    direction: var(--lib-table-viewport-direction, inherit);
+    overflow-y: var(--lib-table-header-overflow-y, visible);
+    scrollbar-color: var(--lib-table-header-scrollbar-color, auto);
   } // .header-area
 
   .pending {
-    display: grid;
+    display: var(--lib-table-pending-display, grid);
     min-height: 160px;
     place-items: center;
     color: var(--color-muted);
@@ -24,8 +28,16 @@
     max-height: inherit;
     height: calc(var(--row-height) * var(--rows-count));
     overflow-x: hidden;
+    overflow-y: var(--lib-table-viewport-overflow-y, auto);
+    direction: var(--lib-table-viewport-direction, inherit);
+
+    &:focus-visible {
+      outline: 3px solid var(--lib-table-focus-color, #6b95dd);
+      outline-offset: -3px;
+    }
 
     lib-data-row {
+      direction: var(--lib-table-row-direction, inherit);
       &:nth-child(2n) {
         background-color: var(--p-lib-table-row-background);
       }

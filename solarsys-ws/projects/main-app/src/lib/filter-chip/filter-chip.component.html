@@ -1,0 +1,11 @@
+@if (active()) {
+  <button class="clear" type="button" [attr.aria-label]="clearLabel()" (click)="clear.emit()">×</button>
+}
+<button cdkOverlayOrigin class="trigger" type="button" dir="auto" [attr.aria-expanded]="open()" (click)="openChange.emit()">
+  <span>{{ label() }}</span>
+  @if (active()) {
+    <span class="summary" dir="auto">{{ summary() }}</span>
+  } @else {
+    <span aria-hidden="true">+</span>
+  }
+</button>

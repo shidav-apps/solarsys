@@ -1,15 +1,13 @@
-@for(col of columns(); track col.id) {
-    <div class="cell" [style.--width]="col.width.basis" [style.--grow]="col.width.grow"
-        [class.sortable]="col.sortable"
-        (click)="toggleSort(col)"
-    >
-        <div class="header-content">
-            <ng-container *ngTemplateOutlet="col.template; context: {$implicit: col.header, id: col.id}"/>
-        </div>
-        @if(col.sortable) {
-            <div class="header-tools">
-                <lib-sort-arrow [direction]="col.sortDirection"/>
-            </div>    
-        }
-    </div>
+@for (col of columns(); track col.id) {
+  <div class="cell" role="columnheader" [style.--width]="col.width.basis" [style.--grow]="col.width.grow"
+    [attr.aria-sort]="col.sortDirection === 'asc' ? 'ascending' : col.sortDirection === 'desc' ? 'descending' : null">
+    @if (col.sortable) {
+      <button type="button" class="sort-button" (click)="toggleSort(col)">
+        <ng-container *ngTemplateOutlet="col.template; context: {$implicit: col.header, id: col.id}" />
+        <lib-sort-arrow aria-hidden="true" [direction]="col.sortDirection" />
+      </button>
+    } @else {
+      <ng-container *ngTemplateOutlet="col.template; context: {$implicit: col.header, id: col.id}" />
+    }
+  </div>
 }

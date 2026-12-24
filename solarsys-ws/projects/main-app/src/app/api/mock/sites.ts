@@ -12,7 +12,7 @@ const naotContact: Contact = { id: 'contact-naot', name: 'יעל לוי', phone:
 const ofekContact: Contact = { id: 'contact-ofek', name: 'עומר כהן', phone: '050-000-0102' };
 const shdotContact: Contact = { id: 'contact-shdot', name: 'נועה ישראלי', phone: '050-000-0103' };
 
-export const mockSites: readonly Site[] = [
+const originalSites: readonly Site[] = [
   {
     id: 'naot-dairy',
     code: '1001042',
@@ -70,4 +70,47 @@ export const mockSites: readonly Site[] = [
     region: south,
     contacts: [],
   },
+];
+
+const customerFixtures: readonly {
+  readonly customer: Customer;
+  readonly region: Region;
+  readonly contact: Contact;
+  readonly siteCount: number;
+}[] = [
+  { customer: naotOr, region: north, contact: naotContact, siteCount: 8 },
+  { customer: ofek, region: center, contact: ofekContact, siteCount: 12 },
+  { customer: shdot, region: south, contact: shdotContact, siteCount: 10 },
+  { customer: { id: 'galil-sun', name: 'גליל שמש אנרגיה' }, region: north, contact: { id: 'contact-galil', name: 'מיכל ארז', phone: '050-000-0105' }, siteCount: 9 },
+  { customer: { id: 'tal-fields', name: 'שדות טל' }, region: north, contact: { id: 'contact-tal', name: 'אמיר ברק', phone: '050-000-0106' }, siteCount: 11 },
+  { customer: { id: 'coast-energy', name: 'אנרגיית החוף' }, region: center, contact: { id: 'contact-coast', name: 'שירה אורן', phone: '050-000-0107' }, siteCount: 7 },
+  { customer: { id: 'green-path', name: 'נתיב ירוק' }, region: center, contact: { id: 'contact-path', name: 'עידו רז', phone: '050-000-0108' }, siteCount: 13 },
+  { customer: { id: 'arava-light', name: 'אור הערבה' }, region: south, contact: { id: 'contact-arava', name: 'תמר שלו', phone: '050-000-0109' }, siteCount: 6 },
+  { customer: { id: 'desert-horizon', name: 'אופק המדבר' }, region: south, contact: { id: 'contact-desert', name: 'איתי גפן', phone: '050-000-0110' }, siteCount: 14 },
+  { customer: { id: 'blue-roofs', name: 'גגות כחולים' }, region: center, contact: { id: 'contact-roofs', name: 'רוני שחר', phone: '050-000-0111' }, siteCount: 10 },
+];
+
+const siteKinds = [
+  'גג מרכז תפעול', 'שדה סולארי', 'גג מחסן', 'מרכז לוגיסטי', 'מבנה משק',
+  'גג בית אריזה', 'מאגר מים', 'מרכז שירות', 'גג מפעל', 'מתקן חקלאי',
+  'חניון מקורה', 'מבנה משרדים', 'תחנת שאיבה', 'מבנה תעשייה',
+];
+
+export const mockSites: readonly Site[] = [
+  ...originalSites,
+  ...customerFixtures.flatMap(({ customer, region, contact, siteCount }, customerIndex) => {
+    const existingCount = originalSites.filter((site) => site.customer.id === customer.id).length;
+    return Array.from({ length: siteCount - existingCount }, (_, index): Site => {
+      const number = existingCount + index + 1;
+      return {
+        id: `${customer.id}-site-${number}`,
+        code: String(2000000 + customerIndex * 100 + number),
+        name: `${siteKinds[(number - 1) % siteKinds.length]} — ${customer.name}`,
+        address: `רחוב הדוגמה ${number}, אזור ${region.name}`,
+        customer,
+        region,
+        contacts: [contact],
+      };
+    });
+  }),
 ];

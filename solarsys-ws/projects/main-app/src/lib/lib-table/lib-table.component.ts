@@ -36,6 +36,7 @@ import { watchState } from '@ngrx/signals';
   styleUrl: './lib-table.component.scss',
   providers: [LibTableStore],
   host: {
+    role: 'table',
     '[style.--row-height.px]': 'rowHeight()',
     '[attr.aria-busy]': 'pending()',
   },
@@ -118,4 +119,20 @@ export class LibTableComponent {
     this.store.toggleSelection(key);
   }
 
+  onViewportKeydown(event: KeyboardEvent): void {
+    const viewport = this.virtualViewport().elementRef.nativeElement;
+    if (event.target !== viewport) return;
+    let offset: number;
+    switch (event.key) {
+      case 'ArrowDown': offset = viewport.scrollTop + this.rowHeight(); break;
+      case 'ArrowUp': offset = viewport.scrollTop - this.rowHeight(); break;
+      case 'PageDown': offset = viewport.scrollTop + viewport.clientHeight; break;
+      case 'PageUp': offset = viewport.scrollTop - viewport.clientHeight; break;
+      case 'Home': offset = 0; break;
+      case 'End': offset = viewport.scrollHeight; break;
+      default: return;
+    }
+    event.preventDefault();
+    viewport.scrollTop = offset;
+  }
 }

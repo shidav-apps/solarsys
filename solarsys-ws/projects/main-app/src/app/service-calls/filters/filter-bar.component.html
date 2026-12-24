@@ -1,0 +1,49 @@
+<div class="filter-heading">סינון לפי</div>
+<div class="chips">
+  @for (item of filters(); track item.id) {
+    <lib-filter-chip #chip="libFilterChip" [label]="item.label" [clearLabel]="'ניקוי ' + item.label"
+      [active]="item.active" [summary]="item.summary" [open]="openFilter() === item.id"
+      (openChange)="open(item)" (clear)="clear(item, chip)" />
+    @if (openFilter() === item.id) {
+      <lib-anchored-popup [anchor]="chip.origin()" [label]="item.label" [width]="item.id === 'scheduled' ? 510 : item.searchable ? 410 : 350"
+        [open]="true" (dismissed)="dismiss(item.id)">
+        <h2>סינון לפי {{ item.label }}</h2>
+        @switch (item.id) {
+          @case ('text') {
+            <label class="text-field"><span class="text-label">טקסט חופשי</span>
+              <input libTextInput type="text" [value]="text()" (input)="setText($event)" />
+            </label>
+            <p class="popup-hint">החיפוש מתבצע בנתוני הקריאות</p>
+          }
+          @case ('scheduled') {
+            <div class="date-caption">טווחים מהירים</div>
+            <div class="date-presets">
+              <button libButton type="button" [attr.aria-pressed]="preset() === 'today'" (click)="choosePreset('today')">היום</button>
+              <button libButton type="button" [attr.aria-pressed]="preset() === 'last7'" (click)="choosePreset('last7')">7 ימים אחרונים</button>
+              <button libButton type="button" [attr.aria-pressed]="preset() === 'last30'" (click)="choosePreset('last30')">30 ימים אחרונים</button>
+            </div>
+            <div class="date-caption custom-range">טווח מותאם אישית</div>
+            <div class="date-fields">
+              <label>מתאריך <input libTextInput type="date" [value]="from()" (input)="setDate('from', $event)" /></label>
+              <label>עד תאריך <input libTextInput type="date" [value]="to()" (input)="setDate('to', $event)" /></label>
+            </div>
+            <p class="popup-hint">אפשר להזין את שני התאריכים או להשאיר אחד מהם פתוח</p>
+            @if (invalidDates()) {
+              <p class="date-error" role="alert">תאריך ההתחלה חייב להיות לפני תאריך הסיום או זהה לו.</p>
+            }
+          }
+          @default {
+            <lib-checkbox-list [options]="item.options" [selected]="draft()" [searchable]="item.searchable"
+              searchLabel="חיפוש אפשרויות" removeLabel="הסרת" (selectionChange)="draft.set($event)" />
+          }
+        }
+        <div class="popup-actions">
+          <button libButton variant="primary" type="button" [disabled]="item.id === 'scheduled' && invalidDates()"
+            (click)="apply(item, chip)">החלה</button>
+          <button libButton type="button" (click)="clear(item, chip)">ניקוי</button>
+        </div>
+      </lib-anchored-popup>
+    }
+  }
+</div>
+<button type="button" class="clear-all" (click)="store.clearAll()">ניקוי הכל</button>

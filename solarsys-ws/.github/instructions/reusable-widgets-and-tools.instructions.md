@@ -26,6 +26,9 @@ files define the complete set of properties and defaults.
 | `LibIcon` | Use `<lib-icon name="...">` for application icons. `IconName` currently includes `email`, `lock`, and `eye`. Icons are decorative; name their interactive parent where needed. Keep logos and illustrations as images. |
 | `LibDivider` | Use `lib-divider` for a separator; set `aria-hidden="true"` when it is purely decorative. |
 | `LibTableModule` | Use `lib-table` for suitable tabular data, including selection, virtual scrolling, sorting, and column templates. The parent supplies and filters the data. Follow the [table integration rules](lib-table.instructions.md), including its accessibility limitations. |
+| `LibAnchoredPopup` | Use an accessible connected overlay for anchored content; the owner applies or discards drafts on dismissal. |
+| `LibCheckboxList` | Use for stable-ID checkbox selection, optionally with literal local search. |
+| `LibFilterChip` | Use for a filter trigger with a separate clear action; the consumer supplies labels and summaries. |
 
 Widget styles must not depend on SolarSys tokens or global application
 classes. Map application tokens to widget properties in

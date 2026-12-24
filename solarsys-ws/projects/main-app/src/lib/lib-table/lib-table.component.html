@@ -8,13 +8,16 @@
   {{ header }}
 </ng-template>
 
-<div class="header-area">
+<div class="header-area" role="rowgroup">
   <lib-header-row [columns]="vm.columns" />
 </div>
 @if (pending()) {
   <div class="pending" role="status">טוען...</div>
 }
 <cdk-virtual-scroll-viewport
+  role="rowgroup"
+  tabindex="0"
+  (keydown)="onViewportKeydown($event)"
   [itemSize]="rowHeight()"
   [style.--rows-count]="vm.rows.length"
   [style.display]="pending() ? 'none' : null"

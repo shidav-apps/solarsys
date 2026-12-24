@@ -1,10 +1,12 @@
 :host {
     display: flex;
     flex-direction: row;
-    font-weight: bold;
-    height: var(--row-height);
-    box-shadow: 0px 2px 4px rgba(11, 25, 48, 0.12);
-    padding-inline-end: 8px;
+    font-weight: var(--lib-table-header-font-weight, bold);
+    font-size: var(--lib-table-header-font-size, inherit);
+    height: var(--lib-table-header-height, var(--row-height));
+    box-shadow: var(--lib-table-header-shadow, 0px 2px 4px rgba(11, 25, 48, 0.12));
+    padding-inline-end: var(--lib-table-header-padding-end, 8px);
+    direction: var(--lib-table-row-direction, inherit);
     overflow-x: hidden;
 
     .cell {
@@ -16,24 +18,25 @@
         overflow: hidden;  
         display: flex;
         flex-direction: row;
+        align-items: center;
         user-select: none;
         padding: 8px;
 
-        &.sortable {
-            cursor: pointer;
-        }
-
-        .header-content {
+        .sort-button {
             display: flex;
-            flex-direction: row;
             align-items: center;
-        }
+            gap: 10px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
 
-        .header-tools {
-            display: flex;
-            flex-direction: row;
-            align-self: center;
-            margin-inline-start: 10px;
+            &:focus-visible {
+                outline: 3px solid var(--lib-table-focus-color, #6b95dd);
+                outline-offset: 2px;
+            }
         }
     }
 }

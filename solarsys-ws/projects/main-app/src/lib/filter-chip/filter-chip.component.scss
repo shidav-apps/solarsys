@@ -1,0 +1,45 @@
+:host {
+  display: inline-flex;
+  direction: ltr;
+  max-inline-size: 100%;
+  background: var(--lib-filter-chip-background, white);
+  border: 1px dashed var(--lib-filter-chip-border, #bac6d6);
+  border-radius: var(--lib-filter-chip-radius, 20px);
+
+  &.active,
+  &.open {
+    border-style: solid;
+    background: var(--lib-filter-chip-active-background, #eaf0fa);
+    --lib-filter-chip-color: var(--lib-filter-chip-active-color, #2753a0);
+  }
+
+  button {
+    border: 0;
+    color: var(--lib-filter-chip-color, #1d2939);
+    background: transparent;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--lib-filter-chip-focus, #93b4ee);
+      outline-offset: 2px;
+    }
+  }
+
+  .clear {
+    padding-inline: 10px 4px;
+    font-size: 18px;
+  }
+
+  .trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 34px;
+    padding-inline: 16px;
+    font: inherit;
+
+    .summary {
+      font-weight: 600;
+    }
+  }
+}

@@ -1,0 +1,44 @@
+<header class="top-bar">
+  <div class="top-bar-content">
+    <img ngSrc="assets/solarsys-logo.svg" width="639" height="141" alt="SolarSys" priority />
+    <nav aria-label="ניווט ראשי">
+      @if (references.snapshot()) {
+        <a routerLink="/" aria-current="page">קריאות שירות</a>
+      } @else {
+        <span aria-disabled="true">קריאות שירות</span>
+      }
+    </nav>
+    <div #account class="account">
+      <button #menuButton type="button" class="user-button" [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="'תפריט משתמש ' + initials()" (click)="toggleMenu()">
+        <span aria-hidden="true">{{ initials() }}</span>
+      </button>
+      @if (menuOpen()) {
+        <div class="user-menu">
+          <p dir="auto">{{ userName() }}</p>
+          <button libButton type="button" [disabled]="signingOut()" (click)="logout()">
+            {{ signingOut() ? 'יוצאים...' : 'יציאה מהחשבון' }}
+          </button>
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</header>
+@if (references.snapshot()) {
+  <router-outlet />
+} @else if (references.error()) {
+  <main class="initialization">
+    <div role="alert">
+      <h1>לא ניתן לטעון את נתוני המערכת</h1>
+      <p>יש לבדוק את החיבור ולנסות שוב.</p>
+      <button libButton type="button" (click)="references.retry()">ניסיון נוסף</button>
+    </div>
+  </main>
+} @else {
+  <main class="initialization">
+    <p role="status">טוענים את נתוני המערכת...</p>
+  </main>
+}

@@ -1,0 +1,38 @@
+<main class="dashboard">
+  <header class="toolbar">
+    <h1 class="text-page-title">קריאות שירות</h1>
+  </header>
+
+  <section class="summary" aria-label="סיכום קריאות">
+    @for (card of cards(); track card.id) {
+      <button type="button" class="summary-card" [class]="card.id"
+        [disabled]="card.count === null" (click)="store.applyPreset(card.id)">
+        <span class="card-icon"><lib-icon [name]="card.icon" /></span>
+        <span class="card-label">{{ card.label }}</span>
+        <strong>{{ card.count ?? '—' }}</strong>
+        <span class="card-description">{{ card.description }}</span>
+      </button>
+    }
+  </section>
+  @if (store.countsError()) {
+    <div class="counts-error" role="alert">
+      <span>לא ניתן לטעון את סיכום הקריאות.</span>
+      <button libButton type="button" (click)="store.retryCounts()">ניסיון נוסף</button>
+    </div>
+  }
+
+  <section class="results" aria-label="רשימת קריאות">
+    <div class="statuses" role="group" aria-label="סינון לפי סטטוס">
+      <button type="button" [attr.aria-pressed]="allStatusesSelected()" (click)="store.toggleStatus(null)">
+        כל הקריאות <span>{{ store.counts()?.total ?? '—' }}</span>
+      </button>
+      @for (status of statuses; track status.id) {
+        <button type="button" [attr.aria-pressed]="statusSelected(status.id)" (click)="store.toggleStatus(status.id)">
+          {{ status.label }} <span>{{ store.counts()?.statuses?.[status.id] ?? '—' }}</span>
+        </button>
+      }
+    </div>
+    <sol-filter-bar />
+    <sol-dashboard-grid />
+  </section>
+</main>

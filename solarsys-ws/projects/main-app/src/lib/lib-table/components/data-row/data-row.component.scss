@@ -3,7 +3,8 @@
     display: flex;
     flex-direction: row;
     position: relative;
-    margin-bottom: 1px;
+    box-sizing: border-box;
+    border-block-end: 1px solid var(--lib-table-row-border, transparent);
     --lib-table-cell-hover: 0;
 
     .cell {
