@@ -45,23 +45,31 @@ export const mockReferenceConfiguration: ReferenceConfiguration = {
   ],
 };
 
-const statuses: readonly CallStatus[] = ['awaiting', 'scheduling', 'handled', 'closed', 'reopened'];
-const priorities: readonly Priority[] = ['critical', 'high', 'medium', 'low'];
 const hour = 60 * 60 * 1000;
 const fixtureTime = Date.now();
 
 // The larger synthetic snapshot exercises the same pagination path as real data.
-export const mockDashboardCalls: readonly DashboardCallRow[] = Array.from({ length: 1307 }, (_, i) => {
+export const mockDashboardCalls: readonly DashboardCallRow[] = Array.from({ length: 1286 }, (_, i) => {
   const site = mockSites[i % mockSites.length];
   const typeIndex = Math.floor(i / mockSites.length) % mockReferenceConfiguration.callTypes.length;
-  const status = statuses[(i + Math.floor(i / mockSites.length)) % statuses.length];
+  const statusSlot = (i * 37 + Math.floor(i / 100) * 11) % 100;
+  const status: CallStatus = statusSlot < 8 ? 'awaiting'
+    : statusSlot < 18 ? 'scheduling'
+    : statusSlot < 23 ? 'handled'
+    : statusSlot < 25 ? 'reopened'
+    : 'closed';
+  const prioritySlot = (i * 29 + Math.floor(i / 100) * 17) % 100;
+  const priority: Priority = prioritySlot < 5 ? 'critical'
+    : prioritySlot < 20 ? 'high'
+    : prioritySlot < 70 ? 'medium'
+    : 'low';
   const technician = mockReferenceConfiguration.technicians[Math.floor(i / 4) % mockReferenceConfiguration.technicians.length];
-  const slaHours = (i % 96) - 48;
+  const slaHours = Math.max(-(i + 1), (i * 13 + Math.floor(i / 100) * 7) % 144 - 12);
   return {
     id: `call-${i + 1}`,
     number: String(100001 + i),
     openedAt: new Date(fixtureTime - (i + 1) * hour).toISOString(),
-    priority: priorities[Math.floor(i / 3) % priorities.length],
+    priority,
     slaTarget: i % 7 === 0 ? null : new Date(fixtureTime + slaHours * hour).toISOString(),
     atRisk: i % 7 !== 0 && slaHours >= 0 && slaHours < 12,
     status,
