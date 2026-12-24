@@ -82,13 +82,13 @@ function getComparer(sortDirection: ColumnSortDirection): Comparer {
 export function getSortedData(state: LibTableSlice): SortItem[] {
     const sortColDef = state.columns.find(c => c.id === state.sortColumn);
 
-    if ((typeof(sortColDef) === 'undefined') || (typeof(sortColDef.value) === 'undefined')) {
+    if (!state.sortable || state.sortMode === 'external' || state.sortDirection === '' || (typeof(sortColDef) === 'undefined') || (typeof(sortColDef.value) === 'undefined')) {
         return state.data.map((item, index) => ({item, index, value: ''}))
     }
 
     const records: SortItem[] = state.data.map((item, index) => ({item, index, value: sortColDef.value!(item, index)}));
     const comparer = getComparer(state.sortDirection);
-    const sorted = state.sortable ? records.sort(comparer) : records;
+    const sorted = records.sort(comparer);
     return sorted;
 }
 

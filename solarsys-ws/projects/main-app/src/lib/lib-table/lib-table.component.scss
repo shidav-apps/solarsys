@@ -13,6 +13,13 @@
     color: var(--p-lib-table-header-text-color);
   } // .header-area
 
+  .pending {
+    display: grid;
+    min-height: 160px;
+    place-items: center;
+    color: var(--color-muted);
+  }
+
   cdk-virtual-scroll-viewport {
     max-height: inherit;
     height: calc(var(--row-height) * var(--rows-count));

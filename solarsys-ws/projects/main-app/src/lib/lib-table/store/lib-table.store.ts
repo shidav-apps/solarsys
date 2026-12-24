@@ -11,6 +11,7 @@ import { computed, TemplateRef } from '@angular/core';
 import { buildLibTableVm } from './lib-table.vmbuild';
 import { getCoreState } from './lib-table.helpers';
 import { LibTableDataType } from '../models/lib-table-values.model';
+import { SortDetails } from '../models/sort.model';
 import {
   CellTemplateContext,
   HeaderTemplateContext,
@@ -39,6 +40,10 @@ export const LibTableStore = signalStore(
     setSelectedItemId: propUpdater(store, 'selectedItemId'),
     setSelectionMode: propUpdater(store, 'selectionMode'),
     setSortable: propUpdater(store, 'sortable'),
+    setSortMode: propUpdater(store, 'sortMode'),
+    setSort: signalMethod((sort: SortDetails) =>
+      patchState(store, { sortColumn: sort.column, sortDirection: sort.direction })
+    ),
 
     setHeaderTemplate: signalMethod(
       (prms: {

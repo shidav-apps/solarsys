@@ -24,6 +24,15 @@ The authenticated home and not-found pages are placeholders until application
 features are added. New protected routes should be added under the authenticated
 route in `projects/main-app/src/app/app.routes.ts`.
 
+## Table sorting
+
+`lib-table` accepts a two-way `sort` model (`{ column, direction }`) and a `sortMode`
+input. The default `internal` mode sorts the supplied rows locally when `sortable`
+is enabled. In `external` mode, header clicks update the sort model without
+reordering the supplied rows; the parent must request and provide sorted data.
+Set `pending` while loading data for any reason to show a loading state instead of
+the rows. The parent owns requests, errors, and handling stale responses.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
@@ -49,8 +58,6 @@ ng build
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
 ## Running unit tests
-
-There are currently no unit tests in the project.
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
 

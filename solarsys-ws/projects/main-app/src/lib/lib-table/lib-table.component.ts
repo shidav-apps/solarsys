@@ -3,6 +3,7 @@ import {
   TemplateRef,
   TrackByFunction,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -24,6 +25,9 @@ import { RowVm } from './view-models/row.vm';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { LibTableStore } from './store/lib-table.store';
 import { LibTableSelectionMode } from './store/lib-table.slice';
+import { SortDetails, SortMode } from './models/sort.model';
+import { areSortDetailsEqual } from './helpers/compare-helpers';
+import { watchState } from '@ngrx/signals';
 
 @Component({
   standalone: false,
@@ -33,6 +37,7 @@ import { LibTableSelectionMode } from './store/lib-table.slice';
   providers: [LibTableStore],
   host: {
     '[style.--row-height.px]': 'rowHeight()',
+    '[attr.aria-busy]': 'pending()',
   },
 })
 export class LibTableComponent {
@@ -49,6 +54,9 @@ export class LibTableComponent {
   readonly selected = model<LibTableKeyType | null>(null);
   readonly selectionMode = input<LibTableSelectionMode>('none');
   readonly sortable = input<boolean>(false);
+  readonly sort = model<SortDetails>({ column: '', direction: '' });
+  readonly sortMode = input<SortMode>('internal');
+  readonly pending = input(false);
 
   readonly defaultCellTemplate = viewChild.required<
     unknown,
@@ -69,11 +77,33 @@ export class LibTableComponent {
     this.store.setSelectedItemId(this.selected);
     this.store.setSelectionMode(this.selectionMode);
     this.store.setSortable(this.sortable);
+    this.store.setSort(this.sort);
+    this.store.setSortMode(this.sortMode);
     this.store.setDefaultCellTemplate(this.defaultCellTemplate);
     this.store.setDefaultHeaderTemplate(this.defaultHeaderTemplate);
 
+    let previousSort: SortDetails = {
+      column: this.store.sortColumn(),
+      direction: this.store.sortDirection(),
+    };
+    watchState(this.store, ({ sortColumn, sortDirection }) => {
+      const currentSort: SortDetails = { column: sortColumn, direction: sortDirection };
+      if (!areSortDetailsEqual(previousSort, currentSort)) {
+        previousSort = currentSort;
+        if (!areSortDetailsEqual(this.sort(), currentSort)) {
+          this.sort.set(currentSort);
+        }
+      }
+    });
+
     effect(() => {
       this.selected.set(this.store.selectedItemId());
+    });
+
+    afterRenderEffect(() => {
+      if (!this.pending()) {
+        this.virtualViewport().checkViewportSize();
+      }
     });
 
     afterNextRender(async () => {
@@ -87,4 +117,5 @@ export class LibTableComponent {
   toggleSelection(key: LibTableKeyType) {
     this.store.toggleSelection(key);
   }
+
 }

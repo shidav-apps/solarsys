@@ -15,6 +15,7 @@ export function getCoreState(store: SignalOf<LibTableSlice>): LibTableSlice {
         defaultHeaderTemplate: store.defaultHeaderTemplate(),
         sortColumn: store.sortColumn(),
         sortDirection: store.sortDirection(),
+        sortMode: store.sortMode(),
         selectedItemId: store.selectedItemId(),
         selectionMode: store.selectionMode(),
         sortable: store.sortable()        

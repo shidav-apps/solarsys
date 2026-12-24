@@ -11,9 +11,13 @@
 <div class="header-area">
   <lib-header-row [columns]="vm.columns" />
 </div>
+@if (pending()) {
+  <div class="pending" role="status">טוען...</div>
+}
 <cdk-virtual-scroll-viewport
   [itemSize]="rowHeight()"
   [style.--rows-count]="vm.rows.length"
+  [style.display]="pending() ? 'none' : null"
 >
   <lib-data-row
     [row]="row"
