@@ -1,5 +1,5 @@
 import isEqual from 'lodash.isequal';
-import { TableVm } from "../view-models/table.vm";
+import { TableVm } from "../store/lib-table.vm";
 import { LibTableSlice } from '../store/lib-table.slice';
 import { SortDetails } from '../models/sort.model';
 

@@ -1,4 +1,4 @@
-import { TableVm } from "../view-models/table.vm";
+import { TableVm } from "./lib-table.vm";
 import { ColumnVm } from '../view-models/column.vm';
 import { LibTableDataType, LibTableValueType } from '../models/lib-table-values.model';
 import { RowVm } from '../view-models/row.vm';

@@ -1,70 +1,84 @@
-import {
-  patchState,
-  signalMethod,
-  signalStore,
-  withComputed,
-  withMethods,
-  withState,
-} from '@ngrx/signals';
-import { initialLibTableSlice } from './lib-table.slice';
+import { signalMethod, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { updateState, withDevtools, withGlitchTracking } from '@ngrx-toolkit/core';
+import { initialLibTableSlice, LibTableSlice } from './lib-table.slice';
 import { computed, TemplateRef } from '@angular/core';
-import { buildLibTableVm } from './lib-table.vmbuild';
+import { buildLibTableVm } from './lib-table.vm-builder';
 import { getCoreState } from './lib-table.helpers';
 import { LibTableDataType } from '../models/lib-table-values.model';
 import { SortDetails } from '../models/sort.model';
+import { CellTemplateContext, HeaderTemplateContext } from '../models/template-context.model';
 import {
-  CellTemplateContext,
-  HeaderTemplateContext,
-} from '../models/template-context.model';
-import {
-  clearSort,
-  propUpdater,
   toggleSelection,
   toggleSort,
   updateCellTemplate,
   updateHeaderTemplate,
-  clearSelected,
 } from './lib-table.updaters';
 
 export const LibTableStore = signalStore(
   withState(initialLibTableSlice),
+  withDevtools('LibTable', withGlitchTracking()),
   withComputed((store) => ({
     vm: computed(() => buildLibTableVm(getCoreState(store))),
   })),
   withMethods((store) => ({
-    setData: propUpdater(store, 'data'),
-    setColumns: propUpdater(store, 'columns'),
-    setTrackBy: propUpdater(store, 'trackBy'),
-    setDefaultCellTemplate: propUpdater(store, 'defaultCellTemplate'),
-    setDefaultHeaderTemplate: propUpdater(store, 'defaultHeaderTemplate'),
-    setSelectedItemId: propUpdater(store, 'selectedItemId'),
-    setSelectionMode: propUpdater(store, 'selectionMode'),
-    setSortable: propUpdater(store, 'sortable'),
-    setSortMode: propUpdater(store, 'sortMode'),
+    setData: signalMethod<LibTableSlice['data']>((data) =>
+      updateState(store, 'dataChanged', { data }),
+    ),
+    setColumns: signalMethod<LibTableSlice['columns']>((columns) =>
+      updateState(store, 'columnsChanged', { columns }),
+    ),
+    setTrackBy: signalMethod<LibTableSlice['trackBy']>((trackBy) =>
+      updateState(store, 'trackByChanged', { trackBy }),
+    ),
+    setDefaultCellTemplate: signalMethod<LibTableSlice['defaultCellTemplate']>(
+      (defaultCellTemplate) =>
+        updateState(store, 'defaultCellTemplateChanged', { defaultCellTemplate }),
+    ),
+    setDefaultHeaderTemplate: signalMethod<LibTableSlice['defaultHeaderTemplate']>(
+      (defaultHeaderTemplate) =>
+        updateState(store, 'defaultHeaderTemplateChanged', { defaultHeaderTemplate }),
+    ),
+    setSelectedItemId: signalMethod<LibTableSlice['selectedItemId']>((selectedItemId) =>
+      updateState(store, 'selectedItemChanged', { selectedItemId }),
+    ),
+    setSelectionMode: signalMethod<LibTableSlice['selectionMode']>((selectionMode) =>
+      updateState(store, 'selectionModeChanged', { selectionMode }),
+    ),
+    setSortable: signalMethod<LibTableSlice['sortable']>((sortable) =>
+      updateState(store, 'sortableChanged', { sortable }),
+    ),
+    setSortMode: signalMethod<LibTableSlice['sortMode']>((sortMode) =>
+      updateState(store, 'sortModeChanged', { sortMode }),
+    ),
     setSort: signalMethod((sort: SortDetails) =>
-      patchState(store, { sortColumn: sort.column, sortDirection: sort.direction })
+      updateState(store, 'sortChanged', { sortColumn: sort.column, sortDirection: sort.direction }),
     ),
 
     setHeaderTemplate: signalMethod(
-      (prms: {
-        columnId: string;
-        value: TemplateRef<HeaderTemplateContext> | null;
-      }) => {
-        patchState(store, updateHeaderTemplate(prms.columnId, prms.value));
-      }
+      (prms: { columnId: string; value: TemplateRef<HeaderTemplateContext> | null }) => {
+        updateState(
+          store,
+          'headerTemplateChanged',
+          updateHeaderTemplate(prms.columnId, prms.value),
+        );
+      },
     ),
     setCellTemplate: signalMethod(
-      (prms: { columnId: string; value: TemplateRef<CellTemplateContext> | null}) => {
-        patchState(store, updateCellTemplate(prms.columnId, prms.value));
-      }
+      (prms: { columnId: string; value: TemplateRef<CellTemplateContext> | null }) => {
+        updateState(store, 'cellTemplateChanged', updateCellTemplate(prms.columnId, prms.value));
+      },
     ),
     toggleSort: signalMethod((columnId: string) =>
-      patchState(store, toggleSort(columnId))
+      updateState(store, 'sortToggled', toggleSort(columnId)),
     ),
-    clearSort: signalMethod(() => patchState(store, clearSort())),
+    clearSort: signalMethod(() =>
+      updateState(store, 'sortCleared', { sortColumn: '', sortDirection: 'asc' }),
+    ),
     toggleSelection: signalMethod((key: LibTableDataType) =>
-      patchState(store, toggleSelection(key))
+      updateState(store, 'selectionToggled', toggleSelection(key)),
     ),
-    clearSelected: signalMethod(() => patchState(store, clearSelected())),
-  }))
+    clearSelected: signalMethod(() =>
+      updateState(store, 'selectionCleared', { selectedItemId: null }),
+    ),
+  })),
 );

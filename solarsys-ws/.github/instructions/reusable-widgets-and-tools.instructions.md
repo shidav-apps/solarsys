@@ -51,11 +51,12 @@ see the [SCSS rules](scss.instructions.md) for application styling.
   application-level Firebase configuration and optional emulator connections;
   Functions requires a region. The existing setup is in
   [`app.config.ts`](../../projects/main-app/src/app/app.config.ts).
-- [`AuthStore`](../../projects/main-app/src/app/auth/auth.store.ts) exposes the
+- [`AuthStore`](../../projects/main-app/src/app/auth/store/auth.store.ts) exposes the
   authentication session and sign-in/sign-out methods. Reuse it instead of
   duplicating session state.
 - [`matchAuthenticated` and `matchUnauthenticated`](../../projects/main-app/src/app/auth/auth-match.ts)
   provide auth-aware route matching. `AuthRoutingCoordinator` in
   [`auth-routing.ts`](../../projects/main-app/src/app/auth/auth-routing.ts)
-  coordinates route re-evaluation and logout; use its `logout()` for
-  application logout flows.
+  observes session changes and coordinates route re-evaluation. Call
+  `AuthStore.signOut()` for application logout flows; the coordinator handles
+  the resulting navigation.

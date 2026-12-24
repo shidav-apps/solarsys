@@ -7,7 +7,7 @@ import { LibDivider } from '../../lib/divider';
 import { LibFormField, LibFormFieldControl } from '../../lib/form-field';
 import { LibIcon } from '../../lib/icon';
 import { LibTextInput } from '../../lib/text-input';
-import { AuthStore } from '../auth/auth.store';
+import { AuthStore } from '../auth/store/auth.store';
 
 @Component({
   selector: 'sol-login',

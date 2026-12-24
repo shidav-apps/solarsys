@@ -9,7 +9,8 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router, UrlTree } from '@angular/router';
 import { filter, pairwise } from 'rxjs';
-import { AuthSession, AuthStore } from './auth.store';
+import { AuthSession } from './store/auth.slice';
+import { AuthStore } from './store/auth.store';
 
 function sameIdentity(previous: AuthSession, current: AuthSession): boolean {
   if (previous.status === 'authenticated' && current.status === 'authenticated') {
@@ -23,12 +24,11 @@ export class AuthRoutingCoordinator {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly sessionChanges = toObservable<AuthSession>(this.auth.session);
-  private logoutRequested = false;
   private failedTarget: UrlTree | null = null;
   private navigationSequence = 0;
   readonly navigationError = signal(false);
 
-  start(): void {
+  constructor() {
     this.sessionChanges
       .pipe(
         filter((session) => session.status !== 'initializing'),
@@ -37,26 +37,13 @@ export class AuthRoutingCoordinator {
         takeUntilDestroyed(),
       )
       .subscribe(([, current]) => {
-        const logout = this.logoutRequested && current.status === 'unauthenticated';
-        if (logout) {
-          this.logoutRequested = false;
-        }
+        const logout = current.status === 'unauthenticated' && current.reason === 'signOut';
         const navigation = this.router.currentNavigation();
         const target = logout
           ? this.router.parseUrl('/')
           : (navigation?.extractedUrl ?? this.router.parseUrl(this.router.url));
         void this.navigate(target, logout || !navigation);
       });
-  }
-
-  async logout(): Promise<void> {
-    this.logoutRequested = true;
-    try {
-      await this.auth.signOut();
-    } catch (error) {
-      this.logoutRequested = false;
-      throw error;
-    }
   }
 
   retry(): void {
@@ -94,6 +81,6 @@ export class AuthRoutingCoordinator {
 export function provideAuthAwareRouting(): EnvironmentProviders {
   return makeEnvironmentProviders([
     AuthRoutingCoordinator,
-    provideEnvironmentInitializer(() => inject(AuthRoutingCoordinator).start()),
+    provideEnvironmentInitializer(() => inject(AuthRoutingCoordinator)),
   ]);
 }
