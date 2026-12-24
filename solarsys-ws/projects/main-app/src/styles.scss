@@ -1,9 +1,8 @@
 @use 'styles/palette';
 @use 'styles/tokens';
 @use 'styles/typography';
-@use 'styles/buttons';
 @use 'styles/decorations';
-@use 'styles/forms';
+@use 'styles/widgets';
 
 html {
   color-scheme: light;

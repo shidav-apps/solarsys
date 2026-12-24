@@ -13,7 +13,8 @@ Follow the Angular guides for [Signal Forms](https://angular.dev/guide/forms/sig
 - Create the form from a writable model signal with `form()` and define field validation in its schema. Bind controls with `FormField`.
 - Never use `id` attributes, including bound IDs, or `for` attributes on labels in forms. Associate labels implicitly by wrapping their controls, and provide accessible error descriptions without ID references.
 - For native text inputs using the shared field layout, import `FormField` and
-  `FormFieldControl`, and project the input with `[formField]` into `sol-form-field`.
+  `LibFormFieldControl`, and project the input with `[formField]` and `libTextInput`
+  into `lib-form-field`.
   The wrapper supplies the implicit label and field-error display; the directive supplies error
   accessibility attributes. Project optional icons with `fieldIcon` and
   buttons outside the label with `fieldSuffix`. Display form-wide errors at

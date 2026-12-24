@@ -8,8 +8,9 @@ description: 'Use when writing or modifying SolarSys CSS or SCSS.'
 Follow the [application specification](../../documentation/spec/00%20Application%20Overview.md)
 and its linked specifications and designs for visual details and behavior. These
 rules apply across the application, not only to the Service Calls module.
-The portable `lib-table` component is excluded: it is shared between projects
-and must not depend on SolarSys design tokens.
+Portable widgets in `src/lib` must not depend on these application-specific
+design tokens or visual rules; follow the reusable widget rules in `AGENTS.md`.
+The portable `lib-table` component remains excluded from these styling guidelines.
 
 ## Structure and layout
 
@@ -69,11 +70,11 @@ semantic and component tokens from [`_tokens.scss`](../../projects/main-app/src/
 They are available at runtime in component styles through `var(--token-name)`.
 Do not `@use` either partial in component styles: both emit global `:root` rules.
 
-Global reusable classes are loaded by `styles.scss`: typography in
-`styles/_typography.scss`, button variants in `styles/_buttons.scss`, and
-the brand stripe and divider in `styles/_decorations.scss`. Native inputs
-inside the shared form-field use `styles/_forms.scss` through `FormFieldControl`.
-Use these classes for matching roles rather than duplicating their styles.
+Global typography and the brand stripe are loaded by `styles.scss` from
+`styles/_typography.scss` and `styles/_decorations.scss`. Application mappings
+from design tokens to portable widget properties live in `styles/_widgets.scss`.
+Use the shared styles and approved widgets for matching roles rather than
+duplicating their styles.
 
 Choose the most specific existing token that describes the **purpose**, not just
 one that happens to have the desired current value:

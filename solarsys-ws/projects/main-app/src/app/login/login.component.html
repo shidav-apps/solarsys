@@ -10,26 +10,28 @@
         alt="SolarSys"
         priority
       />
-      <div class="separator divider" aria-hidden="true"></div>
+      <lib-divider class="separator" aria-hidden="true" />
       <h1>ברוכים הבאים</h1>
       <p class="subtitle">התחברו לחשבון שלכם</p>
 
       <form [formRoot]="loginForm">
         @let credentialError = loginForm().getError('invalid-credentials');
-        <sol-form-field label="כתובת דואר אלקטרוני">
-          <sol-icon name="email" fieldIcon />
+        <lib-form-field label="כתובת דואר אלקטרוני">
+          <lib-icon name="email" fieldIcon />
           <input
+            libTextInput
             type="email"
             autocomplete="username"
             dir="auto"
             placeholder="הזינו כתובת דואר אלקטרוני"
             [formField]="loginForm.email"
           />
-        </sol-form-field>
+        </lib-form-field>
 
-        <sol-form-field label="סיסמה">
-          <sol-icon name="lock" fieldIcon />
+        <lib-form-field label="סיסמה">
+          <lib-icon name="lock" fieldIcon />
           <input
+            libTextInput
             class="password-input"
             [type]="showPassword() ? 'text' : 'password'"
             autocomplete="current-password"
@@ -39,20 +41,22 @@
           />
           <button
             fieldSuffix
-            class="password-toggle button-icon"
+            libButton
+            variant="icon"
+            class="password-toggle"
             type="button"
             [attr.aria-label]="showPassword() ? 'הסתרת סיסמה' : 'הצגת סיסמה'"
             [attr.aria-pressed]="showPassword()"
             (click)="showPassword.set(!showPassword())"
           >
-            <sol-icon name="eye" />
+            <lib-icon name="eye" />
           </button>
-        </sol-form-field>
+        </lib-form-field>
 
         @if (credentialError) {
           <p class="form-error text-error" role="alert">{{ credentialError.message }}</p>
         }
-        <button class="submit button-primary" type="submit" [disabled]="loginForm().submitting()">
+        <button libButton variant="primary" class="submit" type="submit" [disabled]="loginForm().submitting()">
           {{ loginForm().submitting() ? 'מתחברים...' : 'כניסה למערכת' }}
         </button>
       </form>

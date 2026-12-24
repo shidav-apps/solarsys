@@ -1,7 +1,7 @@
 <main class="home">
   <header>
     <h1 class="text-page-title">SolarSys</h1>
-    <button class="button-secondary" type="button" [disabled]="signingOut()" (click)="logout()">יציאה</button>
+    <button libButton variant="secondary" type="button" [disabled]="signingOut()" (click)="logout()">יציאה</button>
   </header>
   <h2>ברוכים הבאים</h2>
   @if (auth.session(); as session) {

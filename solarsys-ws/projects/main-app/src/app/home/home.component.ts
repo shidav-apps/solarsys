@@ -1,9 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
+import { LibButton } from '../../lib/button';
 import { AuthRoutingCoordinator } from '../auth/auth-routing';
 import { AuthStore } from '../auth/auth.store';
 
 @Component({
   selector: 'sol-home',
+  imports: [LibButton],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })

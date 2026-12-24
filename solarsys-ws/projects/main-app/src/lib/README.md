@@ -1,0 +1,43 @@
+# Portable UI widgets
+
+These standalone Angular widgets have their own CSS custom properties and
+defaults. They do not require SolarSys styles. Applications can set the
+properties on the widget host or an ancestor; SolarSys maps its design tokens
+in [`styles/_widgets.scss`](../styles/_widgets.scss).
+
+## Form field and text input
+
+Import `LibFormField`, `LibFormFieldControl`, `LibTextInput`, and Angular's
+`FormField` in the consuming component. Project a native input or textarea
+bound with `[formField]` into `lib-form-field`. The wrapper supplies an implicit
+label and displays field errors; `fieldIcon` and `fieldSuffix` are optional
+projection slots. Keep form-wide errors outside the field.
+
+```html
+<lib-form-field label="Email">
+  <lib-icon name="email" fieldIcon />
+  <input libTextInput type="email" [formField]="form.email" />
+</lib-form-field>
+```
+
+Import `LibIcon` when using the optional icon. Customize the wrapper with
+`--lib-form-field-*` properties and the native control with
+`--lib-text-input-*` properties, listed in their respective SCSS files.
+The input has a visible border, background, and focus outline by
+default. When placing it in a styled field, its border and background can be
+overridden; remove its outline only when the field provides an equivalent
+focus indicator.
+
+## Icon, button, and divider
+
+- `LibIcon`: `<lib-icon name="email" />`. The available names are exported as
+  `IconName`. Icons are decorative; provide an accessible name on the
+  surrounding control when needed. Set `--lib-icon-size`, `--lib-icon-color`,
+  or `--lib-icon-stroke-width` to customize.
+- `LibButton`: `<button libButton variant="primary" type="button">Save</button>`.
+  Variants are `primary`, `secondary` (default), and `icon`. Button content is
+  projected, and the native element retains its usual type and disabled
+  behavior. Use the `--lib-button-*` properties in its SCSS file to customize.
+- `LibDivider`: `<lib-divider />`. It exposes the separator role by default;
+  add `aria-hidden="true"` for decoration. Set `--lib-divider-thickness` and
+  `--lib-divider-color` to customize.

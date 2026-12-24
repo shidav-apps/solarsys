@@ -4,12 +4,11 @@ import { FORM_FIELD } from '@angular/forms/signals';
 @Directive({
   selector: '[formField]',
   host: {
-    class: 'form-control',
     '[attr.aria-invalid]': 'invalid()',
     '[attr.aria-description]': 'error()',
   },
 })
-export class FormFieldControl {
+export class LibFormFieldControl {
   private readonly field = inject(FORM_FIELD);
 
   readonly state = computed(() => this.field.state());

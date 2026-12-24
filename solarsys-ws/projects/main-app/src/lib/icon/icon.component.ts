@@ -9,14 +9,14 @@ const iconPaths = {
 export type IconName = keyof typeof iconPaths;
 
 @Component({
-  selector: 'sol-icon',
+  selector: 'lib-icon',
   templateUrl: './icon.component.html',
   styleUrl: './icon.component.scss',
   host: {
     'aria-hidden': 'true',
   },
 })
-export class Icon {
+export class LibIcon {
   readonly name = input.required<IconName>();
 
   protected readonly path = computed(() => {

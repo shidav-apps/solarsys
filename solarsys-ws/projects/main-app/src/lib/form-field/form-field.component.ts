@@ -1,12 +1,12 @@
 import { Component, contentChild, input } from '@angular/core';
-import { FormFieldControl } from './form-field-control.directive';
+import { LibFormFieldControl } from './form-field-control.directive';
 
 @Component({
-  selector: 'sol-form-field',
+  selector: 'lib-form-field',
   templateUrl: './form-field.component.html',
   styleUrl: './form-field.component.scss',
 })
-export class FormField {
+export class LibFormField {
   readonly label = input.required<string>();
-  protected readonly control = contentChild.required(FormFieldControl);
+  protected readonly control = contentChild.required(LibFormFieldControl);
 }

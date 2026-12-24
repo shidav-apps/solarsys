@@ -1,0 +1,50 @@
+:root {
+  --lib-form-field-label-color: var(--color-ink-secondary);
+  --lib-form-field-label-size: var(--font-size-label);
+  --lib-form-field-label-weight: var(--font-weight-medium);
+  --lib-form-field-border-width: var(--border-width);
+  --lib-form-field-border-color: var(--color-line);
+  --lib-form-field-border-radius: var(--radius-input);
+  --lib-form-field-icon-color: var(--color-faint);
+  --lib-form-field-icon-inset: var(--spacing-box);
+  --lib-form-field-background: var(--color-row-hover);
+  --lib-form-field-focus-border-color: var(--color-primary);
+  --lib-form-field-focus-width: var(--focus-ring-width);
+  --lib-form-field-focus-color: var(--focus-ring-color);
+  --lib-form-field-invalid-border-color: var(--color-danger);
+  --lib-form-field-error-color: var(--color-danger);
+  --lib-form-field-error-size: var(--font-size-label);
+
+  --lib-text-input-padding-inline: var(--spacing-icon-gap);
+  --lib-text-input-color: var(--color-ink);
+  --lib-text-input-font-size: var(--font-size-body-large);
+  --lib-text-input-placeholder-color: var(--color-muted);
+  --lib-text-input-placeholder-direction: rtl;
+
+  --lib-button-border-width: var(--border-width);
+  --lib-button-radius: var(--radius-input);
+  --lib-button-primary-border: var(--color-primary);
+  --lib-button-primary-color: var(--color-surface);
+  --lib-button-primary-background: var(--color-primary);
+  --lib-button-primary-font-size: var(--font-size-body-large);
+  --lib-button-primary-font-weight: var(--font-weight-semibold);
+  --lib-button-primary-hover: var(--color-primary-dark);
+  --lib-button-secondary-border: var(--color-line);
+  --lib-button-secondary-color: var(--color-primary-dark);
+  --lib-button-secondary-background: var(--color-surface);
+  --lib-button-icon-color: var(--color-muted);
+  --lib-button-focus-border: var(--color-primary);
+  --lib-button-focus-width: var(--focus-ring-width);
+  --lib-button-focus-color: var(--focus-ring-color);
+  --lib-button-focus-shadow: var(--color-primary-dark);
+
+  --lib-divider-thickness: var(--border-width);
+  --lib-divider-color: var(--color-line-subtle);
+}
+
+lib-form-field {
+  --lib-text-input-border: 0;
+  --lib-text-input-border-radius: 0;
+  --lib-text-input-background: transparent;
+  --lib-text-input-outline: 0;
+}

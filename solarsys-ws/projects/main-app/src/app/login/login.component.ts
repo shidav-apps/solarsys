@@ -2,14 +2,16 @@ import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { FirebaseError } from 'firebase/app';
+import { LibButton } from '../../lib/button';
+import { LibDivider } from '../../lib/divider';
+import { LibFormField, LibFormFieldControl } from '../../lib/form-field';
+import { LibIcon } from '../../lib/icon';
+import { LibTextInput } from '../../lib/text-input';
 import { AuthStore } from '../auth/auth.store';
-import { FormFieldControl } from '../shared/form-field/form-field-control.directive';
-import { FormField as SharedFormField } from '../shared/form-field/form-field.component';
-import { Icon } from '../shared/icon/icon.component';
 
 @Component({
   selector: 'sol-login',
-  imports: [FormField, FormFieldControl, FormRoot, Icon, NgOptimizedImage, SharedFormField],
+  imports: [FormField, FormRoot, LibButton, LibDivider, LibFormField, LibFormFieldControl, LibIcon, LibTextInput, NgOptimizedImage],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
