@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#17223B" flood-opacity=".18"/></filter>
+    <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9FC5A8"/><stop offset="1" stop-color="#315B3A"/></linearGradient>
+    <linearGradient id="p2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9EC5E8"/><stop offset="1" stop-color="#354C74"/></linearGradient>
+    <style>
+      text{font-family:Arial,"Noto Sans Hebrew",sans-serif;fill:#25324A;font-size:14px}.h1{font-size:21px;font-weight:700}.h2{font-size:16px;font-weight:700}.sm{font-size:12px;fill:#69758A}.tab{font-weight:600}.btn{font-weight:700}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#EEF2FA"/>
+  <rect x="70" y="40" width="1460" height="920" rx="14" fill="#fff" filter="url(#sh)"/>
+  <g direction="rtl">
+    <text x="1490" y="78" text-anchor="start" class="h1">קריאת שירות 22/613</text>
+    <text x="98" y="80" text-anchor="middle" style="font-size:22px;fill:#6B6B6B">×</text>
+    <text x="1490" y="104" text-anchor="start" class="sm">ממתין ללקוח · SLA: נותרו 36 שעות</text>
+    <rect x="280" y="87" width="118" height="24" rx="12" fill="#FFF2CC"/><text x="339" y="103" text-anchor="middle" class="sm" style="fill:#8A5A00;font-weight:700">לחיוב</text>
+    <line x1="70" y1="120" x2="1530" y2="120" stroke="#E1E7F2"/>
+    <polygon points="1480,136 1156,136 1140,149 1156,162 1480,162" fill="#2D52A0"/><text x="1310" y="154" text-anchor="middle" style="fill:#fff;font-weight:700">ממתין ללקוח</text>
+    <polygon points="1140,136 816,136 800,149 816,162 1140,162 1124,149" fill="#EEF2FA"/><text x="970" y="154" text-anchor="middle" class="sm">בשיבוץ</text>
+    <polygon points="800,136 476,136 460,149 476,162 800,162 784,149" fill="#EEF2FA"/><text x="630" y="154" text-anchor="middle" class="sm">טופל</text>
+    <polygon points="460,136 120,136 120,162 460,162 444,149" fill="#EEF2FA"/><text x="290" y="154" text-anchor="middle" class="sm">סגור</text>
+
+    <rect x="1080" y="190" width="180" height="44" rx="8" fill="#fff"/><text x="1170" y="218" text-anchor="middle" class="tab">פרטי הקריאה</text>
+    <rect x="890" y="190" width="180" height="44" rx="8" fill="#EEF2FA"/><text x="980" y="218" text-anchor="middle" class="tab" style="fill:#2D52A0">תמונות (3)</text>
+    <rect x="700" y="190" width="180" height="44" rx="8" fill="#fff"/><text x="790" y="218" text-anchor="middle" class="tab">פעילות</text>
+    <path d="M890 234h180" stroke="#2D52A0" stroke-width="3"/>
+
+    <rect x="110" y="260" width="1380" height="650" rx="12" fill="#F8FAFD" stroke="#E1E7F2"/>
+    <text x="1450" y="302" text-anchor="start" class="h2">תמונות בקריאה</text><text x="1450" y="325" text-anchor="start" class="sm">3 תמונות</text>
+    <rect x="150" y="350" width="1300" height="104" rx="10" fill="#fff" stroke="#7F97CF" stroke-dasharray="7 5"/>
+    <text x="800" y="386" text-anchor="middle" style="font-size:24px;fill:#2D52A0">⇧</text>
+    <text x="800" y="414" text-anchor="middle" class="btn">גררו תמונות לכאן או בחרו קבצים</text>
+    <text x="800" y="437" text-anchor="middle" class="sm">JPG / PNG · עד 10 תמונות · עד 25 MB לקובץ</text>
+
+    <rect x="1190" y="490" width="260" height="175" rx="10" fill="url(#p1)"/><path d="M1215 637l72-82 58 48 45-40 40 74z" fill="#DCE8D8" opacity=".8"/>
+    <rect x="890" y="490" width="260" height="175" rx="10" fill="url(#p2)"/><circle cx="1052" cy="548" r="31" fill="#F7E5A3"/><path d="M915 640l82-84 48 50 40-34 45 68z" fill="#DDEAF5" opacity=".8"/>
+    <rect x="590" y="490" width="260" height="175" rx="10" fill="#E8EDF5"/><path d="M615 638l74-88 52 46 44-50 45 92z" fill="#95A9C6"/><circle cx="794" cy="536" r="21" fill="#F5C45A"/>
+    <text x="1430" y="694" text-anchor="start" class="btn">ממיר 3 — שגיאה 021</text><text x="1430" y="716" text-anchor="start" class="sm">ליאל כהן · 22/12/2026 10:34</text>
+    <text x="1130" y="694" text-anchor="start">לוח הממיר לאחר איפוס</text><text x="1130" y="716" text-anchor="start" class="sm">משה ביטון · 22/12/2026 11:02</text>
+    <text x="830" y="694" text-anchor="start" style="fill:#69758A">ללא כיתוב</text><text x="830" y="716" text-anchor="start" class="sm">משה ביטון · 22/12/2026 11:05</text>
+
+    <rect x="150" y="770" width="1300" height="76" rx="10" fill="#FFF6E0" stroke="#E7C768"/>
+    <text x="1425" y="800" text-anchor="start" class="btn" style="fill:#8A5A00">panel-closeup.png · העלאה נכשלה</text>
+    <text x="1425" y="824" text-anchor="start" class="sm">לא ניתן היה לשמור את הקובץ.</text>
+    <rect x="175" y="789" width="105" height="38" rx="8" fill="#fff" stroke="#C9D3E8"/><text x="227" y="813" text-anchor="middle" class="btn">ניסיון חוזר</text>
+  </g>
+  <rect x="70" y="40" width="1460" height="920" rx="14" fill="none" stroke="#D6DEEF"/>
+</svg>
