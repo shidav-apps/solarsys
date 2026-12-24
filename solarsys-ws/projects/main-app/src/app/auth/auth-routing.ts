@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router, UrlTree } from '@angular/router';
-import { filter, pairwise } from 'rxjs';
+import { filter, map, of, pairwise, switchMap, take } from 'rxjs';
 import { AuthSession } from './store/auth.slice';
 import { AuthStore } from './store/auth.store';
 import { ReferenceDataStore } from '../reference-data/store/reference-data.store';
@@ -25,6 +25,7 @@ export class AuthRoutingCoordinator {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly sessionChanges = toObservable<AuthSession>(this.auth.session);
+  private readonly signInPending = toObservable(this.auth.signInPending);
   private failedTarget: UrlTree | null = null;
   private navigationSequence = 0;
   readonly navigationError = signal(false);
@@ -36,9 +37,12 @@ export class AuthRoutingCoordinator {
         filter((session) => session.status !== 'initializing'),
         pairwise(),
         filter(([previous, current]) => !sameIdentity(previous, current)),
+        switchMap(([, current]) => current.status === 'authenticated'
+          ? this.signInPending.pipe(filter(() => !this.auth.signInPending()), take(1), map(() => current))
+          : of(current)),
         takeUntilDestroyed(),
       )
-      .subscribe(([, current]) => {
+      .subscribe((current) => {
         const logout = current.status === 'unauthenticated' && current.reason === 'signOut';
         const navigation = this.router.currentNavigation();
         const target = logout

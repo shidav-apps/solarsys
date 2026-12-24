@@ -10,12 +10,13 @@ import {
   withDevtools,
   withGlitchTracking,
 } from '@ngrx-toolkit/core';
-import { defer, from, of, switchMap, timer } from 'rxjs';
+import { defer, delay, from, of, switchMap, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { initialAuthSlice } from './auth.slice';
 import { sessionChanged } from './auth.updaters';
 
 const LOCAL_SIGN_IN_DELAY_MS = 2_000;
+const SIGN_IN_SUCCESS_DISPLAY_MS = 800;
 
 async function ensureMutationSucceeded(result: Promise<MutationResult<unknown>>): Promise<void> {
   const outcome = await result;
@@ -42,7 +43,7 @@ export const AuthStore = signalStore(
                   signInWithEmailAndPassword(auth, email, password),
                 ),
               ),
-            ),
+            ).pipe(delay(SIGN_IN_SUCCESS_DISPLAY_MS)),
           ),
         ),
       operator: mergeOp,
@@ -54,6 +55,7 @@ export const AuthStore = signalStore(
     });
 
     return {
+      signInPending: signInMutation.isPending,
       signIn: (email: string, password: string): Promise<void> =>
         ensureMutationSucceeded(signInMutation({ email, password })),
       async signOut(): Promise<void> {

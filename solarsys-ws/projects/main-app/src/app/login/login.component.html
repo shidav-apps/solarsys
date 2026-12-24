@@ -45,6 +45,7 @@
             variant="icon"
             class="password-toggle"
             type="button"
+            [disabled]="loginForm.password().disabled()"
             [attr.aria-label]="showPassword() ? 'הסתרת סיסמה' : 'הצגת סיסמה'"
             [attr.aria-pressed]="showPassword()"
             (click)="showPassword.set(!showPassword())"
@@ -56,9 +57,19 @@
         @if (credentialError) {
           <p class="form-error text-error" role="alert">{{ credentialError.message }}</p>
         }
-        <button libButton variant="primary" class="submit" type="submit" [disabled]="loginForm().submitting()">
-          {{ loginForm().submitting() ? 'מתחברים...' : 'כניסה למערכת' }}
-        </button>
+        @if (auth.session().status === 'authenticated') {
+          <div class="submit-status success" role="status">
+            <lib-icon name="check" />
+            <span>התחברת בהצלחה</span>
+          </div>
+        } @else if (loginForm().submitting()) {
+          <div class="submit-status pending" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>מתחברים...</span>
+          </div>
+        } @else {
+          <button libButton variant="primary" class="submit" type="submit">כניסה למערכת</button>
+        }
       </form>
     </section>
 

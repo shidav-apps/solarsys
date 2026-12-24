@@ -1,6 +1,6 @@
 import { DOCUMENT, NgOptimizedImage } from '@angular/common';
-import { afterNextRender, Component, inject, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { afterNextRender, Component, inject, Injector, signal } from '@angular/core';
+import { disabled, email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { FirebaseError } from 'firebase/app';
 import { LibButton } from '../../lib/button';
 import { LibDivider } from '../../lib/divider';
@@ -16,12 +16,14 @@ import { AuthStore } from '../auth/store/auth.store';
   styleUrl: './login.component.scss',
 })
 export class Login {
-  private readonly auth = inject(AuthStore);
+  protected readonly auth = inject(AuthStore);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   protected readonly credentials = signal({ email: '', password: '' });
   protected readonly loginForm = form(
     this.credentials,
     (path) => {
+      disabled(path, { when: ({ state }) => state.submitting() || this.auth.session().status === 'authenticated' });
       required(path.email, { message: 'יש להזין כתובת דואר אלקטרוני.' });
       email(path.email, { message: 'יש להזין כתובת דואר אלקטרוני תקינה.' });
       required(path.password, { message: 'יש להזין סיסמה.' });
@@ -42,13 +44,15 @@ export class Login {
                 error.code === 'auth/wrong-password' ||
                 error.code === 'auth/user-not-found';
               if (invalidEmail || invalidCredentials) {
-                if (
-                  this.document.hasFocus() &&
-                  (this.document.activeElement === focusedElement ||
-                    this.document.activeElement === this.document.body)
-                ) {
-                  field.email().focusBoundControl();
-                }
+                afterNextRender(() => {
+                  if (
+                    this.document.hasFocus() &&
+                    (this.document.activeElement === focusedElement ||
+                      this.document.activeElement === this.document.body)
+                  ) {
+                    field.email().focusBoundControl();
+                  }
+                }, { injector: this.injector });
                 if (invalidEmail) {
                   return {
                     kind: 'server-email',

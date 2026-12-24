@@ -18,6 +18,7 @@ The local configuration connects to the Firebase Auth emulator and delays sign-i
 by two seconds to make its pending state visible. The login form uses
 email and password; Firebase persists the session across page reloads and development
 server rebuilds. Routes are matched according to the restored authentication state.
+After a successful form sign-in, a brief confirmation appears before navigation.
 Signing in or an unexpected sign-out keeps the requested URL, including its query and
 fragment. Explicit sign-out returns to `/`.
 

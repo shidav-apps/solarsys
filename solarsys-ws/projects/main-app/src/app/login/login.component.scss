@@ -112,9 +112,57 @@
             margin: 0;
           }
 
-          .submit {
+          .submit,
+          .submit-status {
             margin-block-start: 2px;
             min-block-size: 46px;
+          }
+
+          .submit-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-icon-gap);
+            border-radius: var(--radius-input);
+            font-weight: var(--font-weight-semibold);
+
+            @media (prefers-reduced-motion: no-preference) {
+              animation: sign-in-status-enter var(--transition-duration) ease-out;
+            }
+
+            &.pending {
+              color: var(--color-primary-dark);
+              background: var(--color-primary-50);
+            }
+
+            &.success {
+              color: var(--color-success);
+              background: var(--color-success-background);
+              --lib-icon-size: 20px;
+            }
+
+            .spinner {
+              inline-size: 18px;
+              block-size: 18px;
+              border: 2px solid var(--color-primary-200);
+              border-block-start-color: var(--color-primary);
+              border-radius: 50%;
+
+              @media (prefers-reduced-motion: no-preference) {
+                animation: sign-in-spin 800ms linear infinite;
+              }
+            }
+          }
+
+          @keyframes sign-in-status-enter {
+            from {
+              opacity: 0;
+              transform: translateY(3px);
+            }
+          }
+
+          @keyframes sign-in-spin {
+            to { transform: rotate(360deg); }
           }
         }
       }

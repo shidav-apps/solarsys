@@ -68,7 +68,7 @@ input {
   }
 
   ::view-transition-old(login-card) {
-    animation: login-card-exit var(--transition-login-duration) ease-in both;
+    animation: login-card-exit var(--transition-login-card-duration) cubic-bezier(0.7, 0, 0.84, 0) both;
   }
 }
 
