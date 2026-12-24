@@ -12,6 +12,7 @@
     --lib-table-row-alternate-background: var(--color-surface);
     --lib-table-row-border: var(--color-line-subtle);
     --lib-table-header-text-color: var(--color-muted);
+    --lib-table-header-hover-color: var(--color-primary-dark);
     --lib-table-header-background: var(--color-surface-secondary);
     --lib-table-header-font-weight: var(--font-weight-medium);
     --lib-table-header-font-size: var(--font-size-label);
@@ -27,6 +28,10 @@
     --lib-table-row-direction: rtl;
     --lib-table-focus-color: var(--focus-ring-color);
     border-block-start: 1px solid var(--color-line);
+
+    @supports selector(::-webkit-scrollbar) {
+      --lib-table-header-scrollbar-color: auto;
+    }
 
     &.compact {
       flex: 0 0 auto;
@@ -66,6 +71,10 @@
   [dir='ltr'] {
     white-space: nowrap;
     unicode-bidi: plaintext;
+  }
+
+  .unassigned {
+    color: var(--color-muted);
   }
 
   .sla,
@@ -177,5 +186,6 @@
     padding: var(--spacing-box);
     border-block-start: var(--border-width) solid var(--color-line);
     color: var(--color-ink-secondary);
+    background: var(--color-surface-secondary);
   }
 }

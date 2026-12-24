@@ -6,6 +6,7 @@ export function identityChanged(identity: string | null): PartialStateUpdater<Da
   return (state) => ({
     ...initialDashboardSlice,
     identity,
+    currentTime: state.currentTime,
     generation: state.generation + 1,
     sessionEpoch: state.sessionEpoch + 1,
   });

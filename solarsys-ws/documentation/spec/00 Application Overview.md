@@ -92,6 +92,7 @@ Calls and the creation wizard open in modal dialogs above the dashboard. The das
 - Blue is primary, green is success/handled, amber is scheduling/attention, red is overdue/error, grey is terminal, and magenta is reopened.
 - Color is never the only signal; statuses, priorities, and errors always include text.
 - All interactive controls have visible keyboard focus.
+- Motion is subtle and respects the user's reduced-motion preference. Successful sign-in transitions from the login screen into the authenticated shell when supported.
 - User-visible errors use stable, context-specific Hebrew messages and recovery actions owned by the client. Raw server messages, codes, exception text, and stack details are never displayed.
 - Identifiers, dates, phone numbers, and mixed Hebrew/Latin values preserve their natural reading direction.
 - Persisted timestamps are UTC. The client displays and edits dates and times in the browser's current IANA timezone.

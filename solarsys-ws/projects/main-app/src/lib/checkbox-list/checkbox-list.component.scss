@@ -3,6 +3,11 @@
   gap: var(--lib-checkbox-list-gap, 10px);
   color: var(--lib-checkbox-list-color, #1d2939);
 
+  &.searchable {
+    grid-template-rows: auto var(--lib-checkbox-list-selection-height, 66px) minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
   .search {
     .search-label {
       position: absolute;
@@ -22,20 +27,50 @@
 
   .selected-options {
     display: flex;
+    flex-direction: var(--lib-checkbox-list-selection-flow, row);
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 6px;
+    box-sizing: border-box;
+    min-block-size: 0;
+    padding: 3px;
+    border: 1px solid var(--lib-checkbox-list-selection-area-border, #e1e7f2);
+    border-radius: 8px;
+    background: var(--lib-checkbox-list-selection-area-background, #f6f8fc);
+    direction: var(--lib-checkbox-list-scroll-direction, inherit);
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    .selection-placeholder {
+      padding: 4px 6px;
+      direction: var(--lib-checkbox-list-content-direction, inherit);
+      color: var(--lib-checkbox-list-placeholder-color, #526174);
+      font-size: 0.875em;
+    }
 
     button {
       display: flex;
       gap: 8px;
       align-items: center;
+      max-inline-size: 100%;
       padding: 4px 10px;
       border: 1px solid var(--lib-checkbox-list-selection-border, #c9d3e8);
       border-radius: 999px;
       color: var(--lib-checkbox-list-accent, #2753a0);
       background: var(--lib-checkbox-list-selection-background, #eef2fa);
+      direction: var(--lib-checkbox-list-content-direction, inherit);
       font: inherit;
       cursor: pointer;
+
+      &:hover {
+        background: var(--lib-checkbox-list-selection-hover-background, #c9d3e8);
+      }
+
+      span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
 
       &:focus-visible {
         outline: 3px solid var(--lib-checkbox-list-focus, #93b4ee);
@@ -46,9 +81,12 @@
 
   .options {
     display: grid;
+    align-content: start;
     gap: 4px;
+    min-block-size: 0;
     max-block-size: var(--lib-checkbox-list-max-height, 280px);
     overflow: auto;
+    direction: var(--lib-checkbox-list-scroll-direction, inherit);
 
     .option {
       display: flex;
@@ -56,7 +94,12 @@
       gap: 8px;
       min-block-size: 40px;
       padding-inline: 8px;
+      direction: var(--lib-checkbox-list-content-direction, inherit);
       cursor: pointer;
+
+      &:hover {
+        background: var(--lib-checkbox-list-hover-background, #eef2fa);
+      }
 
       input {
         accent-color: var(--lib-checkbox-list-accent, #2753a0);

@@ -1,20 +1,15 @@
-import { Component, DestroyRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, afterRenderEffect, inject, viewChild } from '@angular/core';
 import { LibButton } from '../../../lib/button';
 import { LibIcon } from '../../../lib/icon';
 import { LibTableColumnDefinition, LibTableComponent, LibTableModule, SortDetails } from '../../../lib/lib-table';
 import type { DashboardSort } from '../../api/models/dashboard';
 import { DashboardStore } from '../store/dashboard.store';
-import { buildGridRow, type GridRow } from './dashboard-grid.models';
+import type { GridRow } from '../store/dashboard.vm';
 
 const columnToField: Readonly<Record<string, DashboardSort['field'] | undefined>> = {
   call: 'openedAt', priority: 'priority', sla: 'slaTarget', status: 'status',
   site: 'site', type: 'callType', scheduled: 'scheduledAt',
 };
-const fieldToColumn: Readonly<Record<DashboardSort['field'], string>> = {
-  openedAt: 'call', priority: 'priority', slaTarget: 'sla', status: 'status',
-  site: 'site', callType: 'type', scheduledAt: 'scheduled',
-};
-
 @Component({
   selector: 'sol-dashboard-grid',
   imports: [LibButton, LibIcon, LibTableModule],
@@ -24,20 +19,6 @@ const fieldToColumn: Readonly<Record<DashboardSort['field'], string>> = {
 export class DashboardGrid {
   protected readonly store = inject(DashboardStore);
   private readonly table = viewChild(LibTableComponent);
-  private readonly clock = signal(Date.now());
-  protected readonly rows = computed(() => this.store.rows().map((row) => buildGridRow(row, this.clock())));
-  private readonly rowsById = computed(() => new Map(this.rows().map((row) => [row.id, row])));
-  protected readonly sort = computed<SortDetails>(() => ({
-    column: fieldToColumn[this.store.sort().field],
-    direction: this.store.sort().direction,
-  }));
-  protected readonly noCalls = computed(() => this.store.counts()?.total === 0);
-  protected readonly noMatches = computed(() =>
-    this.store.counts() !== null && !this.noCalls() && this.store.total() === 0,
-  );
-  protected readonly showMessage = computed(() =>
-    this.store.loading() || this.store.error() || this.noCalls() || this.noMatches(),
-  );
   protected readonly trackById = (row: GridRow): string => row.id;
   protected readonly columns: LibTableColumnDefinition<GridRow>[] = [
     { id: 'call', header: 'קריאה', value: (row) => row.opened, width: { basis: 110, grow: 1 } },
@@ -52,8 +33,6 @@ export class DashboardGrid {
   ];
 
   constructor() {
-    const timer = setInterval(() => this.clock.set(Date.now()), 60_000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
     let lastGeneration = -1;
     afterRenderEffect(() => {
       const generation = this.store.generation();
@@ -63,11 +42,6 @@ export class DashboardGrid {
         table.virtualViewport().scrollToIndex(0);
       }
     });
-  }
-
-  protected rowFor(item: unknown): GridRow | undefined {
-    return typeof item === 'object' && item !== null && 'id' in item && typeof item.id === 'string'
-      ? this.rowsById().get(item.id) : undefined;
   }
 
   protected sortChanged(sort: SortDetails): void {

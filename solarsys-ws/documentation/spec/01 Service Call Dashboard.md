@@ -103,7 +103,7 @@ Call-type filter options use the same server-provided configuration as call crea
 - With multiple selected values, the chip shows as many complete value names as fit. When values remain, the **+N** suffix is included within the 30-character budget, where N is the number of additional selected values.
 - Remove is a separate icon with a fixed position at the physical left edge of every active chip. It never participates in the RTL label or changes sides when the label contains numbers or Latin text.
 - Chip summaries never change the applied filter. Opening the chip always shows every selected value.
-- **Clear all** remains visible when the bar wraps. The Filter Bar does not repeat the result count.
+- **Clear all** appears when any filter is active and remains visible when the bar wraps. The Filter Bar does not repeat the result count.
 
 ![Filter Bar wrapping and chip summaries](./final-design/01-dashboard-filter-bar-wrapping.svg)
 

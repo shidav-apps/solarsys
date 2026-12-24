@@ -85,8 +85,8 @@ readonly pending = signal(false);
 ## Templates
 
 Place a `lib-column` inside `lib-table` with an `id` matching an entry in
-`columns`. Use `ng-template` with `libCell` and/or `libHeader`; omit either
-template to use its default.
+`columns`. Use `*libCell` and/or `libHeader`; omit either template to use its
+default.
 
 ```html
 <lib-table [data]="rows()" [columns]="columns" [trackBy]="trackById">
@@ -94,9 +94,7 @@ template to use its default.
     <ng-template libHeader let-header let-columnId="id">
       {{ header }}
     </ng-template>
-    <ng-template libCell let-value let-item="item" let-selected="selected">
-      <strong>{{ value }}</strong>
-    </ng-template>
+    <strong *libCell="let value; let item = item; let selected = selected">{{ value }}</strong>
   </lib-column>
 </lib-table>
 ```

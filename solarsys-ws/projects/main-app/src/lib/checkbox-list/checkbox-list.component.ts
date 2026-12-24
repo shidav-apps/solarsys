@@ -12,6 +12,7 @@ export interface CheckboxListOption {
   imports: [LibTextInput],
   templateUrl: './checkbox-list.component.html',
   styleUrl: './checkbox-list.component.scss',
+  host: { '[class.searchable]': 'searchable()' },
 })
 export class LibCheckboxList {
   readonly options = input.required<readonly CheckboxListOption[]>();
@@ -19,6 +20,7 @@ export class LibCheckboxList {
   readonly searchable = input(false);
   readonly searchLabel = input('Search options');
   readonly removeLabel = input('Remove');
+  readonly selectionPlaceholder = input('Selected options appear here');
   readonly selectionChange = output<readonly string[]>();
   private readonly searchInput = viewChild<LibTextInput, ElementRef<HTMLInputElement>>('searchInput', { read: ElementRef });
   protected readonly search = signal('');

@@ -6,11 +6,20 @@
   border: 1px dashed var(--lib-filter-chip-border, #bac6d6);
   border-radius: var(--lib-filter-chip-radius, 20px);
 
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--lib-filter-chip-transition-duration, 150ms) ease,
+      border-color var(--lib-filter-chip-transition-duration, 150ms) ease;
+  }
+
   &.active,
   &.open {
     border-style: solid;
     background: var(--lib-filter-chip-active-background, #eaf0fa);
     --lib-filter-chip-color: var(--lib-filter-chip-active-color, #2753a0);
+  }
+
+  &:hover {
+    background: var(--lib-filter-chip-hover-background, #d6deef);
   }
 
   button {

@@ -1,24 +1,29 @@
-import type { CallStatus, DashboardCallRow, Priority } from '../../api/models/dashboard';
+import type { DashboardCallRow, DashboardCounts, DashboardSort, Priority } from '../../api/models/dashboard';
 import { statuses } from '../dashboard-helpers';
+import type { DashboardGridVm, GridRow } from './dashboard.vm';
 
-export interface GridRow {
-  readonly id: string;
-  readonly number: string;
-  readonly opened: string;
-  readonly priority: Priority;
-  readonly priorityLabel: string;
-  readonly sla: string;
-  readonly slaTone: 'success' | 'warning' | 'danger' | 'neutral';
-  readonly status: string;
-  readonly statusKind: CallStatus;
-  readonly site: string;
-  readonly siteDetail: string;
-  readonly customer: string;
-  readonly callType: string;
-  readonly diagnosis: string;
-  readonly billable: boolean;
-  readonly technician: string;
-  readonly scheduled: string;
+const fieldToColumn: Readonly<Record<DashboardSort['field'], string>> = {
+  openedAt: 'call', priority: 'priority', slaTarget: 'sla', status: 'status',
+  site: 'site', callType: 'type', scheduledAt: 'scheduled',
+};
+
+export function buildDashboardGridVm(
+  rows: GridRow[],
+  sort: DashboardSort,
+  counts: DashboardCounts | null,
+  total: number,
+  loading: boolean,
+  error: boolean,
+): DashboardGridVm {
+  const noCalls = counts?.total === 0;
+  const noMatches = counts !== null && !noCalls && total === 0;
+  return {
+    rows,
+    sort: { column: fieldToColumn[sort.field], direction: sort.direction },
+    noCalls,
+    noMatches,
+    showMessage: loading || error || noCalls || noMatches,
+  };
 }
 
 const priorityLabels: Record<Priority, string> = {
@@ -61,6 +66,7 @@ export function buildGridRow(call: DashboardCallRow, now: number): GridRow {
     diagnosis: call.diagnosis.label,
     billable: call.billable,
     technician: call.technician?.label ?? 'לא שויך',
+    technicianUnassigned: call.technician === null,
     scheduled: call.scheduledAt ? formatTime(call.scheduledAt) : '—',
   };
 }

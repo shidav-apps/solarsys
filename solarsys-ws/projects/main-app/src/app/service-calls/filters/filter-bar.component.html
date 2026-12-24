@@ -5,9 +5,14 @@
       [active]="item.active" [summary]="item.summary" [open]="openFilter() === item.id"
       (openChange)="open(item)" (clear)="clear(item, chip)" />
     @if (openFilter() === item.id) {
-      <lib-anchored-popup [anchor]="chip.origin()" [label]="item.label" [width]="item.id === 'scheduled' ? 510 : item.searchable ? 410 : 350"
-        [open]="true" (dismissed)="dismiss(item.id)">
-        <h2>סינון לפי {{ item.label }}</h2>
+      <lib-anchored-popup [anchor]="chip.origin()" [label]="item.label" [width]="item.id === 'scheduled' ? 510 : item.searchable ? 450 : 350"
+        [open]="true" [constrainContent]="item.searchable" (dismissed)="dismiss(item.id)">
+        <h2>
+          <span>סינון לפי {{ item.label }}</span>
+          @if (item.searchable) {
+            <span class="selection-count" aria-live="polite">{{ draft().length }} מתוך {{ item.options.length }} נבחרו</span>
+          }
+        </h2>
         @switch (item.id) {
           @case ('text') {
             <label class="text-field"><span class="text-label">טקסט חופשי</span>
@@ -34,7 +39,8 @@
           }
           @default {
             <lib-checkbox-list [options]="item.options" [selected]="draft()" [searchable]="item.searchable"
-              searchLabel="חיפוש אפשרויות" removeLabel="הסרת" (selectionChange)="draft.set($event)" />
+              searchLabel="חיפוש אפשרויות" removeLabel="הסרת" selectionPlaceholder="הפריטים שנבחרו יופיעו כאן"
+              (selectionChange)="draft.set($event)" />
           }
         }
         <div class="popup-actions">
@@ -46,4 +52,6 @@
     }
   }
 </div>
-<button type="button" class="clear-all" (click)="store.clearAll()">ניקוי הכל</button>
+@if (store.hasActiveFilters()) {
+  <button type="button" class="clear-all" (click)="clearAll()">ניקוי הכל</button>
+}

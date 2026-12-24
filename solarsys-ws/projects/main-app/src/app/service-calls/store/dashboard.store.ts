@@ -1,5 +1,5 @@
 import { computed, effect, inject, resource, signal } from '@angular/core';
-import { signalStore, watchState, withMethods, withState } from '@ngrx/signals';
+import { signalStore, watchState, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { updateState, withDevtools, withMapper } from '@ngrx-toolkit/core';
 import { API_SERVICE } from '../../api/api.service';
 import type { CallStatus, DashboardFilters, DashboardQuery, DashboardSort } from '../../api/models/dashboard';
@@ -7,6 +7,9 @@ import { AuthStore } from '../../auth/store/auth.store';
 import { presetFilters, type DashboardPreset } from '../dashboard-helpers';
 import { emptyDashboardFilters, initialDashboardSlice, type DashboardDateSelection, type DashboardSlice } from './dashboard.slice';
 import { appendLoaded, firstPageLoaded, identityChanged, queryChanged } from './dashboard.updaters';
+import { buildDashboardGridVm, buildGridRow } from './dashboard.vm-builder';
+
+const PAGE_SIZE = 400;
 
 interface PageParameters {
   readonly identity: string;
@@ -40,7 +43,7 @@ export const DashboardStore = signalStore(
       },
       loader: async ({ params, abortSignal }) => ({
         ...params,
-        page: await api.queryDashboard({ query: params.query, page: { limit: 300, continuation: null } }, abortSignal),
+        page: await api.queryDashboard({ query: params.query, page: { limit: PAGE_SIZE, continuation: null } }, abortSignal),
       }),
     });
     const counts = resource({
@@ -56,7 +59,7 @@ export const DashboardStore = signalStore(
         ...params,
         page: await api.queryDashboard({
           query: params.query,
-          page: { limit: 1000, continuation: params.continuation },
+          page: { limit: PAGE_SIZE, continuation: params.continuation },
         }, abortSignal),
       }),
     });
@@ -139,5 +142,28 @@ export const DashboardStore = signalStore(
         });
       },
     };
+  }),
+  withComputed((store) => {
+    const rows = computed(() => {
+      const now = store.currentTime();
+      return store.rows().map((row) => buildGridRow(row, now));
+    });
+    return {
+      hasActiveFilters: computed(() => Object.values(store.filters()).some((value) => Array.isArray(value) ? value.length > 0 : !!value)),
+      gridVm: computed(() => buildDashboardGridVm(
+        rows(), store.sort(), store.counts(), store.total(), store.loading(), store.error(),
+      )),
+    };
+  }),
+  withHooks({
+    onInit(store) {
+      effect((onCleanup) => {
+        if (!store.identity()) return;
+        const tick = () => updateState(store, 'clockTicked', { currentTime: Date.now() });
+        tick();
+        const timer = setInterval(tick, 60_000);
+        onCleanup(() => clearInterval(timer));
+      });
+    },
   }),
 );

@@ -12,6 +12,7 @@ export class LibAnchoredPopup {
   readonly label = input.required<string>();
   readonly width = input<number | null>(null);
   readonly open = input(false);
+  readonly constrainContent = input(false);
   readonly dismissed = output<void>();
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   protected readonly positions: ConnectedPosition[] = [
@@ -24,7 +25,8 @@ export class LibAnchoredPopup {
   protected onAttach(): void {
     queueMicrotask(() => {
       const panel = this.panel()?.nativeElement;
-      const target = panel?.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled]), [tabindex="0"]');
+      const target = panel?.querySelector<HTMLElement>('[data-popup-initial-focus]') ??
+        panel?.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled]), [tabindex="0"]');
       (target ?? panel)?.focus();
     });
   }

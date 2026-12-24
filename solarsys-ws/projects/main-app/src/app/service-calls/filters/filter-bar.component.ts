@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { LibAnchoredPopup } from '../../../lib/anchored-popup';
 import { LibButton } from '../../../lib/button';
 import { LibCheckboxList } from '../../../lib/checkbox-list';
@@ -19,6 +19,7 @@ import { buildFilters, priorityOptions, slaOptions, type FilterId, type FilterVi
 export class FilterBar {
   protected readonly store = inject(DashboardStore);
   private readonly references = inject(ReferenceDataStore);
+  private readonly firstChip = viewChild(LibFilterChip);
   protected readonly openFilter = signal<FilterId | null>(null);
   protected readonly draft = signal<readonly string[]>([]);
   protected readonly text = signal('');
@@ -70,6 +71,11 @@ export class FilterBar {
     this.commit(item.id, [], true);
     this.dismiss();
     chip.origin().elementRef.nativeElement.focus();
+  }
+
+  protected clearAll(): void {
+    this.store.clearAll();
+    this.firstChip()?.origin().elementRef.nativeElement.focus();
   }
 
   protected apply(item: FilterView, chip: LibFilterChip): void {

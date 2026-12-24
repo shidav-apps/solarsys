@@ -31,6 +31,10 @@
       background: var(--color-surface);
       filter: drop-shadow(var(--shadow-login));
 
+      @media (prefers-reduced-motion: no-preference) {
+        view-transition-name: login-card;
+      }
+
       @media (max-width: 700px) {
         grid-template-columns: minmax(0, 1fr);
         min-block-size: auto;

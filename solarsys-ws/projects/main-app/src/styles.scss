@@ -23,7 +23,62 @@ body {
   box-sizing: border-box;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary-200) transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-200);
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
+  }
+}
+
 button,
 input {
   font: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: login-background-exit var(--transition-login-duration) ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: login-shell-enter var(--transition-login-duration) ease-out both;
+  }
+
+  ::view-transition-old(login-card) {
+    animation: login-card-exit var(--transition-login-duration) ease-in both;
+  }
+}
+
+@keyframes login-background-exit {
+  to { opacity: 0; }
+}
+
+@keyframes login-shell-enter {
+  from { opacity: 0; }
+}
+
+@keyframes login-card-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
 }

@@ -5,6 +5,7 @@ export const routes: Routes = [
   {
     path: '',
     canMatch: [matchAuthenticated],
+    data: { transitionPage: 'authenticated' },
     loadComponent: () =>
       import('./authenticated-shell/authenticated-shell.component').then((m) => m.AuthenticatedShell),
     children: [
@@ -22,6 +23,7 @@ export const routes: Routes = [
   {
     path: '**',
     canMatch: [matchUnauthenticated],
+    data: { transitionPage: 'login' },
     loadComponent: () => import('./login/login.component').then((m) => m.Login),
   },
   {

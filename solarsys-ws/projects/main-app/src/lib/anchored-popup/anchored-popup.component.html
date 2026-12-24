@@ -10,7 +10,7 @@
   (overlayOutsideClick)="onOutsideClick($event)"
   (overlayKeydown)="onKeydown($event)"
 >
-  <section #panel class="panel" tabindex="-1" [attr.aria-label]="label()" [style.width.px]="width()">
-    <ng-content />
+  <section #panel class="panel" [class.constrained]="constrainContent()" tabindex="-1" [attr.aria-label]="label()" [style.width.px]="width()">
+    <div class="content"><ng-content /></div>
   </section>
 </ng-template>

@@ -33,6 +33,10 @@
             font: inherit;
             cursor: pointer;
 
+            &:hover {
+                color: var(--lib-table-header-hover-color, #173c77);
+            }
+
             &:focus-visible {
                 outline: 3px solid var(--lib-table-focus-color, #6b95dd);
                 outline-offset: 2px;

@@ -26,6 +26,7 @@ export interface DashboardDateSelection {
 
 export interface DashboardSlice {
   readonly identity: string | null;
+  readonly currentTime: number;
   readonly sessionEpoch: number;
   readonly generation: number;
   readonly filters: DashboardFilters;
@@ -39,6 +40,7 @@ export interface DashboardSlice {
 
 export const initialDashboardSlice: DashboardSlice = {
   identity: null,
+  currentTime: Date.now(),
   sessionEpoch: 0,
   generation: 0,
   filters: emptyDashboardFilters,

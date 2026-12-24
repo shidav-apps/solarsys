@@ -50,12 +50,23 @@ separate `openChange` and `clear` actions. Supply localized `label` and
 that origin, a localized `label`, an optional pixel `width`, and an `open` state; it projects arbitrary content, emits
 `dismissed` on outside click or Escape, and restores focus to the anchor.
 The application must load the CDK overlay structural styles.
+For projected content with its own scrolling, `constrainContent` makes the panel
+a height-constrained flex container without an outer scrollbar. Mark a projected
+initial focus target with `data-popup-initial-focus` when it should take priority
+over the first focusable control. Set `--lib-popup-scroll-direction` and
+`--lib-popup-content-direction` together when the scrollbar should appear on a
+different side from the content's reading direction.
 
 `LibCheckboxList` accepts stable option IDs, labels and optional context,
 selected IDs, and a `searchable` flag. Its `selectionChange` reports a draft;
 the consumer decides when to apply it. Search is literal and retains selected
 options in the visible list. Searchable lists also show removable selected-value
 chips; localize their accessible names with `removeLabel`.
+The chip area reserves space for approximately 1.8 rows and scrolls independently when its chips wrap;
+the options list scrolls separately. Localize the empty area's explanation with
+`selectionPlaceholder`. Set `--lib-checkbox-list-scroll-direction`,
+`--lib-checkbox-list-content-direction`, and `--lib-checkbox-list-selection-flow`
+together to control scrollbar placement without changing option and chip order.
 
 Each widget's stylesheet lists its `--lib-popup-*`,
 `--lib-checkbox-list-*`, or `--lib-filter-chip-*` customization properties.

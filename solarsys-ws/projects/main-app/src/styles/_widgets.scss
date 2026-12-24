@@ -34,11 +34,15 @@
   --lib-button-secondary-border: var(--color-line);
   --lib-button-secondary-color: var(--color-primary-dark);
   --lib-button-secondary-background: var(--color-surface);
+  --lib-button-secondary-hover-background: var(--color-primary-50);
+  --lib-button-secondary-hover-border: var(--color-primary-200);
   --lib-button-icon-color: var(--color-muted);
+  --lib-button-icon-hover-background: var(--color-primary-50);
   --lib-button-focus-border: var(--color-primary);
   --lib-button-focus-width: var(--focus-ring-width);
   --lib-button-focus-color: var(--focus-ring-color);
   --lib-button-focus-shadow: var(--color-primary-dark);
+  --lib-button-transition-duration: var(--transition-duration);
 
   --lib-divider-thickness: var(--border-width);
   --lib-divider-color: var(--color-line-subtle);
@@ -49,18 +53,31 @@
   --lib-popup-radius: var(--radius-menu);
   --lib-popup-shadow: var(--shadow-dropdown);
   --lib-popup-font-size: var(--font-size-body-large);
+  --lib-popup-enter-duration: var(--transition-duration);
+  --lib-popup-scroll-direction: ltr;
+  --lib-popup-content-direction: rtl;
   --lib-checkbox-list-color: var(--color-ink);
   --lib-checkbox-list-context-color: var(--color-muted);
   --lib-checkbox-list-accent: var(--color-primary);
   --lib-checkbox-list-selection-border: var(--color-primary-200);
-  --lib-checkbox-list-selection-background: var(--color-primary-50);
-  --lib-checkbox-list-focus: var(--focus-ring-color);
+  --lib-checkbox-list-selection-background: var(--color-primary-100);
+  --lib-checkbox-list-selection-area-border: var(--color-line);
+  --lib-checkbox-list-selection-area-background: var(--color-surface-secondary);
+  --lib-checkbox-list-placeholder-color: var(--color-muted);
+  --lib-checkbox-list-focus: var(--color-primary);
+  --lib-checkbox-list-hover-background: var(--color-primary-50);
+  --lib-checkbox-list-selection-hover-background: var(--color-primary-200);
+  --lib-checkbox-list-scroll-direction: ltr;
+  --lib-checkbox-list-content-direction: rtl;
+  --lib-checkbox-list-selection-flow: row-reverse;
   --lib-filter-chip-color: var(--color-ink);
   --lib-filter-chip-border: var(--color-primary-200);
   --lib-filter-chip-background: var(--color-surface);
   --lib-filter-chip-active-background: var(--color-primary-50);
   --lib-filter-chip-active-color: var(--color-primary-dark);
   --lib-filter-chip-focus: var(--focus-ring-color);
+  --lib-filter-chip-hover-background: var(--color-primary-100);
+  --lib-filter-chip-transition-duration: var(--transition-duration);
 }
 
 lib-form-field {

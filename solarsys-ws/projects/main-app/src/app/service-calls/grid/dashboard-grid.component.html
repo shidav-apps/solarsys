@@ -1,44 +1,35 @@
-<lib-table aria-label="קריאות שירות" [data]="store.error() ? [] : rows()" [columns]="columns" [trackBy]="trackById"
-  [class.compact]="showMessage()"
-  [rowHeight]="71" [sortable]="true" [sort]="sort()" (sortChange)="sortChanged($event)"
+@let vm = store.gridVm();
+<lib-table aria-label="קריאות שירות" [data]="store.error() ? [] : vm.rows" [columns]="columns" [trackBy]="trackById"
+  [class.compact]="vm.showMessage"
+  [rowHeight]="71" [sortable]="true" [sort]="vm.sort" (sortChange)="sortChanged($event)"
   sortMode="external" [pending]="store.loading()">
-  <lib-column id="call"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) {
-      <div class="stack"><strong class="call-number" dir="ltr">{{ row.number }}</strong><small dir="ltr">{{ row.opened }}</small></div>
-    }
-  </ng-template></lib-column>
-  <lib-column id="priority"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) {
-      <span class="priority" [class]="row.priority">{{ row.priorityLabel }}</span>
-    }
-  </ng-template></lib-column>
-  <lib-column id="sla"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) {
-      <span class="sla" [class]="row.slaTone">{{ row.sla }}</span>
-    }
-  </ng-template></lib-column>
-  <lib-column id="status"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) { <span class="status" [class]="row.statusKind">{{ row.status }}</span> }
-  </ng-template></lib-column>
-  <lib-column id="site"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) {
-      <div class="stack"><span dir="auto">{{ row.site }}</span><small dir="auto">{{ row.siteDetail }}</small></div>
-    }
-  </ng-template></lib-column>
-  <lib-column id="customer"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) { <span dir="auto">{{ row.customer }}</span> }
-  </ng-template></lib-column>
-  <lib-column id="type"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) {
-      <div class="stack"><span>{{ row.callType }}</span><small>{{ row.diagnosis }} @if (row.billable) { <span class="billable">לחיוב</span> }</small></div>
-    }
-  </ng-template></lib-column>
-  <lib-column id="technician"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) { <span dir="auto">{{ row.technician }}</span> }
-  </ng-template></lib-column>
-  <lib-column id="scheduled"><ng-template libCell let-item="item">
-    @if (rowFor(item); as row) { <span dir="ltr">{{ row.scheduled }}</span> }
-  </ng-template></lib-column>
+  <lib-column id="call">
+    <div *libCell="let row = item" class="stack"><strong class="call-number" dir="ltr">{{ row.number }}</strong><small dir="ltr">{{ row.opened }}</small></div>
+  </lib-column>
+  <lib-column id="priority">
+    <span *libCell="let row = item" class="priority" [class]="row.priority">{{ row.priorityLabel }}</span>
+  </lib-column>
+  <lib-column id="sla">
+    <span *libCell="let row = item" class="sla" [class]="row.slaTone">{{ row.sla }}</span>
+  </lib-column>
+  <lib-column id="status">
+    <span *libCell="let row = item" class="status" [class]="row.statusKind">{{ row.status }}</span>
+  </lib-column>
+  <lib-column id="site">
+    <div *libCell="let row = item" class="stack"><span dir="auto">{{ row.site }}</span><small dir="auto">{{ row.siteDetail }}</small></div>
+  </lib-column>
+  <lib-column id="customer">
+    <span *libCell="let row = item" dir="auto">{{ row.customer }}</span>
+  </lib-column>
+  <lib-column id="type">
+    <div *libCell="let row = item" class="stack"><span>{{ row.callType }}</span><small>{{ row.diagnosis }} @if (row.billable) { <span class="billable">לחיוב</span> }</small></div>
+  </lib-column>
+  <lib-column id="technician">
+    <span *libCell="let row = item" dir="auto" [class.unassigned]="row.technicianUnassigned">{{ row.technician }}</span>
+  </lib-column>
+  <lib-column id="scheduled">
+    <span *libCell="let row = item" dir="ltr">{{ row.scheduled }}</span>
+  </lib-column>
 </lib-table>
 @if (store.loading()) {
   <div class="message" role="status">
@@ -54,21 +45,23 @@
     <button libButton variant="primary" type="button" (click)="store.retry()">ניסיון נוסף</button>
   </div>
 } @else {
-  @if (noCalls()) {
+  @if (vm.noCalls) {
     <div class="message">
       <span class="state-icon"><lib-icon name="calls" /></span>
       <strong>אין עדיין קריאות שירות</strong>
     </div>
-  } @else if (noMatches()) {
+  } @else if (vm.noMatches) {
     <div class="message">
       <span class="state-icon"><lib-icon name="search" /></span>
       <strong>לא נמצאו קריאות מתאימות</strong>
       <p>אפשר לשנות את החיפוש או להסיר את הסינון הפעיל</p>
-      <button libButton type="button" (click)="store.clearAll()">ניקוי כל המסננים</button>
+      @if (store.hasActiveFilters()) {
+        <button libButton type="button" (click)="store.clearAll()">ניקוי כל המסננים</button>
+      }
     </div>
   }
   <footer>
-    <span>מוצגות {{ rows().length }} מתוך {{ store.total() }} קריאות</span>
+    <span>מוצגות {{ vm.rows.length }} מתוך {{ store.total() }} קריאות</span>
     @if (store.appendError()) {
       <span role="alert">לא ניתן לטעון קריאות נוספות.</span>
       <button libButton type="button" (click)="store.loadMore()">ניסיון נוסף</button>

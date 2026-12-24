@@ -1,17 +1,19 @@
 @if (searchable()) {
   <label class="search">
     <span class="search-label">{{ searchLabel() }}</span>
-    <input #searchInput libTextInput type="search" [placeholder]="searchLabel()" [value]="search()" (input)="changeSearch($event)" />
+    <input #searchInput libTextInput type="search" data-popup-initial-focus [placeholder]="searchLabel()" [value]="search()" (input)="changeSearch($event)" />
   </label>
-  @if (selectedOptions().length) {
-    <div class="selected-options">
-      @for (option of selectedOptions(); track option.id) {
-        <button type="button" [attr.aria-label]="removeLabel() + ' ' + option.label" (click)="remove(option.id)">
-          <span dir="auto">{{ option.label }}</span><span aria-hidden="true">×</span>
-        </button>
-      }
-    </div>
-  }
+  <div class="selected-options">
+    @if (!selectedOptions().length) {
+      <span class="selection-placeholder">{{ selectionPlaceholder() }}</span>
+    }
+    @for (option of selectedOptions(); track option.id) {
+      <button type="button" [attr.aria-label]="removeLabel() + ' ' + option.label + (option.context ? ' ' + option.context : '')"
+        [attr.title]="option.context ? option.label + ' · ' + option.context : option.label" (click)="remove(option.id)">
+        <span dir="auto">{{ option.label }}</span><span aria-hidden="true">×</span>
+      </button>
+    }
+  </div>
 }
 <div class="options">
   @for (option of visible(); track option.id) {

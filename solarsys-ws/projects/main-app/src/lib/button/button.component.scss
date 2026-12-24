@@ -1,6 +1,12 @@
 :host {
   font: inherit;
   cursor: pointer;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--lib-button-transition-duration, 150ms) ease,
+      border-color var(--lib-button-transition-duration, 150ms) ease,
+      color var(--lib-button-transition-duration, 150ms) ease;
+  }
 }
 
 :host([data-variant='primary']) {
@@ -28,6 +34,11 @@
   color: var(--lib-button-secondary-color, #173c77);
   background: var(--lib-button-secondary-background, #fff);
 
+  &:hover:not(:disabled) {
+    border-color: var(--lib-button-secondary-hover-border, #a9b8d5);
+    background: var(--lib-button-secondary-hover-background, #eef2fa);
+  }
+
   &:focus-visible {
     border-color: var(--lib-button-focus-border, #2457a5);
     outline: var(--lib-button-focus-width, 3px) solid var(--lib-button-focus-color, #a9c5ed);
@@ -43,6 +54,10 @@
   color: var(--lib-button-icon-color, #666);
   background: transparent;
   place-items: center;
+
+  &:hover:not(:disabled) {
+    background: var(--lib-button-icon-hover-background, #eef2fa);
+  }
 }
 
 :host([data-variant='primary']),
