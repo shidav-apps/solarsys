@@ -24,6 +24,21 @@ The authenticated home and not-found pages are placeholders until application
 features are added. New protected routes should be added under the authenticated
 route in `projects/main-app/src/app/app.routes.ts`.
 
+## Application API
+
+The application data contract and `API_SERVICE` injection token are in
+`projects/main-app/src/app/api/api.service.ts`; its models and mock
+implementation live alongside it. The initial
+operation returns a complete site snapshot backed by synthetic mock data. The
+mock API is used in all configurations until a Firebase Functions-based
+implementation replaces it. The placeholder home page does not consume this
+API yet. Mock API calls simulate a random delay of 50–700 ms, most likely near
+200 ms.
+
+Mocking application data does not mock authentication. Local sign-in still
+requires the Firebase Auth emulator, but the mock API does not check the session. See
+`.github/instructions/api.instructions.md` for extending the contract.
+
 ## Table sorting
 
 `lib-table` accepts a two-way `sort` model (`{ column, direction }`) and a `sortMode`

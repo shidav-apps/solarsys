@@ -10,6 +10,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Prefer type inference when the type is obvious
 - Avoid the `any` type; use `unknown` when type is uncertain
 
+## Tests
+
+- Do not create any `.spec.ts` files, for components, services, or any other code.
+- Do not create component tests.
+- Use existing tests and other appropriate validation without creating new `.spec.ts` files.
+
 ## Angular Best Practices
 
 - Always use standalone components over NgModules
@@ -36,7 +42,6 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use `computed()` for derived state
 - Use `linkedSignal()` for state derived from multiple reactive sources that must stay synchronized
 - Every component must have three separate files: TypeScript, HTML template, and SCSS styles. Do not use inline templates or styles.
-- Do not create component tests or component `.spec.ts` files.
 - Prefer Signal Forms (`@angular/forms/signals`) for new forms. They are stable in Angular v22+ and provide signal-based state, type-safe field access, and schema-based validation
 - When not using Signal Forms, prefer Reactive forms instead of Template-driven ones
 - Do NOT use `ngClass`, use `class` bindings instead

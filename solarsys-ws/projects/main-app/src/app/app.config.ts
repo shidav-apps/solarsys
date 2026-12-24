@@ -7,6 +7,7 @@ import {
   withFirebaseFunctions,
   withFirebaseStorage,
 } from '../lib/firebase';
+import { provideApi } from './api/api.providers';
 import { provideAuthAwareRouting } from './auth/auth-routing';
 import { routes } from './app.routes';
 
@@ -14,6 +15,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    provideApi(),
     provideFirebaseConfig(
       environment.firebase,
       withFirebaseAuth(environment.useEmulators),
