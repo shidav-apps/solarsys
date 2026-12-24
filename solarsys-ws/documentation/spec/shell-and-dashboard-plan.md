@@ -142,10 +142,7 @@ support widths from 1280 px and internal scrolling without mobile variants.
 
 ## Decisions and integration gates
 
-Resolve the still-open decisions in section 12 of the implementation plan before
-implementing affected behavior: dialog route/history details; relative-date and DST
-boundary policy; and the SLA display clock. Quick-access decisions remain deferred
-to that feature. Do not silently invent these details.
+Dialog route/history and quick-access decisions remain deferred to those features.
 The eventual dialog milestone must implement the specified Back/direct-link and
 fresh-detail behavior and trigger the dashboard refresh handoff.
 
@@ -204,7 +201,7 @@ interface DashboardFilters {
   readonly callTypeIds: readonly string[];
   readonly technicians: readonly TechnicianFilter[];
   readonly billable: readonly boolean[];
-  readonly scheduled: { readonly fromUtc: string | null; readonly toUtc: string | null } | null;
+  readonly scheduled: { readonly fromUtc: string | null; readonly toUtcExclusive: string | null } | null;
   readonly text: string | null;
 }
 
@@ -237,9 +234,19 @@ interface DashboardPage {
 
 An empty array or `null` means that field is not filtered. `scheduled` contains
 UTC boundaries rather than a hidden Today/Last-days flag; keep the selected preset
-in the dashboard's display state. Resolve the UTC endpoint inclusivity and
-DST policy before implementing the conversion. A continuation is valid only for
-the query that produced it; reset it to `null` when filters or sort change.
+in the dashboard's display state. Convert an inclusive local From date to the
+start of that local day and an inclusive To date to the start of the *following*
+local day, then convert each boundary to UTC. The mock compares `>= fromUtc` and
+`< toUtcExclusive`, omitting either comparison for an open boundary. Calculate
+the following local calendar day before UTC conversion, rather than adding 24
+hours, so daylight-saving transitions are respected.
+
+Today and Last 7/30 days include today; the latter start 6/29 calendar days
+before today. Resolve a relative preset when the user applies it and retain those
+boundaries until it is reapplied, including across midnight, timezone changes and
+other user-triggered queries. Do not refresh automatically. A continuation is
+valid only for the query that produced it; reset it to `null` when filters or
+sort change.
 
 ### 2. API operations
 
@@ -310,7 +317,7 @@ stores or pure helpers rather than templates.
 | Filter bar | Render the ten approved filter-chip widgets in the fixed specification order, wrapping without reordering. Supply their applied summaries and physical-left clear position. Keep Clear all visible and preserve sort. |
 | Filter popup host | Anchor one popup to its chip; initialize a draft from the applied value on open. Apply commits the draft; Clear immediately clears only that field; Escape, outside click or dismissal discards the draft and restores focus. Invalid dates cannot be applied. |
 | Selection-list popup content | Adapt dashboard options and the popup draft to the approved checkbox selection-list widget. Enable search only for site, customer and technician; supply context to distinguish duplicate names. The popup host alone commits or discards the draft. |
-| Scheduled-date popup content | Today, Last 7 days, Last 30 days and inclusive open/closed From/To ranges. A preset replaces a range; editing a date clears the preset. Validate ordering and use browser-local calendar boundaries; resolve the DST/preset policy below before implementing conversion. |
+| Scheduled-date popup content | Today, Last 7 days, Last 30 days and inclusive open/closed From/To ranges. A preset replaces a range; editing a date clears the preset. Validate ordering and apply the local-calendar and DST conversion policy above. |
 | Free-text popup content | One text input with Apply/Clear through the popup host. Commit text to the API query; do not locally match dashboard rows. |
 | Dashboard grid | Adapt store rows to the existing table's nine columns and stable IDs. Bind external sorting to store query changes; handle loading, no matches, no calls, initial failure, footer, Load more and append Retry. Preserve rows on append failure. |
 
@@ -321,6 +328,13 @@ from the complete site snapshot; technicians are similarly sorted; call types
 retain configured order. Table header and row interaction must be keyboard
 accessible with visible focus, including virtualized rows. Do not rely on
 `selectedChange` alone for row activation, or on client-side table sorting.
+
+For SLA cells, derive remaining/overdue time from the server-provided target
+timestamp and a shared client clock. Update the displayed time every minute
+while the dashboard is open, with one clock for the grid and proper cleanup;
+do not issue API requests, change filters or recalculate server-provided counts
+or at-risk flags on a clock tick. Render No SLA for a missing target and use the
+server-provided at-risk flag as specified.
 
 Creation and call-detail dialogs are not implemented in this milestone. Until
 their later integration, omit the unavailable New action and call/row activation;
@@ -392,9 +406,8 @@ client-owned and retryable where appropriate.
 - **Approval:** the anchored popup, checkbox selection list and filter chip are
   approved. Obtain the user's separate approval before creating or extracting
   any other portable widget.
-- **Unresolved:** agree on relative-date/DST conversion and the SLA display clock
-  before implementing those behaviors. Dialog routes and quick access remain
-  future decisions, not blockers to building the non-dialog dashboard.
+- **Deferred:** dialog routes and quick access remain future decisions, not
+  blockers to building the non-dialog dashboard.
 - **Reference/session:** verify atomic failure and Retry, restored sessions,
   sign-out during loading, identity changes, preserved deep links and ignored
   stale completions.
@@ -403,6 +416,7 @@ client-owned and retryable where appropriate.
   cancellation, rapid query changes, 1,000-row paging, append failure and Retry.
 - **UI:** verify short/long list selection across searches, draft dismissal,
   date validation, exact chip-summary boundaries, wrapped order, distinct empty
-  and error states, desktop widths, keyboard/focus behavior and AXE/WCAG AA.
+  and error states, SLA clock updates without network traffic, desktop widths,
+  keyboard/focus behavior and AXE/WCAG AA.
 - **Validation constraints:** use existing tests, build and suitable focused
   checks; do not create any `.spec.ts` files or component tests.
