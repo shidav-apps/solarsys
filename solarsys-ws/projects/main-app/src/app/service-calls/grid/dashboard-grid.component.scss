@@ -35,7 +35,6 @@
     --lib-table-header-overflow-y: scroll;
     --lib-table-header-scrollbar-color: transparent transparent;
     --lib-table-pending-display: none;
-    --lib-table-sort-arrow-transition: none;
     --lib-table-viewport-direction: ltr;
     --lib-table-viewport-overflow-y: scroll;
     --lib-table-results-enter-duration: 200ms;
@@ -45,10 +44,6 @@
 
     @supports selector(::-webkit-scrollbar) {
       --lib-table-header-scrollbar-color: auto;
-    }
-
-    &.compact {
-      flex: 0 0 auto;
     }
   }
 

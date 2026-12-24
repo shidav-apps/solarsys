@@ -1,7 +1,6 @@
 @let vm = store.gridVm();
 <div class="table-scroll" [class.compact]="vm.showMessage">
   <lib-table aria-label="קריאות שירות" [data]="store.error() ? [] : vm.rows" [columns]="columns" [trackBy]="trackById"
-    [class.compact]="vm.showMessage"
     [rowHeight]="71" [sortable]="true" [sort]="vm.sort" (sortChange)="sortChanged($event)"
     sortMode="external" [pending]="store.loading()">
   <lib-column id="call">
