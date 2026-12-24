@@ -4,8 +4,21 @@
   min-block-size: 0;
   flex: 1;
 
+  .table-scroll {
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    &.compact {
+      flex: 0 0 auto;
+    }
+  }
+
   lib-table {
     flex: 1;
+    min-inline-size: 1100px;
     min-block-size: 0;
     max-block-size: 100%;
     --lib-table-row-background: var(--color-surface);

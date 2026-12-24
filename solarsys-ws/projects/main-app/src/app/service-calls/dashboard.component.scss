@@ -96,6 +96,11 @@
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+
+          @media (max-width: 1199px) {
+            overflow: visible;
+            white-space: normal;
+          }
         }
 
         strong {
