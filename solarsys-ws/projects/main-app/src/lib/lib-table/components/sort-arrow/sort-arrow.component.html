@@ -1,0 +1,6 @@
+@let d = direction();
+<span class="material-symbols-outlined"
+    [class.asc]="d === 'asc'"
+    [class.desc]="d === 'desc'"
+    [class.none]="d === ''"
+>north</span>

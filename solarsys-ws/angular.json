@@ -70,7 +70,10 @@
                 "input": "projects/main-app/public"
               }
             ],
-            "styles": ["projects/main-app/src/styles.scss"]
+            "styles": [
+              "projects/main-app/src/styles.scss", 
+              "node_modules/material-symbols/index.css"                        
+            ]
           },
           "configurations": {
             "production": {

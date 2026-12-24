@@ -1,0 +1,33 @@
+:host {
+    height: var(--row-height);
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    margin-bottom: 1px;
+    --lib-table-cell-hover: 0;
+
+    .cell {
+        overflow: hidden;
+        padding: 8px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: calc(var(--width) * 1px);
+        flex-shrink: 0;
+        flex-basis: calc(var(--width) * 1px);
+        flex-grow: var(--grow);
+
+    }
+
+    &.clickable:hover {
+        cursor: pointer;
+        &:not(.selected):hover {
+            background-color: color-mix(in srgb, var(--p-lib-table-row-selected-background), transparent 50%);
+            --lib-table-cell-hover: 1;
+        }
+    }
+
+    &.selected {
+        background-color: var(--p-lib-table-row-selected-background);
+    }
+}
