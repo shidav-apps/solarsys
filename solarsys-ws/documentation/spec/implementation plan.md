@@ -582,10 +582,10 @@ is a later integration prerequisite, not a reason to guess its API.
    keyboard and dashboard handoff. Exercise whole workflows and screen states against
    the shared mock API, then visual/accessibility/performance checks.
 
-Use the existing Angular/Vitest test target and build; add focused unit/component
-tests for nontrivial state transitions and controlled API races. Add an end-to-end
-runner only after choosing one; no e2e target is currently configured. Acceptance
-coverage must include:
+Use existing tests, the Angular build and other appropriate targeted validation
+for nontrivial state transitions and controlled API races. Do not create `.spec.ts`
+files or component tests. Add an end-to-end runner only after choosing one; no e2e
+target is currently configured. Acceptance coverage must include:
 
 - All five presets and combinations, status toggles, each filter type, the exact
   30-character summary boundary, option order, literal searches, date/DST boundaries,
