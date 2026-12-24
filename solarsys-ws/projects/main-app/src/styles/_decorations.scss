@@ -1,0 +1,9 @@
+.brand-stripe {
+  block-size: var(--brand-stripe-height);
+  background: var(--brand-stripe);
+}
+
+.divider {
+  block-size: var(--border-width);
+  background: var(--color-line-subtle);
+}

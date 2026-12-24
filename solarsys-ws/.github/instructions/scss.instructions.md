@@ -69,6 +69,12 @@ semantic and component tokens from [`_tokens.scss`](../../projects/main-app/src/
 They are available at runtime in component styles through `var(--token-name)`.
 Do not `@use` either partial in component styles: both emit global `:root` rules.
 
+Global reusable classes are loaded by `styles.scss`: typography in
+`styles/_typography.scss`, button variants in `styles/_buttons.scss`, and
+the brand stripe and divider in `styles/_decorations.scss`. Native inputs
+inside the shared form-field use `styles/_forms.scss` through `FormFieldControl`.
+Use these classes for matching roles rather than duplicating their styles.
+
 Choose the most specific existing token that describes the **purpose**, not just
 one that happens to have the desired current value:
 

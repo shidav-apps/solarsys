@@ -1,9 +1,4 @@
 :host {
-  .brand-stripe {
-    block-size: var(--brand-stripe-height);
-    background: var(--brand-stripe);
-  }
-
   &:has(sol-login) .brand-stripe {
     display: none;
   }

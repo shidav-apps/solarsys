@@ -1,5 +1,6 @@
 <main class="login">
   <div class="login-card">
+    <div class="brand-stripe" aria-hidden="true"></div>
     <section class="login-content" aria-label="כניסה למערכת">
       <img
         class="logo"
@@ -9,79 +10,49 @@
         alt="SolarSys"
         priority
       />
-      <div class="separator" aria-hidden="true"></div>
+      <div class="separator divider" aria-hidden="true"></div>
       <h1>ברוכים הבאים</h1>
       <p class="subtitle">התחברו לחשבון שלכם</p>
 
       <form [formRoot]="loginForm">
         @let credentialError = loginForm().getError('invalid-credentials');
-        <div class="field">
-          <label>
-            <span class="field-label">כתובת דואר אלקטרוני</span>
-            <span class="input-wrap">
-              <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
-                <rect x="2" y="4" width="16" height="12" rx="2" />
-                <path d="m3 6 7 5 7-5" />
-              </svg>
-              <input
-                type="email"
-                autocomplete="username"
-                dir="auto"
-                placeholder="הזינו כתובת דואר אלקטרוני"
-                [formField]="loginForm.email"
-                [attr.aria-invalid]="(loginForm.email().touched() && loginForm.email().invalid()) || !!credentialError"
-                [attr.aria-description]="loginForm.email().touched() && loginForm.email().invalid() ? loginForm.email().errors()[0].message : credentialError?.message"
-              />
-            </span>
-          </label>
-          @if (loginForm.email().touched() && loginForm.email().invalid()) {
-            <p class="field-error" role="alert">{{ loginForm.email().errors()[0].message }}</p>
-          }
-        </div>
+        <sol-form-field label="כתובת דואר אלקטרוני">
+          <sol-icon name="email" fieldIcon />
+          <input
+            type="email"
+            autocomplete="username"
+            dir="auto"
+            placeholder="הזינו כתובת דואר אלקטרוני"
+            [formField]="loginForm.email"
+          />
+        </sol-form-field>
 
-        <div class="field">
-          <div class="password-control">
-            <label>
-              <span class="field-label">סיסמה</span>
-              <span class="input-wrap">
-                <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
-                  <rect x="3" y="9" width="14" height="9" rx="2" />
-                  <path d="M6 9V6a4 4 0 0 1 8 0v3" />
-                </svg>
-                <input
-                  class="password-input"
-                  [type]="showPassword() ? 'text' : 'password'"
-                  autocomplete="current-password"
-                  dir="auto"
-                  placeholder="הזינו סיסמה"
-                  [formField]="loginForm.password"
-                  [attr.aria-invalid]="(loginForm.password().touched() && loginForm.password().invalid()) || !!credentialError"
-                  [attr.aria-description]="loginForm.password().touched() && loginForm.password().invalid() ? loginForm.password().errors()[0].message : credentialError?.message"
-                />
-              </span>
-            </label>
-            <button
-              class="password-toggle"
-              type="button"
-              [attr.aria-label]="showPassword() ? 'הסתרת סיסמה' : 'הצגת סיסמה'"
-              [attr.aria-pressed]="showPassword()"
-              (click)="showPassword.set(!showPassword())"
-            >
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z" />
-                <circle cx="10" cy="10" r="2" />
-              </svg>
-            </button>
-          </div>
-          @if (loginForm.password().touched() && loginForm.password().invalid()) {
-            <p class="field-error" role="alert">{{ loginForm.password().errors()[0].message }}</p>
-          }
-        </div>
+        <sol-form-field label="סיסמה">
+          <sol-icon name="lock" fieldIcon />
+          <input
+            class="password-input"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            dir="auto"
+            placeholder="הזינו סיסמה"
+            [formField]="loginForm.password"
+          />
+          <button
+            fieldSuffix
+            class="password-toggle button-icon"
+            type="button"
+            [attr.aria-label]="showPassword() ? 'הסתרת סיסמה' : 'הצגת סיסמה'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <sol-icon name="eye" />
+          </button>
+        </sol-form-field>
 
         @if (credentialError) {
-          <p class="form-error" role="alert">{{ credentialError.message }}</p>
+          <p class="form-error text-error" role="alert">{{ credentialError.message }}</p>
         }
-        <button class="submit" type="submit" [disabled]="loginForm().submitting()">
+        <button class="submit button-primary" type="submit" [disabled]="loginForm().submitting()">
           {{ loginForm().submitting() ? 'מתחברים...' : 'כניסה למערכת' }}
         </button>
       </form>

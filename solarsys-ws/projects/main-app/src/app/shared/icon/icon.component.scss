@@ -1,0 +1,15 @@
+:host {
+  display: inline-flex;
+  inline-size: 20px;
+  block-size: 20px;
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+}

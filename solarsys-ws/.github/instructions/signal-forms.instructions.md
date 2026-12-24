@@ -12,6 +12,12 @@ Follow the Angular guides for [Signal Forms](https://angular.dev/guide/forms/sig
 
 - Create the form from a writable model signal with `form()` and define field validation in its schema. Bind controls with `FormField`.
 - Never use `id` attributes, including bound IDs, or `for` attributes on labels in forms. Associate labels implicitly by wrapping their controls, and provide accessible error descriptions without ID references.
+- For native text inputs using the shared field layout, import `FormField` and
+  `FormFieldControl`, and project the input with `[formField]` into `sol-form-field`.
+  The wrapper supplies the implicit label and field-error display; the directive supplies error
+  accessibility attributes. Project optional icons with `fieldIcon` and
+  buttons outside the label with `fieldSuffix`. Display form-wide errors at
+  form level, and attach field-specific errors to their corresponding fields.
 - For a normal HTML form, import `FormRoot`, bind `[formRoot]`, and configure `submission.action` in `form()`. `FormRoot` prevents the native submission and supplies `novalidate`; do not duplicate that handling.
 - Use `touched()`, `invalid()`, and `errors()` to display accessible validation feedback. Submission marks interactive fields as touched, so do not maintain a separate submitted flag for this purpose.
 - Return submission errors from `action`, using `fieldTree` for an identifiable field or the submitted root for a form-wide error. Read these errors from the field tree rather than duplicating them in component state. Submission errors clear when their target field's value changes.

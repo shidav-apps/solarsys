@@ -3,10 +3,13 @@ import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { FirebaseError } from 'firebase/app';
 import { AuthStore } from '../auth/auth.store';
+import { FormFieldControl } from '../shared/form-field/form-field-control.directive';
+import { FormField as SharedFormField } from '../shared/form-field/form-field.component';
+import { Icon } from '../shared/icon/icon.component';
 
 @Component({
   selector: 'sol-login',
-  imports: [FormField, FormRoot, NgOptimizedImage],
+  imports: [FormField, FormFieldControl, FormRoot, Icon, NgOptimizedImage, SharedFormField],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })

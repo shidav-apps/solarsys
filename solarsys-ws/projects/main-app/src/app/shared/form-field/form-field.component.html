@@ -1,0 +1,13 @@
+<div class="control">
+  <label>
+    <span class="field-label">{{ label() }}</span>
+    <span class="input-wrap">
+      <ng-content select="[fieldIcon]" />
+      <ng-content select="[formField]" />
+    </span>
+  </label>
+  <ng-content select="[fieldSuffix]" />
+</div>
+@if (control().error(); as error) {
+  <p class="field-error text-error" role="alert">{{ error }}</p>
+}
