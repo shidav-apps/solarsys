@@ -1,37 +1,39 @@
-.brand-stripe {
-  block-size: var(--brand-stripe-height);
-  background: var(--brand-stripe);
-}
+:host {
+  .brand-stripe {
+    block-size: var(--brand-stripe-height);
+    background: var(--brand-stripe);
+  }
 
-:host:has(sol-login) .brand-stripe {
-  display: none;
-}
+  &:has(sol-login) .brand-stripe {
+    display: none;
+  }
 
-.startup {
-  display: grid;
-  min-block-size: calc(100dvh - var(--brand-stripe-height));
-  place-items: center;
-  color: var(--color-primary-dark);
-  font-size: var(--font-size-section);
-}
+  .startup {
+    display: grid;
+    min-block-size: calc(100dvh - var(--brand-stripe-height));
+    place-items: center;
+    color: var(--color-primary-dark);
+    font-size: var(--font-size-section);
+  }
 
-.navigation-error {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--spacing-box);
-  padding: var(--spacing-box);
-  color: var(--color-danger);
-  background: var(--color-danger-background);
-}
+  .navigation-error {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-box);
+    padding: var(--spacing-box);
+    color: var(--color-danger);
+    background: var(--color-danger-background);
 
-.navigation-error button {
-  color: inherit;
-  cursor: pointer;
-}
+    button {
+      color: inherit;
+      cursor: pointer;
 
-.navigation-error button:focus-visible {
-  border-color: var(--color-primary);
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
+      &:focus-visible {
+        border-color: var(--color-primary);
+        outline: var(--focus-ring-width) solid var(--focus-ring-color);
+        outline-offset: 2px;
+      }
+    }
+  }
 }
