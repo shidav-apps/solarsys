@@ -14,7 +14,8 @@ Once the server is running, open your browser and navigate to `http://localhost:
 
 ## Authentication
 
-The local configuration connects to the Firebase Auth emulator. The login form uses
+The local configuration connects to the Firebase Auth emulator and delays sign-in
+by two seconds to make its pending state visible. The login form uses
 email and password; Firebase persists the session across page reloads and development
 server rebuilds. Routes are matched according to the restored authentication state.
 Signing in or an unexpected sign-out keeps the requested URL, including its query and

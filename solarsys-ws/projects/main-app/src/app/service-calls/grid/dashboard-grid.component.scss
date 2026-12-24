@@ -11,7 +11,7 @@
     --lib-table-row-background: var(--color-surface);
     --lib-table-row-alternate-background: var(--color-surface);
     --lib-table-row-border: var(--color-line-subtle);
-    --lib-table-header-text-color: var(--color-muted);
+    --lib-table-header-text-color: var(--color-ink-secondary);
     --lib-table-header-hover-color: var(--color-primary-dark);
     --lib-table-header-background: var(--color-surface-secondary);
     --lib-table-header-font-weight: var(--font-weight-medium);
@@ -25,6 +25,7 @@
     --lib-table-sort-arrow-transition: none;
     --lib-table-viewport-direction: ltr;
     --lib-table-viewport-overflow-y: scroll;
+    --lib-table-results-enter-duration: 200ms;
     --lib-table-row-direction: rtl;
     --lib-table-focus-color: var(--focus-ring-color);
     border-block-start: 1px solid var(--color-line);

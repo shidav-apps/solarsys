@@ -47,8 +47,34 @@
     padding-inline: 16px;
     font: inherit;
 
-    .summary {
-      font-weight: 600;
+    .indicator {
+      display: grid;
+
+      > span {
+        grid-area: 1 / 1;
+      }
+
+      .summary {
+        font-weight: 600;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .summary-enter {
+          animation: filter-summary-enter var(--lib-filter-chip-transition-duration, 150ms) ease-out;
+        }
+
+        .summary-leave {
+          animation: filter-summary-leave var(--lib-filter-chip-transition-duration, 150ms) ease-in;
+        }
+      }
     }
   }
+}
+
+@keyframes filter-summary-enter {
+  from { opacity: 0; }
+}
+
+@keyframes filter-summary-leave {
+  to { opacity: 0; }
 }

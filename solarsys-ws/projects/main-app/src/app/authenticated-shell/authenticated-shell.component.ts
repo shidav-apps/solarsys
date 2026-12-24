@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { AnimationCallbackEvent, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { LibButton } from '../../lib/button';
 import { AuthStore } from '../auth/store/auth.store';
@@ -40,6 +40,17 @@ export class AuthenticatedShell {
       this.menuOpen.set(false);
       this.menuButton()?.nativeElement.focus();
     }
+  }
+
+  protected animateMenuLeave(event: AnimationCallbackEvent): void {
+    event.target.setAttribute('inert', '');
+    event.target.classList.add('user-menu-leave');
+    const animations = event.target.getAnimations();
+    if (animations.length === 0) {
+      event.animationComplete();
+      return;
+    }
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => event.animationComplete());
   }
 
   protected onDocumentClick(event: MouseEvent): void {

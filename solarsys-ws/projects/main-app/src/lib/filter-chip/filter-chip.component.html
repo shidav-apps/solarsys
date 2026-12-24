@@ -3,9 +3,11 @@
 }
 <button cdkOverlayOrigin class="trigger" type="button" dir="auto" [attr.aria-expanded]="open()" (click)="openChange.emit()">
   <span>{{ label() }}</span>
-  @if (active()) {
-    <span class="summary" dir="auto">{{ summary() }}</span>
-  } @else {
-    <span aria-hidden="true">+</span>
-  }
+  <span class="indicator">
+    @if (active()) {
+      <span class="summary" dir="auto" animate.enter="summary-enter" animate.leave="summary-leave">{{ summary() }}</span>
+    } @else {
+      <span aria-hidden="true">+</span>
+    }
+  </span>
 </button>

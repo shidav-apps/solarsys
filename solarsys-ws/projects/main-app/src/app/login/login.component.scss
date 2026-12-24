@@ -86,13 +86,23 @@
           grid-template-columns: minmax(0, 1fr);
           gap: 29px;
 
+          lib-form-field {
+            --lib-form-field-icon-inset: 0px;
+          }
+
+          lib-icon[fieldIcon] {
+            order: 1;
+            margin-inline-end: var(--spacing-box);
+          }
+
           .password-input {
-            padding-inline-end: calc(44px + var(--spacing-icon-gap));
+            // The suffix follows the RTL form, not the input's content direction.
+            padding-right: calc(44px + var(--spacing-icon-gap));
           }
 
           .password-toggle {
             position: absolute;
-            inset-inline-end: var(--border-width);
+            inset-inline-start: var(--border-width);
             inset-block-end: var(--border-width);
             inline-size: 44px;
             block-size: 42px;

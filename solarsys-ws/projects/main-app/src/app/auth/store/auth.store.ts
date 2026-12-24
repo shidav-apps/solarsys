@@ -10,9 +10,12 @@ import {
   withDevtools,
   withGlitchTracking,
 } from '@ngrx-toolkit/core';
-import { defer, from } from 'rxjs';
+import { defer, from, of, switchMap, timer } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { initialAuthSlice } from './auth.slice';
 import { sessionChanged } from './auth.updaters';
+
+const LOCAL_SIGN_IN_DELAY_MS = 2_000;
 
 async function ensureMutationSucceeded(result: Promise<MutationResult<unknown>>): Promise<void> {
   const outcome = await result;
@@ -31,10 +34,14 @@ export const AuthStore = signalStore(
   withMethods((store, auth = inject(Auth), injector = inject(EnvironmentInjector)) => {
     const signInMutation = rxMutation({
       operation: ({ email, password }: { email: string; password: string }) =>
-        defer(() =>
-          from(
-            runInInjectionContext(injector, () =>
-              signInWithEmailAndPassword(auth, email, password),
+        (environment.isLocal && environment.useEmulators ? timer(LOCAL_SIGN_IN_DELAY_MS) : of(0)).pipe(
+          switchMap(() =>
+            defer(() =>
+              from(
+                runInInjectionContext(injector, () =>
+                  signInWithEmailAndPassword(auth, email, password),
+                ),
+              ),
             ),
           ),
         ),

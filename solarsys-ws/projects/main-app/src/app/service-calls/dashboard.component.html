@@ -4,8 +4,8 @@
   </header>
 
   <section class="summary" aria-label="סיכום קריאות">
-    @for (card of cards(); track card.id) {
-      <button type="button" class="summary-card" [class]="card.id"
+    @for (card of cards(); track card.id; let index = $index) {
+      <button type="button" class="summary-card" [class]="card.id" [style.--card-index]="index"
         [disabled]="card.count === null" (click)="store.applyPreset(card.id)">
         <span class="card-icon"><lib-icon [name]="card.icon" /></span>
         <span class="card-label">{{ card.label }}</span>

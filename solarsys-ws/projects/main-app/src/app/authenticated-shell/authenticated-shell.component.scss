@@ -79,6 +79,14 @@
           border-radius: var(--radius-menu);
           box-shadow: var(--shadow-dropdown);
 
+          @media (prefers-reduced-motion: no-preference) {
+            animation: user-menu-enter var(--transition-duration) ease-out;
+
+            &.user-menu-leave {
+              animation: user-menu-leave var(--transition-duration) ease-in forwards;
+            }
+          }
+
           p {
             margin-block: 0 var(--spacing-box);
             overflow-wrap: anywhere;
@@ -87,6 +95,20 @@
           .error {
             margin-block: var(--spacing-box) 0;
             color: var(--color-danger);
+          }
+        }
+
+        @keyframes user-menu-enter {
+          from {
+            opacity: 0;
+            transform: translateY(-4px);
+          }
+        }
+
+        @keyframes user-menu-leave {
+          to {
+            opacity: 0;
+            transform: translateY(-4px);
           }
         }
       }

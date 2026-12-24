@@ -8,6 +8,10 @@
 html {
   color-scheme: light;
   background: var(--color-canvas);
+
+  &.login-transition-active {
+    --summary-card-animation-play-state: paused;
+  }
 }
 
 body {
@@ -25,7 +29,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-primary-200) transparent;
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
 }
 
 @supports selector(::-webkit-scrollbar) {
@@ -41,7 +45,7 @@ body {
 
   *::-webkit-scrollbar-thumb {
     border-radius: var(--radius-pill);
-    background: var(--color-primary-200);
+    background: var(--color-scrollbar-thumb);
   }
 
   *::-webkit-scrollbar-button {
@@ -77,8 +81,9 @@ input {
 }
 
 @keyframes login-card-exit {
+  65% { opacity: 1; }
   to {
     opacity: 0;
-    transform: translateY(-24px);
+    transform: translateX(-100vw);
   }
 }

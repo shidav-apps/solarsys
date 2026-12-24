@@ -31,9 +31,17 @@
     overflow-y: var(--lib-table-viewport-overflow-y, auto);
     direction: var(--lib-table-viewport-direction, inherit);
 
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lib-table-results-enter var(--lib-table-results-enter-duration, 0s) ease-out;
+    }
+
     &:focus-visible {
       outline: 3px solid var(--lib-table-focus-color, #6b95dd);
       outline-offset: -3px;
+    }
+
+    @keyframes lib-table-results-enter {
+      from { opacity: 0; }
     }
 
     lib-data-row {

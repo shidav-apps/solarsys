@@ -70,3 +70,9 @@ together to control scrollbar placement without changing option and chip order.
 
 Each widget's stylesheet lists its `--lib-popup-*`,
 `--lib-checkbox-list-*`, or `--lib-filter-chip-*` customization properties.
+
+## Table
+
+Set `--lib-table-results-enter-duration` to opt into a viewport fade when
+results appear after pending. The default is `0s`; reduced-motion preferences
+disable the fade.

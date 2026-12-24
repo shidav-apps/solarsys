@@ -14,7 +14,7 @@
         <span aria-hidden="true">{{ initials() }}</span>
       </button>
       @if (menuOpen()) {
-        <div class="user-menu">
+        <div class="user-menu" (animate.leave)="animateMenuLeave($event)">
           <p dir="auto">{{ userName() }}</p>
           <button libButton type="button" [disabled]="signingOut()" (click)="logout()">
             {{ signingOut() ? 'יוצאים...' : 'יציאה מהחשבון' }}

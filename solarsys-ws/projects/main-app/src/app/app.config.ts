@@ -18,11 +18,17 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withViewTransitions({
       skipInitialTransition: true,
       onViewTransitionCreated: ({ transition, from, to }) => {
-        const reducedMotion = inject(DOCUMENT).defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const document = inject(DOCUMENT);
+        const reducedMotion = document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reducedMotion || from.firstChild?.routeConfig?.data?.['transitionPage'] !== 'login' ||
             to.firstChild?.routeConfig?.data?.['transitionPage'] !== 'authenticated') {
           transition.skipTransition();
+          return;
         }
+
+        document.documentElement.classList.add('login-transition-active');
+        const finish = () => document.documentElement.classList.remove('login-transition-active');
+        void transition.finished.then(finish, finish);
       },
     })),
     provideApi(),
