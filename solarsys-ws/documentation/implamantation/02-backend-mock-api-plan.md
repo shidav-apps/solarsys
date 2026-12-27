@@ -455,7 +455,7 @@ Directly affected dashboard code:
 | `service-calls/dashboard-helpers.ts` | Keep `localDateValue` and `utcDateRange`; update quick choices to populate inclusive date-only picker values: today plus the next or previous 6/29 calendar dates as appropriate. Add `todayScheduledRange(now: Date)` returning the required non-null UTC bounds for the scheduled count; derive both local midnights from the same `now` and convert with `toISOString()`. |
 | `service-calls/store/dashboard.slice.ts` and `dashboard.updaters.ts` | Add `opened: null` to empty filters and store independent scheduling and creation date selections so either filter can be edited or cleared without changing the other. Applied state records the selected dates and UTC query bounds, not a moving quick-choice rule. |
 | `service-calls/store/dashboard.store.ts` | In the counts loader, capture one `Date`, call `todayScheduledRange`, and pass the resulting request and resource abort signal to `getDashboardCounts`. Update both date-selection states and query generations; retain the current stale-response and identity protections. |
-| `service-calls/filters/filter-options.ts` | Consume `Api.GetApplicationMetadataResponse` directly instead of `Model.ReferenceConfiguration`; add a creation-date filter immediately before the scheduling filter, maintain separate summaries, and label presets to distinguish future scheduling from past creation dates. Update `filter-bar.component.ts` to use the store's metadata directly. |
+| `service-calls/filters/store/filter.vm-builder.ts` | Consume `Api.GetApplicationMetadataResponse` directly instead of `Model.ReferenceConfiguration`; build options and separate date summaries for the creation and scheduling filters. The component-scoped filter store now combines these view models with the dashboard's applied state. |
 | `service-calls/filters/filter-bar.component.ts` and `filter-bar.component.html` | Reuse the existing date popup controls for both filters, including date-only custom inputs, direction-specific quick choices, validation, apply, and clear behavior. Quick choices fill the pickers once; applying uses those displayed dates. |
 | `service-calls/dashboard.component.ts` and `service-calls/store/dashboard.vm-builder.ts` | Preserve the scheduled-today card and its existing snapshot presentation; clicking it applies the current local date and scheduling status. |
 
@@ -766,3 +766,28 @@ present in `functions/lib` and absent from browser bundles. Exercise the
 callables and dashboard through an isolated or explicitly authorized emulator.
 Check date ranges across DST, pagination and cursor errors, cancellation, retry,
 and identity changes. No unit-test files or unit-test runs are required.
+
+### 6. Separate filter state from its presentation
+
+The component-scoped filter store keeps only the current editing draft in its
+slice. Applied filters remain in `DashboardStore`; metadata remains in
+`MetadataStore`. Option lists, chip summaries and date validation are derived
+from those sources, so they are not stored as additional copies. Metadata
+options are calculated separately and reused while only the applied filters
+change.
+
+The draft is a discriminated union: an option draft holds selected IDs, a text
+draft holds text, and a date draft holds its range and chosen preset. Closing a
+popup discards that draft; applying it updates the dashboard only when the
+result differs. An unchanged Apply therefore preserves loaded pages.
+
+Signal Forms bind the inputs to writable linked signals. Their setters write
+back to the store rather than keeping a second editable copy:
+
+```ts
+text: linkedSignal(() => draftText(store.editing()), {
+  set: (value) => store.setText(value),
+})
+```
+
+Keep focus and DOM references in the component; they are not filter data.
