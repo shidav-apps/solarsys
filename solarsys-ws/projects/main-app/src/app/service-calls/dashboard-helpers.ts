@@ -1,10 +1,10 @@
-import type { CallStatus, DashboardFilters } from '../api/models/dashboard';
-import { emptyDashboardFilters, type DashboardDateSelection } from './store/dashboard.slice';
+import type { Model } from '@common-model';
+import { emptyDashboardFilters, emptyDateSelections, type DashboardDateSelections } from './store/dashboard.slice';
 
 export type DashboardPreset = 'active' | 'sla' | 'unassigned' | 'today' | 'handled';
 export type DatePreset = 'today' | 'last7' | 'last30';
 
-export const statuses: readonly { readonly id: CallStatus; readonly label: string }[] = [
+export const statuses: readonly { readonly id: Model.CallStatus; readonly label: string }[] = [
   { id: 'awaiting', label: 'ממתינה' },
   { id: 'scheduling', label: 'בתיאום' },
   { id: 'handled', label: 'טופלה' },
@@ -19,15 +19,22 @@ export function localDateValue(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export function datePresetRange(preset: DatePreset, now = new Date()): { from: string; to: string } {
-  const days = preset === 'today' ? 0 : preset === 'last7' ? 6 : 29;
+export function todayScheduledRange(now: Date): { readonly fromUtc: string; readonly toUtcExclusive: string } {
   return {
-    from: localDateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)),
-    to: localDateValue(now),
+    fromUtc: new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString(),
+    toUtcExclusive: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString(),
   };
 }
 
-export function utcDateRange(from: string, to: string): DashboardFilters['scheduled'] {
+export function datePresetRange(preset: DatePreset, direction: 'scheduled' | 'opened', now = new Date()): { from: string; to: string } {
+  const days = preset === 'today' ? 0 : preset === 'last7' ? 6 : 29;
+  return {
+    from: localDateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (direction === 'opened' ? days : 0))),
+    to: localDateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + (direction === 'scheduled' ? days : 0))),
+  };
+}
+
+export function utcDateRange(from: string, to: string): Model.DashboardFilters['scheduled'] {
   const boundary = (value: string, nextDay: boolean): string | null => {
     if (!value) return null;
     const [year, month, day] = value.split('-').map(Number);
@@ -46,20 +53,20 @@ export function utcDateRange(from: string, to: string): DashboardFilters['schedu
   return fromUtc || toUtcExclusive ? { fromUtc, toUtcExclusive } : null;
 }
 
-export function presetFilters(preset: DashboardPreset): { filters: DashboardFilters; dateSelection: DashboardDateSelection | null } {
+export function presetFilters(preset: DashboardPreset): { filters: Model.DashboardFilters; dateSelections: DashboardDateSelections } {
   switch (preset) {
     case 'active':
-      return { filters: { ...emptyDashboardFilters, statuses: ['awaiting', 'scheduling', 'handled'] }, dateSelection: null };
+      return { filters: { ...emptyDashboardFilters, statuses: ['awaiting', 'scheduling', 'handled'] }, dateSelections: emptyDateSelections };
     case 'sla':
-      return { filters: { ...emptyDashboardFilters, statuses: ['awaiting', 'scheduling'], sla: ['pastTarget', 'atRisk'] }, dateSelection: null };
+      return { filters: { ...emptyDashboardFilters, statuses: ['awaiting', 'scheduling'], sla: ['pastTarget', 'atRisk'] }, dateSelections: emptyDateSelections };
     case 'unassigned':
-      return { filters: { ...emptyDashboardFilters, statuses: ['awaiting', 'scheduling'], technicians: [{ kind: 'unassigned' }] }, dateSelection: null };
+      return { filters: { ...emptyDashboardFilters, statuses: ['awaiting', 'scheduling'], technicians: [{ kind: 'unassigned' }] }, dateSelections: emptyDateSelections };
     case 'today': {
-      const range = datePresetRange('today');
-      return { filters: { ...emptyDashboardFilters, statuses: ['scheduling'], scheduled: utcDateRange(range.from, range.to) }, dateSelection: { ...range, preset: 'today' } };
+      const range = datePresetRange('today', 'scheduled');
+      return { filters: { ...emptyDashboardFilters, statuses: ['scheduling'], scheduled: utcDateRange(range.from, range.to) }, dateSelections: { scheduled: range, opened: null } };
     }
     case 'handled':
-      return { filters: { ...emptyDashboardFilters, statuses: ['handled'] }, dateSelection: null };
+      return { filters: { ...emptyDashboardFilters, statuses: ['handled'] }, dateSelections: emptyDateSelections };
   }
 }
 

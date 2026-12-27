@@ -3,7 +3,7 @@ import { AnimationCallbackEvent, Component, ElementRef, computed, inject, signal
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { LibButton } from '../../lib/button';
 import { AuthStore } from '../auth/store/auth.store';
-import { ReferenceDataStore } from '../reference-data/store/reference-data.store';
+import { MetadataStore } from '../metadata/store/metadata.store';
 
 @Component({
   selector: 'sol-authenticated-shell',
@@ -16,7 +16,7 @@ import { ReferenceDataStore } from '../reference-data/store/reference-data.store
   },
 })
 export class AuthenticatedShell {
-  protected readonly references = inject(ReferenceDataStore);
+  protected readonly metadata = inject(MetadataStore);
   protected readonly auth = inject(AuthStore);
   protected readonly menuOpen = signal(false);
   protected readonly signingOut = signal(false);

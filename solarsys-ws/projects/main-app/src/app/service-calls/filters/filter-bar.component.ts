@@ -1,11 +1,11 @@
+import type { Model } from '@common-model';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { LibAnchoredPopup } from '../../../lib/anchored-popup';
 import { LibButton } from '../../../lib/button';
 import { LibCheckboxList } from '../../../lib/checkbox-list';
 import { LibFilterChip } from '../../../lib/filter-chip';
 import { LibTextInput } from '../../../lib/text-input';
-import type { DashboardFilters, TechnicianFilter } from '../../api/models/dashboard';
-import { ReferenceDataStore } from '../../reference-data/store/reference-data.store';
+import { MetadataStore } from '../../metadata/store/metadata.store';
 import { datePresetRange, utcDateRange, type DatePreset } from '../dashboard-helpers';
 import { DashboardStore } from '../store/dashboard.store';
 import { buildFilters, priorityOptions, slaOptions, type FilterId, type FilterView } from './filter-options';
@@ -18,7 +18,7 @@ import { buildFilters, priorityOptions, slaOptions, type FilterId, type FilterVi
 })
 export class FilterBar {
   protected readonly store = inject(DashboardStore);
-  private readonly references = inject(ReferenceDataStore);
+  private readonly metadata = inject(MetadataStore);
   private readonly firstChip = viewChild(LibFilterChip);
   protected readonly openFilter = signal<FilterId | null>(null);
   protected readonly draft = signal<readonly string[]>([]);
@@ -28,8 +28,8 @@ export class FilterBar {
   protected readonly preset = signal<DatePreset | null>(null);
   protected readonly invalidDates = computed(() => !!this.from() && !!this.to() && this.from() > this.to());
   protected readonly filters = computed(() => {
-    const snapshot = this.references.snapshot();
-    return snapshot ? buildFilters(this.store.filters(), this.store.dateSelection(), snapshot.sites, snapshot.configuration) : [];
+    const snapshot = this.metadata.metadata();
+    return snapshot ? buildFilters(this.store.filters(), this.store.dateSelections(), snapshot) : [];
   });
 
   protected open(item: FilterView): void {
@@ -39,10 +39,10 @@ export class FilterBar {
     }
     this.draft.set(item.selected);
     this.text.set(this.store.filters().text ?? '');
-    const selection = this.store.dateSelection();
+    const selection = item.id === 'scheduled' || item.id === 'opened' ? this.store.dateSelections()[item.id] : null;
     this.from.set(selection?.from ?? '');
     this.to.set(selection?.to ?? '');
-    this.preset.set(selection?.preset ?? null);
+    this.preset.set(null);
     this.openFilter.set(item.id);
   }
 
@@ -61,7 +61,7 @@ export class FilterBar {
   }
 
   protected choosePreset(preset: DatePreset): void {
-    const range = datePresetRange(preset);
+    const range = datePresetRange(preset, this.openFilter() === 'opened' ? 'opened' : 'scheduled');
     this.from.set(range.from);
     this.to.set(range.to);
     this.preset.set(preset);
@@ -79,7 +79,7 @@ export class FilterBar {
   }
 
   protected apply(item: FilterView, chip: LibFilterChip): void {
-    if (item.id === 'scheduled' && this.invalidDates()) return;
+    if ((item.id === 'scheduled' || item.id === 'opened') && this.invalidDates()) return;
     this.commit(item.id, this.draft());
     this.dismiss();
     chip.origin().elementRef.nativeElement.focus();
@@ -88,7 +88,7 @@ export class FilterBar {
   private commit(id: FilterId, selected: readonly string[], clear = false): void {
     const filters = this.store.filters();
     const has = (value: string): boolean => selected.includes(value);
-    let updated: DashboardFilters;
+    let updated: Model.DashboardFilters;
     switch (id) {
       case 'priority': updated = { ...filters, priorities: priorityOptions.filter((option) => has(option.id)).map((option) => option.id) }; break;
       case 'sla': updated = { ...filters, sla: slaOptions.filter((option) => has(option.id)).map((option) => option.id) }; break;
@@ -98,21 +98,21 @@ export class FilterBar {
       case 'type': updated = { ...filters, callTypeIds: selected }; break;
       case 'technician': updated = {
         ...filters,
-        technicians: selected.flatMap<TechnicianFilter>((value) => value === 'unassigned'
+        technicians: selected.flatMap<Model.TechnicianFilter>((value) => value === 'unassigned'
           ? [{ kind: 'unassigned' as const }]
           : value.startsWith('technician:') ? [{ kind: 'technician' as const, id: value.slice('technician:'.length) }] : []),
       }; break;
       case 'billable': updated = { ...filters, billable: [true, false].filter((value) => has(value ? 'yes' : 'no')) }; break;
       case 'text': updated = { ...filters, text: clear ? null : this.text().trim() || null }; break;
-      case 'scheduled': {
+      case 'scheduled':
+      case 'opened': {
         if (clear) {
-          this.store.setFilters({ ...filters, scheduled: null }, null);
+          this.store.setFilters({ ...filters, [id]: null }, { ...this.store.dateSelections(), [id]: null });
           return;
         }
-        const preset = this.preset();
-        const range = preset ? datePresetRange(preset) : { from: this.from(), to: this.to() };
-        const scheduled = utcDateRange(range.from, range.to);
-        this.store.setFilters({ ...filters, scheduled }, scheduled ? { ...range, preset } : null);
+        const range = { from: this.from(), to: this.to() };
+        const bounds = utcDateRange(range.from, range.to);
+        this.store.setFilters({ ...filters, [id]: bounds }, { ...this.store.dateSelections(), [id]: bounds ? range : null });
         return;
       }
     }

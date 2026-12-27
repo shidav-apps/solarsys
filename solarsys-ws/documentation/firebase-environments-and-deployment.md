@@ -141,11 +141,17 @@ Functions options:
 setGlobalOptions({region: "me-west1", maxInstances: 10});
 ```
 
-The current deployed callable Function is `emulatorHealth`, which returns:
+The source exports three callable Functions: `getApplicationMetadata`,
+`getDashboardCounts`, and `queryDashboard`. The local emulator and remote
+deployments use the same fixed synthetic mock under `functions/src/api/mock`;
+there is no database. Inputs are validated at the callable boundary. Auth is
+forwarded but not enforced, so these mock callables are publicly accessible.
+Per-request client cancellation and the backend disconnect signal are
+cooperative and do not replace stale-response guards.
 
-```json
-{ "status": "ok" }
-```
+The old deployment-test callable `emulatorHealth` is removed from source and
+will be deleted on the next deployment using the existing `--force` scripts.
+Changes are not deployed automatically from the working tree.
 
 The Functions runtime is Node.js 24. New Functions should use second-generation
 triggers and normally inherit the global `me-west1` region and

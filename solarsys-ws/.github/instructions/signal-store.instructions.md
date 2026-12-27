@@ -40,8 +40,109 @@ only the methods or properties consumers need. Preserve the operation's error
 and concurrency behavior. Continuous external event streams, such as Firebase
 Auth session observation, can use an appropriately cleaned-up subscription.
 
+## Store composition
+
+- Put the feature's persistent data in its slice. A resource loads data; it is
+  not a substitute for the state the store is responsible for maintaining.
+- Use `withProps` for private injected dependencies, resources, and mutations
+  needed by multiple store features. Prefix private props with `_`.
+- Use `withComputed` for computed signals and `withMethods` only for methods.
+  Use `withHooks` for lifecycle work such as watching another store or applying
+  successful resource results. Keep non-trivial state updates in updaters.
+- When a successful resource result updates state, ensure it still belongs to
+  the current request or session. Clear session-specific state when its owner
+  changes; cancellation alone does not guarantee old work stops.
+
+### Avoid
+
+```ts
+withMethods((_, api = inject(API_SERVICE)) => {
+  const data = resource({ loader: ({ abortSignal }) => api.getApplicationMetadata(abortSignal) });
+  return {
+    data: computed(() => data.value()),
+    retry: () => data.reload(),
+  };
+})
+```
+
+This hides the feature's data in a resource instead of the slice, keeps the
+dependency inside `withMethods`, and returns a computed signal from `withMethods`.
+
+### Prefer
+
+This excerpt from `MetadataStore` keeps `metadata` in `MetadataSlice`, injects
+dependencies as private props, and uses the resource only for loading:
+
+```ts
+export interface MetadataSlice {
+  readonly metadata: Api.GetApplicationMetadataResponse | null;
+  readonly _owner: { readonly uid: string } | null;
+}
+
+export const initialMetadataSlice: MetadataSlice = {
+  metadata: null,
+  _owner: null,
+};
+```
+
+```ts
+withState(initialMetadataSlice),
+withProps(() => ({
+  _api: inject(API_SERVICE),
+  _auth: inject(AuthStore),
+})),
+withProps((store) => ({
+  _metadataResource: resource({
+    params: () => store._owner() ?? undefined,
+    loader: async ({ params, abortSignal }) => ({
+      owner: params,
+      metadata: await store._api.getApplicationMetadata(abortSignal),
+    }),
+  }),
+})),
+withComputed((store) => ({
+  error: computed(() => store._owner() !== null && store._metadataResource.status() === 'error'),
+})),
+withMethods((store) => ({
+  retry: () => store._metadataResource.reload(),
+})),
+withHooks({
+  onInit(store) {
+    watchState(store._auth, ({ session }) => {
+      const uid = session.status === 'authenticated' ? session.user.uid : null;
+      if ((store._owner()?.uid ?? null) !== uid) {
+        updateState(store, 'identityChanged', identityChanged(uid));
+      }
+    });
+    effect(() => {
+      const metadata = store._metadataResource;
+      if (metadata.status() !== 'resolved' || !metadata.hasValue()) return;
+      const result = metadata.value();
+      updateState(store, 'metadataLoaded', metadataLoaded(result.owner, result.metadata));
+    });
+  },
+}),
+```
+
+`identityChanged` clears metadata and creates a new owner object. The
+`metadataLoaded` updater checks that object by reference before applying the
+result; stale results leave the state unchanged, including when the same user
+signs out and back in.
+
+```ts
+export function metadataLoaded(
+  owner: NonNullable<MetadataSlice['_owner']>,
+  metadata: NonNullable<MetadataSlice['metadata']>,
+): PartialStateUpdater<MetadataSlice> {
+  return (state) => state._owner === owner ? { metadata } : {};
+}
+```
+
 ## Examples
 
+- [`MetadataStore`](../../projects/main-app/src/app/metadata/store/metadata.store.ts)
+  keeps loaded metadata in its slice, with private dependencies and resource,
+  computed status, and a session-aware resource success hook.
 - [`AuthStore`](../../projects/main-app/src/app/auth/store/auth.store.ts) is
   application-scoped; its [slice](../../projects/main-app/src/app/auth/store/auth.slice.ts)
   and [updater](../../projects/main-app/src/app/auth/store/auth.updaters.ts)

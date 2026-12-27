@@ -5,7 +5,7 @@
       [active]="item.active" [summary]="item.summary" [open]="openFilter() === item.id"
       (openChange)="open(item)" (clear)="clear(item, chip)" />
     @if (openFilter() === item.id) {
-      <lib-anchored-popup [anchor]="chip.origin()" [label]="item.label" [width]="item.id === 'scheduled' ? 510 : item.searchable ? 450 : 350"
+      <lib-anchored-popup [anchor]="chip.origin()" [label]="item.label" [width]="item.id === 'scheduled' || item.id === 'opened' ? 510 : item.searchable ? 450 : 350"
         [open]="true" [constrainContent]="item.searchable" (dismissed)="dismiss(item.id)">
         <h2>
           <span>סינון לפי {{ item.label }}</span>
@@ -20,12 +20,13 @@
             </label>
             <p class="popup-hint">החיפוש מתבצע בנתוני הקריאות</p>
           }
-          @case ('scheduled') {
+          @case ('scheduled')
+          @case ('opened') {
             <div class="date-caption">טווחים מהירים</div>
             <div class="date-presets">
               <button libButton type="button" [attr.aria-pressed]="preset() === 'today'" (click)="choosePreset('today')">היום</button>
-              <button libButton type="button" [attr.aria-pressed]="preset() === 'last7'" (click)="choosePreset('last7')">7 ימים אחרונים</button>
-              <button libButton type="button" [attr.aria-pressed]="preset() === 'last30'" (click)="choosePreset('last30')">30 ימים אחרונים</button>
+              <button libButton type="button" [attr.aria-pressed]="preset() === 'last7'" (click)="choosePreset('last7')">7 ימים {{ item.id === 'opened' ? 'אחרונים' : 'הבאים' }}</button>
+              <button libButton type="button" [attr.aria-pressed]="preset() === 'last30'" (click)="choosePreset('last30')">30 ימים {{ item.id === 'opened' ? 'אחרונים' : 'הבאים' }}</button>
             </div>
             <div class="date-caption custom-range">טווח מותאם אישית</div>
             <div class="date-fields">
@@ -44,7 +45,7 @@
           }
         }
         <div class="popup-actions">
-          <button libButton variant="primary" type="button" [disabled]="item.id === 'scheduled' && invalidDates()"
+          <button libButton variant="primary" type="button" [disabled]="(item.id === 'scheduled' || item.id === 'opened') && invalidDates()"
             (click)="apply(item, chip)">החלה</button>
           <button libButton type="button" (click)="clear(item, chip)">ניקוי</button>
         </div>

@@ -1,8 +1,12 @@
 {
   "compilerOptions": {
+    "paths": {
+      "@common-model": ["./src/models/index.ts"]
+    },
     "module": "NodeNext",
     "esModuleInterop": true,
     "moduleResolution": "nodenext",
+    "resolveJsonModule": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "outDir": "lib",

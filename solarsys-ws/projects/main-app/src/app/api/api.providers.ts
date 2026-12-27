@@ -1,7 +1,6 @@
 import type { Provider } from '@angular/core';
-import { API_SERVICE } from './api.service';
-import { MockApiService } from './mock/mock-api.service';
+import { API_SERVICE, ApiService } from './api.service';
 
-export function provideApi(): Provider {
-  return { provide: API_SERVICE, useClass: MockApiService };
+export function provideApi(): Provider[] {
+  return [{ provide: API_SERVICE, useClass: ApiService }];
 }

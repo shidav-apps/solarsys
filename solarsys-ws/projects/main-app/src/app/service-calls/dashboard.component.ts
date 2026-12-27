@@ -1,7 +1,7 @@
+import type { Model } from '@common-model';
 import { Component, computed, inject } from '@angular/core';
 import { LibButton } from '../../lib/button';
 import { LibIcon, type IconName } from '../../lib/icon';
-import type { CallStatus } from '../api/models/dashboard';
 import { statuses, type DashboardPreset } from './dashboard-helpers';
 import { FilterBar } from './filters/filter-bar.component';
 import { DashboardGrid } from './grid/dashboard-grid.component';
@@ -36,7 +36,7 @@ export class Dashboard {
   });
   protected readonly allStatusesSelected = computed(() => this.store.filters().statuses.length === 0);
 
-  protected statusSelected(status: CallStatus): boolean {
+  protected statusSelected(status: Model.CallStatus): boolean {
     return this.store.filters().statuses.includes(status);
   }
 }

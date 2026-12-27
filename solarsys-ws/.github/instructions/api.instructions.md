@@ -1,46 +1,38 @@
 ---
 applyTo: 'projects/main-app/src/**/*.ts'
-description: 'Maintain the application API contract, models, and mock implementation.'
+description: 'Maintain the application API contract and callable transport.'
 ---
 
 # Application API
 
-The application data contract lives in `projects/main-app/src/app/api`.
-Inject the `API_SERVICE` token in consumers; do not import `MockApiService` or
-mock data outside the API implementation and its tests. The `ApiService`
-interface defines asynchronous operations independently of the transport.
-Implement it without class inheritance. API models in
-`api/models` are readonly and use stable identifiers. They represent the
-arguments and results of those operations, not component state or Firebase SDK
-types. The initial `getSites` operation returns the complete accessible site
-snapshot; authentication and session management remain in `AuthStore`.
+Consumers inject `API_SERVICE` and depend on `ApiContract`, not the transport
+or mock implementation. Backend-owned readonly, serializable types are exposed
+through `@common-model` on both client and server. Import the named type
+namespaces with `import type { Api, Model } from '@common-model'`; use only
+the namespaces needed. The browser must never import server runtime modules.
 
-When a feature needs an API operation or model:
+The client uses the existing regional Firebase Functions provider in every
+configuration: local calls the emulator, while development and production use
+their configured projects. The shared callable handler creates
+`api(auth, signal)`; the exports delegate validated inputs to its methods.
+Its sole implementation currently uses the same fixed synthetic JSON fixture
+locally and remotely; there is no database.
+It does not enforce authentication. Never put real customer or user data in
+the fixture.
 
-1. Consult the feature specification and existing API models; add only the
-   contract and fields needed for the feature. Distinguish inputs, summaries,
-   and details when their requirements differ. Specify ordering, pagination,
-   nullability, errors, and mutation behavior where relevant; do not invent
-   backend endpoints or silently represent failures as empty results.
-2. Add or update readonly models in `api/models` and the operation on
-   `ApiService`. Use serializable values and UTC timestamps where applicable.
-3. Implement the operation in `api/mock` with meaningful, realistic synthetic
-   data inspired by the application specifications, not generic example labels.
-   Match the contract's behavior and error semantics, including filtering,
-   ordering, and mutations when specified. Rely on readonly types rather than
-   cloning solely to prevent consumer mutations; copy data when independent
-   snapshots are required by the contract. Await the shared `mockDelay` once
-   per mock API operation to simulate 50–700 ms of latency, most often around
-   200 ms. Validate changes using existing tests or other appropriate checks;
-   do not create `.spec.ts` files.
-4. Update the real backend implementation and its contract tests when it
-   exists. Keep both implementations consistent. All environments currently
-   use the mock; the planned real implementation will use Firebase Functions.
-5. Consume the contract through dependency injection and handle loading and
-   errors in the feature. Update the API documentation and provider selection
-   whenever their behavior changes.
+When adding an operation, define its request and response types together in
+`functions/src/models/api/<operation>.api.ts` and export them from the API
+barrel. Validate untrusted input at the callable boundary, and keep handlers
+thin. Pass auth
+without treating it as authorization until a security strategy is implemented.
+Specify the request and response types explicitly in `onCall` generics;
+these types do not replace runtime validation.
+Do not silently turn failures into empty results. Keep continuation values
+opaque and query-specific. Client cancellation uses a per-request callable and
+abort wrapper; server code cooperates with the disconnect signal. Keep store
+identity and generation guards because cancellation cannot guarantee that
+backend work stops.
 
-All configurations supply the mock API. It does not mock Firebase Auth:
-local sign-in still requires the configured Auth emulator. The mock API itself
-does not check authentication. Mock data must never contain real user or
-customer information.
+The mock simulates one triangular 50–700 ms delay per API operation, peaking at
+200 ms. Clients calculate local calendar boundaries in UTC; Functions do not
+infer the user's timezone. Update related documentation when this contract changes.

@@ -16,15 +16,6 @@ export interface Diagnosis extends ReferenceOption {
   readonly callTypeId: string;
 }
 
-export interface ReferenceConfiguration {
-  readonly callTypes: readonly ReferenceOption[];
-  readonly diagnoses: readonly Diagnosis[];
-  readonly customerReports: readonly ReferenceOption[];
-  readonly quickChoices: readonly string[];
-  readonly awaitingSubtypes: readonly ReferenceOption[];
-  readonly technicians: readonly ReferenceOption[];
-}
-
 export interface DashboardCallRow {
   readonly id: string;
   readonly number: string;
@@ -44,6 +35,11 @@ export interface DashboardCallRow {
   readonly scheduledAt: string | null;
 }
 
+export interface UtcDateRange {
+  readonly fromUtc: string | null;
+  readonly toUtcExclusive: string | null;
+}
+
 export interface DashboardFilters {
   readonly statuses: readonly CallStatus[];
   readonly priorities: readonly Priority[];
@@ -54,7 +50,8 @@ export interface DashboardFilters {
   readonly callTypeIds: readonly string[];
   readonly technicians: readonly TechnicianFilter[];
   readonly billable: readonly boolean[];
-  readonly scheduled: { readonly fromUtc: string | null; readonly toUtcExclusive: string | null } | null;
+  readonly scheduled: UtcDateRange | null;
+  readonly opened: UtcDateRange | null;
   readonly text: string | null;
 }
 
@@ -66,17 +63,6 @@ export interface DashboardSort {
 export interface DashboardQuery {
   readonly filters: DashboardFilters;
   readonly sort: DashboardSort;
-}
-
-export interface DashboardRequest {
-  readonly query: DashboardQuery;
-  readonly page: { readonly limit: number; readonly continuation: string | null };
-}
-
-export interface DashboardPage {
-  readonly rows: readonly DashboardCallRow[];
-  readonly total: number;
-  readonly continuation: string | null;
 }
 
 export interface DashboardCounts {

@@ -1,16 +1,16 @@
-import type { DashboardCallRow, DashboardCounts, DashboardSort, Priority } from '../../api/models/dashboard';
+import type { Model } from '@common-model';
 import { statuses } from '../dashboard-helpers';
 import type { DashboardGridVm, GridRow } from './dashboard.vm';
 
-const fieldToColumn: Readonly<Record<DashboardSort['field'], string>> = {
+const fieldToColumn: Readonly<Record<Model.DashboardSort['field'], string>> = {
   openedAt: 'call', priority: 'priority', slaTarget: 'sla', status: 'status',
   site: 'site', callType: 'type', scheduledAt: 'scheduled',
 };
 
 export function buildDashboardGridVm(
   rows: GridRow[],
-  sort: DashboardSort,
-  counts: DashboardCounts | null,
+  sort: Model.DashboardSort,
+  counts: Model.DashboardCounts | null,
   total: number,
   loading: boolean,
   error: boolean,
@@ -26,7 +26,7 @@ export function buildDashboardGridVm(
   };
 }
 
-const priorityLabels: Record<Priority, string> = {
+const priorityLabels: Record<Model.Priority, string> = {
   critical: 'קריטית', high: 'גבוהה', medium: 'בינונית', low: 'נמוכה',
 };
 
@@ -49,7 +49,7 @@ function formatSla(target: string | null, atRisk: boolean, now: number): Pick<Gr
   };
 }
 
-export function buildGridRow(call: DashboardCallRow, now: number): GridRow {
+export function buildGridRow(call: Model.DashboardCallRow, now: number): GridRow {
   return {
     id: call.id,
     number: call.number,

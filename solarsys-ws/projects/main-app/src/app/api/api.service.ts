@@ -1,25 +1,41 @@
-import { InjectionToken } from '@angular/core';
-import type {
-  DashboardCounts,
-  DashboardPage,
-  DashboardRequest,
-  ReferenceConfiguration,
-} from './models/dashboard';
-import type { Site } from './models/site';
+import { EnvironmentInjector, inject, InjectionToken, runInInjectionContext, Service } from '@angular/core';
+import { Functions, httpsCallable } from '@angular/fire/functions';
+import type { Api, Model } from '@common-model';
+import { invokeFirebaseCallableWithAbort } from '../../lib/firebase';
 
-export interface ApiService {
-  getSites(signal?: AbortSignal): Promise<readonly Site[]>;
-  getReferenceConfiguration(signal?: AbortSignal): Promise<ReferenceConfiguration>;
-  getDashboardCounts(signal?: AbortSignal): Promise<DashboardCounts>;
-  /**
-   * Filters and sorts the complete dataset before pagination. Values within a filter
-   * are ORed, different filters are ANDed. Null SLA and scheduled dates sort last
-   * in either direction; call number descending breaks ties. Continuations are
-   * opaque, query-specific and must only be reused with the query that returned them.
-   * Limits outside 1–1,000 and invalid continuations reject. Reads can reject on
-   * failure or abort; an abort is never an empty result.
-   */
-  queryDashboard(request: DashboardRequest, signal?: AbortSignal): Promise<DashboardPage>;
+export interface ApiContract {
+  getApplicationMetadata(signal?: AbortSignal): Promise<Api.GetApplicationMetadataResponse>;
+  getDashboardCounts(request: Api.GetDashboardCountsRequest, signal?: AbortSignal): Promise<Model.DashboardCounts>;
+  queryDashboard(request: Api.QueryDashboardRequest, signal?: AbortSignal): Promise<Api.QueryDashboardResponse>;
 }
 
-export const API_SERVICE = new InjectionToken<ApiService>('ApiService');
+export const API_SERVICE = new InjectionToken<ApiContract>('ApiService');
+
+@Service({ autoProvided: false })
+export class ApiService implements ApiContract {
+  private readonly functions = inject(Functions);
+  private readonly injector = inject(EnvironmentInjector);
+
+  getApplicationMetadata(signal?: AbortSignal): Promise<Api.GetApplicationMetadataResponse> {
+    return this.call<void, Api.GetApplicationMetadataResponse>('getApplicationMetadata', undefined, signal);
+  }
+
+  async getDashboardCounts(request: Api.GetDashboardCountsRequest, signal?: AbortSignal): Promise<Model.DashboardCounts> {
+    return (await this.call<Api.GetDashboardCountsRequest, Api.GetDashboardCountsResponse>(
+      'getDashboardCounts', request, signal,
+    )).counts;
+  }
+
+  queryDashboard(request: Api.QueryDashboardRequest, signal?: AbortSignal): Promise<Api.QueryDashboardResponse> {
+    return this.call<Api.QueryDashboardRequest, Api.QueryDashboardResponse>('queryDashboard', request, signal);
+  }
+
+  private call<Request, Response>(name: string, request: Request, signal?: AbortSignal): Promise<Response> {
+    return invokeFirebaseCallableWithAbort(async (callSignal) => {
+      const callable = runInInjectionContext(this.injector, () => httpsCallable<Request, Response>(
+        this.functions, name, { signal: callSignal },
+      ));
+      return (await (request === undefined ? callable() : callable(request))).data;
+    }, signal);
+  }
+}

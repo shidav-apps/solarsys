@@ -1,10 +1,6 @@
-import type {
-  DashboardCallRow,
-  DashboardFilters,
-  DashboardSort,
-} from '../../api/models/dashboard';
+import type { Model } from '@common-model';
 
-export const emptyDashboardFilters: DashboardFilters = {
+export const emptyDashboardFilters: Model.DashboardFilters = {
   statuses: [],
   priorities: [],
   sla: [],
@@ -15,24 +11,31 @@ export const emptyDashboardFilters: DashboardFilters = {
   technicians: [],
   billable: [],
   scheduled: null,
+  opened: null,
   text: null,
 };
 
 export interface DashboardDateSelection {
   readonly from: string;
   readonly to: string;
-  readonly preset: 'today' | 'last7' | 'last30' | null;
 }
+
+export interface DashboardDateSelections {
+  readonly scheduled: DashboardDateSelection | null;
+  readonly opened: DashboardDateSelection | null;
+}
+
+export const emptyDateSelections: DashboardDateSelections = { scheduled: null, opened: null };
 
 export interface DashboardSlice {
   readonly identity: string | null;
   readonly currentTime: number;
   readonly sessionEpoch: number;
   readonly generation: number;
-  readonly filters: DashboardFilters;
-  readonly sort: DashboardSort;
-  readonly dateSelection: DashboardDateSelection | null;
-  readonly rows: readonly DashboardCallRow[];
+  readonly filters: Model.DashboardFilters;
+  readonly sort: Model.DashboardSort;
+  readonly dateSelections: DashboardDateSelections;
+  readonly rows: readonly Model.DashboardCallRow[];
   readonly total: number;
   readonly continuation: string | null;
   readonly appendError: boolean;
@@ -45,7 +48,7 @@ export const initialDashboardSlice: DashboardSlice = {
   generation: 0,
   filters: emptyDashboardFilters,
   sort: { field: 'openedAt', direction: 'desc' },
-  dateSelection: null,
+  dateSelections: emptyDateSelections,
   rows: [],
   total: 0,
   continuation: null,

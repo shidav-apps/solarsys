@@ -8,7 +8,12 @@
  */
 
 import {setGlobalOptions} from "firebase-functions";
-import {onCall} from "firebase-functions/v2/https";
+import {HttpsError, onCall} from "firebase-functions/v2/https";
+import type {CallableRequest} from "firebase-functions/v2/https";
+import {error} from "firebase-functions/logger";
+import type {Api} from "@common-model";
+import {api, type BackendApi} from "./api/api";
+import {validateGetDashboardCountsRequest, validateQueryDashboardRequest} from "./api/validation";
 
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
@@ -25,4 +30,25 @@ import {onCall} from "firebase-functions/v2/https";
 // this will be the maximum concurrent request count.
 setGlobalOptions({region: "me-west1", maxInstances: 10});
 
-export const emulatorHealth = onCall(() => ({status: "ok"}));
+async function handle<TRequest, TResponse>(
+  request: CallableRequest<TRequest>,
+  signal: AbortSignal | undefined,
+  operation: (backendApi: BackendApi) => Promise<TResponse>
+): Promise<TResponse> {
+  try {
+    return await operation(api<TRequest>(request.auth, signal));
+  } catch (cause) {
+    if (cause instanceof HttpsError) throw cause;
+    error("Mock API operation failed", cause);
+    throw new HttpsError("internal", "Unable to complete request");
+  }
+}
+
+export const getApplicationMetadata = onCall<void, Promise<Api.GetApplicationMetadataResponse>>((request, response) =>
+  handle(request, response?.signal, (backendApi) => backendApi.getApplicationMetadata()));
+
+export const getDashboardCounts = onCall<Api.GetDashboardCountsRequest, Promise<Api.GetDashboardCountsResponse>>((request, response) =>
+  handle(request, response?.signal, (backendApi) => backendApi.getDashboardCounts(validateGetDashboardCountsRequest(request.data))));
+
+export const queryDashboard = onCall<Api.QueryDashboardRequest, Promise<Api.QueryDashboardResponse>>((request, response) =>
+  handle(request, response?.signal, (backendApi) => backendApi.queryDashboard(validateQueryDashboardRequest(request.data))));

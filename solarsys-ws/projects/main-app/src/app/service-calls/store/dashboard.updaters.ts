@@ -1,6 +1,6 @@
+import type { Api, Model } from '@common-model';
 import type { PartialStateUpdater } from '@ngrx/signals';
-import type { DashboardFilters, DashboardPage, DashboardSort } from '../../api/models/dashboard';
-import { initialDashboardSlice, type DashboardDateSelection, type DashboardSlice } from './dashboard.slice';
+import { initialDashboardSlice, type DashboardDateSelections, type DashboardSlice } from './dashboard.slice';
 
 export function identityChanged(identity: string | null): PartialStateUpdater<DashboardSlice> {
   return (state) => ({
@@ -13,22 +13,22 @@ export function identityChanged(identity: string | null): PartialStateUpdater<Da
 }
 
 export function queryChanged(
-  filters: DashboardFilters,
-  sort: DashboardSort,
-  dateSelection: DashboardDateSelection | null,
+  filters: Model.DashboardFilters,
+  sort: Model.DashboardSort,
+  dateSelections: DashboardDateSelections,
 ): PartialStateUpdater<DashboardSlice> {
   return (state) => ({
-    filters, sort, dateSelection,
+    filters, sort, dateSelections,
     generation: state.generation + 1,
     rows: [], total: 0, continuation: null, appendError: false,
   });
 }
 
-export function firstPageLoaded(page: DashboardPage): PartialStateUpdater<DashboardSlice> {
+export function firstPageLoaded(page: Api.QueryDashboardResponse): PartialStateUpdater<DashboardSlice> {
   return () => ({ rows: page.rows, total: page.total, continuation: page.continuation, appendError: false });
 }
 
-export function appendLoaded(page: DashboardPage): PartialStateUpdater<DashboardSlice> {
+export function appendLoaded(page: Api.QueryDashboardResponse): PartialStateUpdater<DashboardSlice> {
   return (state) => ({
     rows: [...state.rows, ...page.rows],
     total: page.total,

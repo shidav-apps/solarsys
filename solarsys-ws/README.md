@@ -36,19 +36,30 @@ This only affects the debugging view, not the application data.
 ## Application API
 
 The application data contract and `API_SERVICE` injection token are in
-`projects/main-app/src/app/api/api.service.ts`; its models and mock
-implementation live alongside it. Reads provide complete site and configured-reference
-snapshots, global dashboard counts, and filtered, sorted dashboard pages backed by
-synthetic mock data, including 100 sites across 10 customers and 50 technicians.
+`projects/main-app/src/app/api/api.service.ts`. Shared type-only API and domain
+models and the synthetic mock implementation live under `functions/src`.
+Both client and server import shared model namespaces through the type-only
+alias:
+
+```ts
+import type { Api, Model } from '@common-model';
+```
+
+Three Firebase callables provide application metadata, global dashboard counts,
+and filtered, sorted dashboard pages, including 100 sites across 10 customers
+and 50 technicians.
 Dashboard pagination applies after filtering and sorting; cursors
 are opaque and tied to the query. The mock's literal text matching, SLA/at-risk and
 Billable values are illustrative, not rules for the future backend. The
-mock API is used in all configurations until a Firebase Functions-based
-implementation replaces it. Mock API calls simulate a random delay of 50–700 ms,
-most likely near 200 ms, and support cancellation through an `AbortSignal`.
+same backend mock runs in the local emulator and deployed Functions. Mock calls
+simulate a random delay of 50–700 ms, most likely near 200 ms. The client
+aborts per-request calls; backend cancellation is cooperative and store guards
+still protect against stale responses. Date filters use local calendar dates
+converted to UTC boundaries by the client.
 
 Mocking application data does not mock authentication. Local sign-in still
-requires the Firebase Auth emulator, but the mock API does not check the session. See
+requires the Firebase Auth emulator, but the mock callables do not check the session
+and are accessible without authentication. See
 `.github/instructions/api.instructions.md` for extending the contract.
 
 ## Table sorting

@@ -11,7 +11,7 @@ import { Router, UrlTree } from '@angular/router';
 import { filter, map, of, pairwise, switchMap, take } from 'rxjs';
 import { AuthSession } from './store/auth.slice';
 import { AuthStore } from './store/auth.store';
-import { ReferenceDataStore } from '../reference-data/store/reference-data.store';
+import { MetadataStore } from '../metadata/store/metadata.store';
 
 function sameIdentity(previous: AuthSession, current: AuthSession): boolean {
   if (previous.status === 'authenticated' && current.status === 'authenticated') {
@@ -31,7 +31,7 @@ export class AuthRoutingCoordinator {
   readonly navigationError = signal(false);
 
   constructor() {
-    inject(ReferenceDataStore);
+    inject(MetadataStore);
     this.sessionChanges
       .pipe(
         filter((session) => session.status !== 'initializing'),

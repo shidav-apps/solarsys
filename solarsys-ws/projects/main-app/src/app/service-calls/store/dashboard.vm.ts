@@ -1,16 +1,16 @@
+import type { Model } from '@common-model';
 import type { SortDetails } from '../../../lib/lib-table';
-import type { CallStatus, Priority } from '../../api/models/dashboard';
 
 export interface GridRow {
   readonly id: string;
   readonly number: string;
   readonly opened: string;
-  readonly priority: Priority;
+  readonly priority: Model.Priority;
   readonly priorityLabel: string;
   readonly sla: string;
   readonly slaTone: 'success' | 'warning' | 'danger' | 'neutral';
   readonly status: string;
-  readonly statusKind: CallStatus;
+  readonly statusKind: Model.CallStatus;
   readonly site: string;
   readonly siteDetail: string;
   readonly customer: string;

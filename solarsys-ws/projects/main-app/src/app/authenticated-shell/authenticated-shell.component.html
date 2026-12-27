@@ -2,7 +2,7 @@
   <div class="top-bar-content">
     <img ngSrc="assets/solarsys-logo.svg" width="639" height="141" alt="SolarSys" priority />
     <nav aria-label="ניווט ראשי">
-      @if (references.snapshot()) {
+      @if (metadata.metadata()) {
         <a routerLink="/" aria-current="page">קריאות שירות</a>
       } @else {
         <span aria-disabled="true">קריאות שירות</span>
@@ -27,14 +27,14 @@
     </div>
   </div>
 </header>
-@if (references.snapshot()) {
+@if (metadata.metadata()) {
   <router-outlet />
-} @else if (references.error()) {
+} @else if (metadata.error()) {
   <main class="initialization">
     <div role="alert">
       <h1>לא ניתן לטעון את נתוני המערכת</h1>
       <p>יש לבדוק את החיבור ולנסות שוב.</p>
-      <button libButton type="button" (click)="references.retry()">ניסיון נוסף</button>
+      <button libButton type="button" (click)="metadata.retry()">ניסיון נוסף</button>
     </div>
   </main>
 } @else {

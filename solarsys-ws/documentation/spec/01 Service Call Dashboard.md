@@ -84,14 +84,15 @@ Quick access can explicitly apply this same free-text filter. Merely typing in q
 | Call type | One or more service-call types from the server-provided call metadata. |
 | Technician | One or more technicians and/or Unassigned. |
 | Billable | Billable or Not billable. |
-| Scheduled date | Open or closed date range, Today, Last 7 days, or Last 30 days. |
+| Creation date | Open or closed date range, Today, previous 7 days, or previous 30 days. |
+| Scheduled date | Open or closed date range, Today, next 7 days, or next 30 days. |
 | Free text | Text submitted to the server as part of the dashboard query. The server defines field coverage, normalization, tokenization, and matching semantics. |
 
 Site, Customer, and Region options are derived from the complete preloaded site snapshot and deduplicated by stable identifier. They are not loaded through separate filter-option requests.
 
 Site, Customer, Region, and Technician options use Hebrew locale-aware ascending label order, with stable identifier as the tie-breaker where applicable. Call type options preserve their server-configured order.
 
-The filter table above defines the fixed logical and keyboard order of the controls: Priority, SLA, Site, Region, Customer, Call type, Technician, Billable, Scheduled date, and Free text. The Filter Bar starts at one row and grows to as many rows as the active chips require. Wrapping preserves that order; it does not reorder controls to fill space or hide filters behind an overflow control. Additional rows push the grid downward.
+The filter table above defines the fixed logical and keyboard order of the controls: Priority, SLA, Site, Region, Customer, Call type, Technician, Billable, Creation date, Scheduled date, and Free text. The Filter Bar starts at one row and grows to as many rows as the active chips require. Wrapping preserves that order; it does not reorder controls to fill space or hide filters behind an overflow control. Additional rows push the grid downward.
 
 Call-type filter options use the same server-provided configuration as call creation. The client does not maintain a separate hard-coded type list.
 
@@ -106,6 +107,8 @@ Call-type filter options use the same server-provided configuration as call crea
 - **Clear all** appears when any filter is active and remains visible when the bar wraps. The Filter Bar does not repeat the result count.
 
 ![Filter Bar wrapping and chip summaries](./final-design/01-dashboard-filter-bar-wrapping.svg)
+
+This illustration predates the creation-date filter and omits that chip.
 
 ### Filter popup patterns
 
@@ -139,15 +142,22 @@ The popup contains one text input. Apply stores the text in the active chip and 
 
 #### Dates
 
-The scheduled-date popup supports:
+The creation-date filter appears immediately before the scheduled-date filter.
+Both date popups support:
 
-- **Today**, **Last 7 days**, and **Last 30 days** presets.
+- **Today**, seven-day, and 30-day quick choices. Creation choices look
+  backward; scheduled choices look forward. Both include today.
 - A closed range with both From and To.
 - An open range with only From or only To.
 
-Range boundaries are inclusive. From cannot be later than To. Selecting a preset replaces a custom range; editing either date replaces the preset.
+Displayed dates are inclusive. From cannot be later than To. A quick choice
+fills the inputs once; Apply uses the displayed dates.
 
-Today and the Last 7/30 days presets use calendar boundaries in the browser's current timezone. The client converts those inclusive local boundaries to UTC before sending the server query.
+The client uses local calendar midnights and converts them to UTC. The start is
+inclusive and the end is exclusive, at midnight after the displayed To date.
+This also handles daylight-saving changes without assuming a 24-hour day.
+The illustration below shows the older scheduling labels and omits the
+creation-date filter.
 
 ![Date range and presets](./final-design/01-dashboard-filter-dates.svg)
 

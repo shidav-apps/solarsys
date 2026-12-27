@@ -1,12 +1,12 @@
+import type { Model } from '@common-model';
 import { Component, afterRenderEffect, inject, viewChild } from '@angular/core';
 import { LibButton } from '../../../lib/button';
 import { LibIcon } from '../../../lib/icon';
 import { LibTableColumnDefinition, LibTableComponent, LibTableModule, SortDetails } from '../../../lib/lib-table';
-import type { DashboardSort } from '../../api/models/dashboard';
 import { DashboardStore } from '../store/dashboard.store';
 import type { GridRow } from '../store/dashboard.vm';
 
-const columnToField: Readonly<Record<string, DashboardSort['field'] | undefined>> = {
+const columnToField: Readonly<Record<string, Model.DashboardSort['field'] | undefined>> = {
   call: 'openedAt', priority: 'priority', sla: 'slaTarget', status: 'status',
   site: 'site', type: 'callType', scheduled: 'scheduledAt',
 };

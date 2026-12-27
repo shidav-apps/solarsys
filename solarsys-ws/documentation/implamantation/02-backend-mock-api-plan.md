@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-This is a plan for review, not an instruction to start implementation. It moves
+This approved plan moves
 the existing application API operations and their synthetic data and logic to
 Firebase callable Functions, consolidates application metadata into one
 operation, and adds the agreed creation-date filter.
@@ -19,7 +19,7 @@ database; do not design or implement that alternative now.
 The [review decisions](#review-decisions) record the agreed behavior. The
 file paths and helper names below specify the implementation blueprint.
 
-## Current behavior and constraints
+## Pre-migration behavior and constraints
 
 - [`api.service.ts`](../../projects/main-app/src/app/api/api.service.ts) defines
   `ApiService` as an interface and exports the `API_SERVICE` injection token.
@@ -49,17 +49,18 @@ file paths and helper names below specify the implementation blueprint.
 ## Architecture and call flow
 
 ```text
-DashboardStore / ReferenceDataStore
+DashboardStore / MetadataStore
   -> API_SERVICE -> ApiService
-    -> FunctionsService -> typed httpsCallable
+    -> typed httpsCallable
       -> index.ts onCall handler
-        -> api(request.auth, response?.signal) -> BackendApi method
-          -> backend mock data and query helpers
+        -> handle(request, signal, operation)
+          -> api(request.auth, signal) -> BackendApi method
+            -> backend mock data and query helpers
 ```
 
-`FunctionsService` creates typed Firebase callable references per request and
-converts each callable result to a Promise of the declared response data. `ApiService` owns the
-application-facing contract, including adapting cancellation and request data.
+`ApiService` creates typed Firebase callable references per request and
+converts each callable result to a Promise of the declared response data. It owns
+the application-facing contract, including adapting cancellation and request data.
 The backend `api(auth, signal)` builder returns an object whose methods
 implement the logical API; handlers forward validated data and auth rather than
 implementing domain logic. The returned object's methods contain the mock
@@ -80,27 +81,86 @@ Put both groups of shared types under `functions/src/models/`:
 - **`Api`** contains method-specific request and response structures.
 - **`Model`** contains the domain entities and their supporting domain types.
 
-Expose each group through a backend-owned type-only barrel, so both client and
-backend can import a namespace and refer to types as `Api.GetApplicationMetadataResponse` or
-`Model.Site`. For example, from
-the client API folder:
+Expose both groups as named type namespaces through the backend-owned
+`@common-model` entry point. The client and backend use the same short import
+and refer to types as `Api.GetApplicationMetadataResponse` or `Model.Site`:
 
 ```ts
-import type * as Api from '../../../../../functions/src/models/api/index';
-import type * as Model from '../../../../../functions/src/models/domain/index';
+import type { Api, Model } from '@common-model';
 ```
 
-These are TypeScript module namespace imports; each barrel exports the group's
-types, not server runtime code. The browser imports only types. Avoid duplicate
-models or a client-owned copy. Keep shared types readonly, serializable, and
-free of Angular and Firebase SDK objects.
+`Api` and `Model` are named type-only namespace exports, not server runtime
+code. Each is imported without an `as` alias; a single module cannot provide
+two distinct default exports. Type-only imports are erased from emitted
+JavaScript, so Node does not need runtime path-alias resolution. The browser
+imports only types. Avoid duplicate models or a client-owned copy. Keep shared
+types readonly, serializable, and free of Angular and Firebase SDK objects.
+
+#### How the `@common-model` path works
+
+`@common-model` is a TypeScript **path alias**: a short module name that
+TypeScript resolves using the `paths` setting in `compilerOptions`. Neither
+configuration sets `baseUrl`, so each target path is relative to the
+configuration file that declares it, not to the file containing the import.
+
+The client inherits the workspace
+[`tsconfig.json`](../../tsconfig.json) through
+[`tsconfig.app.json`](../../projects/main-app/tsconfig.app.json). The workspace
+configuration maps the alias from the workspace directory:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@common-model": ["./functions/src/models/index.ts"]
+    }
+  }
+}
+```
+
+The backend has its own [`functions/tsconfig.json`](../../functions/tsconfig.json).
+It declares the same alias relative to the `functions` directory:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@common-model": ["./src/models/index.ts"]
+    }
+  }
+}
+```
+
+Although the relative paths differ, both point to the same file:
+[`functions/src/models/index.ts`](../../functions/src/models/index.ts). That
+file creates the two named namespaces by re-exporting the existing model
+barrels:
+
+```ts
+export type * as Api from './api/index';
+export type * as Model from './domain/index';
+```
+
+For example, `Api.QueryDashboardRequest` comes from
+[`api/query-dashboard.api.ts`](../../functions/src/models/api/query-dashboard.api.ts) through
+[`api/index.ts`](../../functions/src/models/api/index.ts), while `Model.Site`
+comes from [`domain/site.ts`](../../functions/src/models/domain/site.ts) through
+[`domain/index.ts`](../../functions/src/models/domain/index.ts). The shared
+entry point groups the types; it does not copy their definitions.
+
+**Reminder:** `paths` helps TypeScript locate modules; it does not make Node
+resolve aliases at runtime. Use `import type` for this entry point so the
+import disappears from the generated JavaScript.
 
 | File | All models to move or define |
 |---|---|
+| `functions/src/models/index.ts` | Type-only entry point exposing the `Api` and `Model` namespaces through `@common-model`. |
 | `functions/src/models/domain/site.ts` | Move `Customer`, `Region`, `Contact`, and `Site`, retaining their fields and exposing them as `Model.Customer`, `Model.Region`, `Model.Contact`, and `Model.Site`. |
 | `functions/src/models/domain/dashboard.ts` | Move `CallStatus`, `Priority`, `SlaFilter`, `TechnicianFilter`, `ReferenceOption`, `Diagnosis`, `DashboardCallRow`, `DashboardFilters`, `DashboardSort`, `DashboardQuery`, and `DashboardCounts`, exposed through `Model`. Add `UtcDateRange` and a creation-date range to `DashboardFilters`; retain `DashboardCounts.scheduledToday`. Replace the existing `ReferenceConfiguration` aggregation with the metadata API response type. |
 | `functions/src/models/domain/index.ts` | Type-only barrel exporting every domain type from `site.ts` and `dashboard.ts` for namespace imports as `Model`. |
-| `functions/src/models/api/callable.ts` | Define the method-specific request and response types listed below. These belong to `Api`, separate from `AbortSignal` and callable auth. |
+| `functions/src/models/api/get-application-metadata.api.ts` | Define the metadata response; this operation has no application input. |
+| `functions/src/models/api/get-dashboard-counts.api.ts` | Define the dashboard counts request and response. |
+| `functions/src/models/api/query-dashboard.api.ts` | Define the dashboard query request and response. |
 | `functions/src/models/api/index.ts` | Type-only barrel exporting every API request, response, and supporting payload type for namespace imports as `Api`. |
 
 Move the existing `DashboardRequest` shape to `Api.QueryDashboardRequest` and
@@ -200,15 +260,15 @@ imports rather than relying solely on this list. Adapt
 `projects/main-app/tsconfig.app.json` or other build configuration only if
 necessary to type-check imports outside `src`; retain `functions/tsconfig.json`'s
 backend `rootDir` and verify both Angular and Functions builds. Import only the
-two type barrels in browser code; never import the Functions entry point,
-fixtures, or server runtime modules. Ensure those runtime modules and fixtures
-do not appear in the browser bundle.
+`@common-model` type-only entry point in browser code; never import the Functions
+entry point, fixtures, or server runtime modules. Ensure those runtime modules
+and fixtures do not appear in the browser bundle.
 
 ### Backend files, functions, and objects
 
 | File | Contents |
 |---|---|
-| `functions/src/index.ts` | Keep `setGlobalOptions`; remove `emulatorHealth`; export `getApplicationMetadata`, `getDashboardCounts`, and `queryDashboard` as `onCall` handlers. Each delegates payload validation, calls `api(request.auth, response?.signal)`, delegates to the corresponding logical method, and returns its response. No filtering, fixture generation, counts, or pagination implementation here. |
+| `functions/src/index.ts` | Keep `setGlobalOptions`; remove `emulatorHealth`; export `getApplicationMetadata`, `getDashboardCounts`, and `queryDashboard` as `onCall` handlers. Each delegates payload validation and passes the request, signal, and operation to `handle`, which creates the API and runs the operation. No filtering, fixture generation, counts, or pagination implementation here. |
 | `functions/src/api/api.ts` | Export `BackendApi` and `api(auth, signal?)`. Use the callable SDK's auth type, including the unauthenticated possibility, rather than a client model or invented auth shape. Accept auth but do not use it or enforce authentication. Use the optional disconnect signal for cooperative cancellation. |
 | `functions/src/api/mock/mock-data.json` | Store the complete fixed synthetic dataset as `metadata: Api.GetApplicationMetadataResponse` and `dashboardCalls: Model.DashboardCallRow[]`. Dates span 2023 through April 30, 2027; the latest date is a technician appointment. The emulator and deployed Functions use the same file. |
 | `functions/src/api/mock/mock-data.ts` | Import the JSON as `unknown` and use type guards to validate its complete shape and domain enum values at startup, exposing typed `mockApplicationMetadata` and `mockDashboardCalls` without unsafe assertions. Fail explicitly on invalid fixture data. Enable `resolveJsonModule` in `functions/tsconfig.json` and verify the referenced JSON is emitted alongside the compiled module under `functions/lib`. |
@@ -226,10 +286,14 @@ interface BackendApi {
   queryDashboard(request: Api.QueryDashboardRequest): Promise<Api.QueryDashboardResponse>;
 }
 
-function api(auth: CallableRequest<unknown>['auth'], signal?: AbortSignal): BackendApi;
+function api<T>(auth: CallableRequest<T>['auth'], signal?: AbortSignal): BackendApi;
 ```
 
 `api(auth, signal)` builds the mock API object for both emulator and deployed execution.
+Firebase's `auth` type is independent of the request payload type, so passing
+only `request.auth` does not infer a specific `T`. The shared handler infers
+`T` from the full callable request and passes it to `api`. Request data still
+requires validation at the callable boundary.
 Its methods own the behavior now in `MockApiService`: return synthetic sites and
 configuration together, calculate counts, and query dashboard calls, including any
 simulated delay. They pass the relevant shared mock data into
@@ -332,24 +396,23 @@ continuation failures to `HttpsError('invalid-argument', ...)`; let existing
 
 | File | Contents |
 |---|---|
-| `projects/main-app/src/app/api/functions.service.ts` | New `FunctionsService` using the already-provided AngularFire `Functions` instance. Define three private typed per-request callable factories and three Promise-returning wrappers listed below. Use `@Service({ autoProvided: false })` and provide it through `provideApi()`. |
-| `projects/main-app/src/app/api/api.service.ts` | Rename the existing interface to `ApiContract`; retain `API_SERVICE` typed to `ApiContract`; add the concrete `ApiService implements ApiContract`. Its three methods call `FunctionsService`, implement cancellation, and unwrap counts for existing consumers. This avoids an interface/class name collision without changing consumers' injection token. |
-| `projects/main-app/src/app/api/api.providers.ts` | Keep `provideApi()`, return a `Provider[]` containing `FunctionsService` and `{ provide: API_SERVICE, useClass: ApiService }`, and remove the `MockApiService` binding. Use `@Service({ autoProvided: false })` on `ApiService`; do not create duplicate instances. |
+| `projects/main-app/src/app/api/api.service.ts` | Keep `ApiContract` and `API_SERVICE`, with `ApiService implements ApiContract`. The service uses the provided AngularFire `Functions` instance, creates typed callables per request, adapts cancellation, and unwraps counts for existing consumers. |
+| `projects/main-app/src/app/api/api.providers.ts` | Keep `provideApi()`, returning a `Provider[]` containing `{ provide: API_SERVICE, useClass: ApiService }`. Use `@Service({ autoProvided: false })` on `ApiService`; do not create duplicate instances. |
 | `projects/main-app/src/app/api/mock/` | Move the data/query files as above and remove the obsolete client `MockApiService` and mock delay after their replacements are wired. No mock data or query logic remains in the browser. |
 | `projects/main-app/src/app/app.config.ts` | Keep `provideApi()` and existing `withFirebaseFunctions(region, useEmulators)` registration; modify only if wiring actually requires it. |
 
-`FunctionsService` members:
+`ApiService` callable types:
 
-| Private callable factory | Generic request / response | Public Promise wrapper |
+| Callable name | Generic request / response | Public Promise method |
 |---|---|---|
-| `getApplicationMetadataCallable(signal?)` | `void`, `Api.GetApplicationMetadataResponse` | `getApplicationMetadata(signal?: AbortSignal): Promise<Api.GetApplicationMetadataResponse>` |
-| `getDashboardCountsCallable(signal?)` | `Api.GetDashboardCountsRequest`, `Api.GetDashboardCountsResponse` | `getDashboardCounts(request: Api.GetDashboardCountsRequest, signal?: AbortSignal): Promise<Api.GetDashboardCountsResponse>` |
-| `queryDashboardCallable(signal?)` | `Api.QueryDashboardRequest`, `Api.QueryDashboardResponse` | `queryDashboard(request: Api.QueryDashboardRequest, signal?: AbortSignal): Promise<Api.QueryDashboardResponse>` |
+| `getApplicationMetadata` | `void`, `Api.GetApplicationMetadataResponse` | `getApplicationMetadata(signal?: AbortSignal): Promise<Api.GetApplicationMetadataResponse>` |
+| `getDashboardCounts` | `Api.GetDashboardCountsRequest`, `Api.GetDashboardCountsResponse` | `getDashboardCounts(request: Api.GetDashboardCountsRequest, signal?: AbortSignal): Promise<Model.DashboardCounts>` |
+| `queryDashboard` | `Api.QueryDashboardRequest`, `Api.QueryDashboardResponse` | `queryDashboard(request: Api.QueryDashboardRequest, signal?: AbortSignal): Promise<Api.QueryDashboardResponse>` |
 
-Each private factory creates a callable using the matching deployed export name,
-Firebase `httpsCallable<Request, Response>` generics, and that request's signal.
-Each public wrapper invokes its new callable and returns the result's `data`;
-SDK rejections propagate. No-input methods invoke their callable **without a
+The private call helper creates a callable using the matching deployed export
+name, Firebase `httpsCallable<Request, Response>` generics, and that request's
+signal. It returns the result's `data`; SDK rejections propagate. The counts
+method unwraps `counts`. No-input methods invoke their callable **without a
 payload argument**. The SDK serializes an omitted value as `null` on the wire;
 the application does not explicitly send `null` or an empty object. The
 service does not convert errors to success-shaped defaults.
@@ -388,11 +451,11 @@ Directly affected dashboard code:
 
 | File | Planned change |
 |---|---|
-| `reference-data/store/reference-data.store.ts` | Replace the two parallel site/configuration calls with one `getApplicationMetadata` call after login. Resource results contain `{ uid, epoch, metadata }`; `snapshot()` exposes the response only when uid/epoch still match. Keep retry, sign-out cleanup, and stale-session protection. |
+| `metadata/store/metadata.store.ts` | Load `getApplicationMetadata` once after login and store the result in the metadata slice. Clear it when the user changes, and apply a resource result only if it still belongs to the current session. Keep retry, sign-out cleanup, and stale-session protection. Exclude the UID from DevTools state. |
 | `service-calls/dashboard-helpers.ts` | Keep `localDateValue` and `utcDateRange`; update quick choices to populate inclusive date-only picker values: today plus the next or previous 6/29 calendar dates as appropriate. Add `todayScheduledRange(now: Date)` returning the required non-null UTC bounds for the scheduled count; derive both local midnights from the same `now` and convert with `toISOString()`. |
 | `service-calls/store/dashboard.slice.ts` and `dashboard.updaters.ts` | Add `opened: null` to empty filters and store independent scheduling and creation date selections so either filter can be edited or cleared without changing the other. Applied state records the selected dates and UTC query bounds, not a moving quick-choice rule. |
 | `service-calls/store/dashboard.store.ts` | In the counts loader, capture one `Date`, call `todayScheduledRange`, and pass the resulting request and resource abort signal to `getDashboardCounts`. Update both date-selection states and query generations; retain the current stale-response and identity protections. |
-| `service-calls/filters/filter-options.ts` | Consume `Api.GetApplicationMetadataResponse` directly instead of `Model.ReferenceConfiguration`; add a creation-date filter immediately before the scheduling filter, maintain separate summaries, and label presets to distinguish future scheduling from past creation dates. Update `filter-bar.component.ts` to use the metadata returned by `snapshot()` directly. |
+| `service-calls/filters/filter-options.ts` | Consume `Api.GetApplicationMetadataResponse` directly instead of `Model.ReferenceConfiguration`; add a creation-date filter immediately before the scheduling filter, maintain separate summaries, and label presets to distinguish future scheduling from past creation dates. Update `filter-bar.component.ts` to use the store's metadata directly. |
 | `service-calls/filters/filter-bar.component.ts` and `filter-bar.component.html` | Reuse the existing date popup controls for both filters, including date-only custom inputs, direction-specific quick choices, validation, apply, and clear behavior. Quick choices fill the pickers once; applying uses those displayed dates. |
 | `service-calls/dashboard.component.ts` and `service-calls/store/dashboard.vm-builder.ts` | Preserve the scheduled-today card and its existing snapshot presentation; clicking it applies the current local date and scheduling status. |
 
@@ -445,9 +508,10 @@ disconnect or premature termination. Server code must cooperate with that
 signal: cancellation does not automatically stop arbitrary work.
 
 The client creates the callable immediately before each invocation so each
-request receives its own signal. `ApiService` wraps each invocation with a
-private `withAbort` helper because the SDK may still be obtaining auth headers
-before its HTTP request is listening to the signal:
+request receives its own signal. `ApiService` uses the shared
+`invokeFirebaseCallableWithAbort` helper from `lib/firebase` because the SDK may
+still be obtaining auth headers before its HTTP request is listening to the signal.
+The helper supplies the signal to the callback that creates the callable:
 
 1. With no signal, invoke normally. If already aborted, reject with
    `DOMException('Aborted', 'AbortError')` without starting the callable.
@@ -502,7 +566,7 @@ disconnected client is not a guarantee that all backend work has stopped.
    dashboard query semantics.
 3. Implement `BackendApi`, `api(auth, signal)`, request validation, and the specified
    delay. Pass auth without using it. Export three thin callable handlers; remove health.
-4. Add `FunctionsService`, concrete `ApiService`, cancellation adaptation, and
+4. Add concrete `ApiService`, cancellation adaptation, and
    provider wiring. Remove the obsolete browser mock and update imports.
 5. Add the creation-date filter and update date quick choices, metadata loading,
    count requests, and their related stores and views.
@@ -518,25 +582,11 @@ disconnected client is not a guarantee that all backend work has stopped.
   `functions/lib/api/mock/mock-data.json` exists and can be loaded by the
   compiled backend, and that `firebase.json`'s Functions ignore list does not
   exclude it from deployment packaging.
-- Create `functions/test/api.test.cjs` using Node's built-in test runner and
-  `node:assert/strict`; do not add a package dependency or an npm script. After
-  the Functions build run `node --test functions/test/api.test.cjs` from the
-  workspace root. Exercise the compiled `api`, validators, and query/count
-  helpers: all three methods and actual response shapes; malformed requests
-  and error codes; existing filters/counts and sorting (including null-last
-  and tie-breaks); limits 0, 1, 1,000, and 1,001; continuation invalidity,
-  query mismatch, offset bounds, and reuse of the first page's `asOf`.
-  Recreate the API object between pages to simulate separate instances, and
-  verify the fixed fixture's counts, timestamp span, and reference integrity.
-- Create `projects/main-app/test/dashboard-helpers.test.ts` for the pure
-  calendar helpers, not component tests. Put it outside `src` so the app
-  TypeScript configuration does not include Node test imports in the browser
-  build. Run it from the workspace root with
-  `node functions/node_modules/tsx/dist/cli.mjs --test projects/main-app/test/dashboard-helpers.test.ts`
-  using the existing Functions `tsx` dependency. Cover the quick-choice
-  directions, inclusive picker dates, open boundaries, and conversion across
-  a DST transition; run timezone-sensitive cases with an explicit `TZ` so they
-  do not depend on the machine's default zone. Do not create `.spec.ts` files.
+- Do not create or run unit tests. Verify the callable response shapes,
+  validation errors, limits, cursor integrity, fixed-fixture relationships,
+  sorting and pagination using end-to-end callable requests against an isolated
+  emulator when safely available. Exercise calendar boundaries and DST using
+  browser-level checks with an explicit timezone.
 - Verify scheduled and creation ranges independently and together, with missing
   boundaries and exact inclusive-start/exclusive-end matches; verify forward
   versus backward one-, seven-, and 30-calendar-day quick choices and date-only
@@ -608,3 +658,111 @@ disconnected client is not a guarantee that all backend work has stopped.
 - Remove the deployment-test `emulatorHealth` callable.
 - Leave branch-triggered deployment unchanged; the user controls when versions
   are merged and deployed.
+
+## Implementation summary
+
+### 1. Follow one request
+
+The Angular stores inject `API_SERVICE`. `ApiService` creates a typed callable
+for each operation using the existing regional Firebase instance. The shared
+`handle` function creates the API with the
+request's auth and disconnect signal, then runs the callable's operation
+inside the error boundary. The operation validates untrusted input before
+passing it to the API; it does not implement query logic.
+For example:
+
+```ts
+private call<Request, Response>(name: string, request: Request, signal?: AbortSignal): Promise<Response> {
+  return invokeFirebaseCallableWithAbort(async (callSignal) => {
+    const callable = runInInjectionContext(this.injector, () => httpsCallable<Request, Response>(
+      this.functions, name, { signal: callSignal },
+    ));
+    return (await (request === undefined ? callable() : callable(request))).data;
+  }, signal);
+}
+```
+
+The wrapper passes the same signal to the callable. Creating the callable inside
+the injection context preserves AngularFire's requirements, while the
+no-input branch avoids sending a payload argument.
+
+On the server:
+
+```ts
+export const queryDashboard = onCall<Api.QueryDashboardRequest, Promise<Api.QueryDashboardResponse>>((request, response) =>
+  handle(request, response?.signal, (backendApi) =>
+    backendApi.queryDashboard(validateQueryDashboardRequest(request.data))));
+```
+
+The type-only `Api` and `Model` namespaces are owned by the backend and imported
+through `@common-model` by both sides. TypeScript types disappear at runtime: they do not
+validate incoming JSON, so the callable boundary checks nested values and
+constructs the normalized query in a consistent order.
+
+### 2. Understand the synthetic data
+
+One checked-in JSON fixture contains 100 sites, 50 technicians and 1,286 calls.
+The loader checks its shape and enum values before exposing it; Functions
+compilation emits the JSON alongside the compiled module. The same mock runs
+in the emulator and when deployed. Its IDs and labels are synthetic; it is
+not a database or a source of production business rules. The latest fixture
+timestamp is a technician appointment on April 30, 2027.
+
+The query filters and sorts all matching rows before slicing a page. An opaque
+continuation carries the normalized query, offset and original SLA `asOf` time;
+the next request must have the same query. Never derive authorization from a
+cursor: these mock callables currently forward auth but do not enforce it.
+
+### 3. Work with dates, not rolling presets
+
+The dashboard keeps two independent date selections: one for creation and one
+for scheduling. A quick choice fills the date inputs at the moment it is
+clicked; Apply uses those displayed values, so refreshing or loading another
+page does not silently move the range.
+
+For example, the current client converts inclusive local dates into a
+half-open UTC interval:
+
+```ts
+const bounds = utcDateRange('2026-12-27', '2027-01-02');
+// fromUtc is local midnight on December 27 expressed in UTC;
+// toUtcExclusive is local midnight on January 3 expressed in UTC.
+```
+
+**Reminder:** calculate the next local midnight as a calendar date, not by
+adding 24 elapsed hours; daylight-saving transitions can change the length of
+a local day. The current mock combines both ranges with the other filters:
+
+```ts
+dateMatches(row.scheduledAt, filters.scheduled) &&
+  dateMatches(row.openedAt, filters.opened)
+```
+
+The UI uses forward-looking scheduling choices and backward-looking creation
+choices, each including today. Clearing one date leaves the other intact.
+Counts remain global snapshots. For the scheduled-today card, the browser
+supplies local midnight and the following local midnight in UTC; the server
+does not infer the browser's timezone.
+
+### 4. Cancellation and error handling
+
+Each invocation creates a callable with its own abort signal. The shared
+`invokeFirebaseCallableWithAbort` helper listens before starting the invocation,
+so cancellation can settle promptly even while Firebase is preparing headers.
+The helper passes the signal to the callable callback. Backend delay and
+query code cooperate with the disconnect signal; synchronous computation
+cannot be forcibly interrupted. Identity, epoch and generation guards still
+prevent a stale response from updating a new session or query.
+
+The handlers preserve `invalid-argument` errors and log unexpected failures
+before returning a generic internal error. Metadata loads once per authenticated
+session and combines sites with lookup tables in one response. There is no
+polling or automatic midnight refresh.
+
+### 5. Verification reminders
+
+Build both application configurations and Functions; confirm the fixture is
+present in `functions/lib` and absent from browser bundles. Exercise the
+callables and dashboard through an isolated or explicitly authorized emulator.
+Check date ranges across DST, pagination and cursor errors, cancellation, retry,
+and identity changes. No unit-test files or unit-test runs are required.

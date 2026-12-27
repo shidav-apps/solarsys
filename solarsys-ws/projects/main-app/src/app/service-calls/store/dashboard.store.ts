@@ -1,11 +1,11 @@
+import type { Model } from '@common-model';
 import { computed, effect, inject, resource, signal } from '@angular/core';
 import { signalStore, watchState, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { updateState, withDevtools, withMapper } from '@ngrx-toolkit/core';
 import { API_SERVICE } from '../../api/api.service';
-import type { CallStatus, DashboardFilters, DashboardQuery, DashboardSort } from '../../api/models/dashboard';
 import { AuthStore } from '../../auth/store/auth.store';
-import { presetFilters, type DashboardPreset } from '../dashboard-helpers';
-import { emptyDashboardFilters, initialDashboardSlice, type DashboardDateSelection, type DashboardSlice } from './dashboard.slice';
+import { presetFilters, todayScheduledRange, type DashboardPreset } from '../dashboard-helpers';
+import { emptyDashboardFilters, emptyDateSelections, initialDashboardSlice, type DashboardDateSelections, type DashboardSlice } from './dashboard.slice';
 import { appendLoaded, firstPageLoaded, identityChanged, queryChanged } from './dashboard.updaters';
 import { buildDashboardGridVm, buildGridRow } from './dashboard.vm-builder';
 
@@ -14,7 +14,7 @@ const PAGE_SIZE = 400;
 interface PageParameters {
   readonly identity: string;
   readonly generation: number;
-  readonly query: DashboardQuery;
+  readonly query: Model.DashboardQuery;
 }
 
 interface AppendParameters extends PageParameters {
@@ -51,7 +51,10 @@ export const DashboardStore = signalStore(
         const uid = identity();
         return uid && uid === store.identity() ? { identity: uid, epoch: store.sessionEpoch() } : undefined;
       },
-      loader: async ({ params, abortSignal }) => ({ ...params, counts: await api.getDashboardCounts(abortSignal) }),
+      loader: async ({ params, abortSignal }) => ({
+        ...params,
+        counts: await api.getDashboardCounts({ scheduled: todayScheduledRange(new Date()) }, abortSignal),
+      }),
     });
     const more = resource({
       params: appendRequest,
@@ -94,9 +97,9 @@ export const DashboardStore = signalStore(
       }
     });
 
-    function replaceQuery(filters: DashboardFilters, sort: DashboardSort, dateSelection: DashboardDateSelection | null): void {
+    function replaceQuery(filters: Model.DashboardFilters, sort: Model.DashboardSort, dateSelections: DashboardDateSelections): void {
       appendRequest.set(undefined);
-      updateState(store, 'queryChanged', queryChanged(filters, sort, dateSelection));
+      updateState(store, 'queryChanged', queryChanged(filters, sort, dateSelections));
     }
 
     return {
@@ -107,29 +110,29 @@ export const DashboardStore = signalStore(
       loading: computed(() => firstPage.isLoading() || (identity() !== null && firstPage.status() === 'idle')),
       error: computed(() => firstPage.status() === 'error'),
       appendLoading: computed(() => more.isLoading()),
-      setFilters: (filters: DashboardFilters, dateSelection = store.dateSelection()) => replaceQuery(filters, store.sort(), dateSelection),
-      clearAll: () => replaceQuery(emptyDashboardFilters, store.sort(), null),
-      toggleStatus(status: CallStatus | null): void {
+      setFilters: (filters: Model.DashboardFilters, dateSelections = store.dateSelections()) => replaceQuery(filters, store.sort(), dateSelections),
+      clearAll: () => replaceQuery(emptyDashboardFilters, store.sort(), emptyDateSelections),
+      toggleStatus(status: Model.CallStatus | null): void {
         const current = store.filters();
         const selected = status === null ? [] : current.statuses.includes(status)
           ? current.statuses.filter((item) => item !== status)
           : [...current.statuses, status];
-        replaceQuery({ ...current, statuses: selected }, store.sort(), store.dateSelection());
+        replaceQuery({ ...current, statuses: selected }, store.sort(), store.dateSelections());
       },
       applyPreset(preset: DashboardPreset): void {
         const result = presetFilters(preset);
-        replaceQuery(result.filters, store.sort(), result.dateSelection);
+        replaceQuery(result.filters, store.sort(), result.dateSelections);
       },
-      setSort(sort: DashboardSort): void {
+      setSort(sort: Model.DashboardSort): void {
         if (sort.field !== store.sort().field || sort.direction !== store.sort().direction) {
-          replaceQuery(store.filters(), sort, store.dateSelection());
+          replaceQuery(store.filters(), sort, store.dateSelections());
         }
       },
       retry: () => firstPage.reload(),
       retryCounts: () => counts.reload(),
       refresh: () => {
         counts.reload();
-        replaceQuery(store.filters(), store.sort(), store.dateSelection());
+        replaceQuery(store.filters(), store.sort(), store.dateSelections());
       },
       loadMore(): void {
         const uid = identity();

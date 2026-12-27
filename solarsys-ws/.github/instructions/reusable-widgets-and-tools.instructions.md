@@ -54,6 +54,10 @@ see the [SCSS rules](scss.instructions.md) for application styling.
   application-level Firebase configuration and optional emulator connections;
   Functions requires a region. The existing setup is in
   [`app.config.ts`](../../projects/main-app/src/app/app.config.ts).
+- [`invokeFirebaseCallableWithAbort`](../../projects/main-app/src/lib/firebase/invoke-firebase-callable-with-abort.ts)
+  wraps a Firebase callable invocation for prompt `AbortError` rejection. Pass
+  the optional signal to the wrapper and use the signal supplied to its callback
+  for the callable; cancellation does not guarantee the backend has stopped.
 - [`AuthStore`](../../projects/main-app/src/app/auth/store/auth.store.ts) exposes the
   authentication session and sign-in/sign-out methods. Reuse it instead of
   duplicating session state.

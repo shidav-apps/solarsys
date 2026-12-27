@@ -1,5 +1,8 @@
 # Shell and dashboard implementation plan
 
+> Historical milestone: client-side mock guidance below is superseded by
+> [Step 02](./02-backend-mock-api-plan.md), which moves the mock to Functions.
+
 ## Part 1 — Summary
 
 ## Scope and inputs

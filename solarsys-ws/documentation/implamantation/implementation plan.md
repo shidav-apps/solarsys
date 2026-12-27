@@ -1,5 +1,8 @@
 # Angular implementation plan
 
+> Historical draft: client-side mock guidance below is superseded by
+> [Step 02](./02-backend-mock-api-plan.md), which moves the mock to Functions.
+
 Status: **discussion draft**. This plan covers the Angular application described by
 [Application Overview](./00%20Application%20Overview.md),
 [Service Call Dashboard](./01%20Service%20Call%20Dashboard.md),
@@ -174,7 +177,7 @@ refresh starts with the documented default query, not stored filters.
   to `@angular-architects/ngrx-toolkit`. Add it as an application dependency during
   implementation after verifying the then-current 22-compatible peer dependencies;
   no dependency is installed as part of this planning document.
-- Add `withDevtools` with stable, descriptive names to the reference-data,
+- Add `withDevtools` with stable, descriptive names to the metadata,
   dashboard, quick-access, wizard, call-dialog and photo/activity signal stores
   where they exist. Their scope and lifetime do not change. Use `updateState` for
   useful named transitions where it improves debugging; do not rewrite ordinary
