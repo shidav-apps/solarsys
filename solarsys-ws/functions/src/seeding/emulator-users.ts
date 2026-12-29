@@ -7,6 +7,6 @@ export const emulatorUsers = [
   },
   {
     email: 'kobi@hari.com', 
-    password: 'kobi123'
+    password: 'kobi321'
   }
 ] satisfies CreateRequest[];
