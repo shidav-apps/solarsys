@@ -13,10 +13,13 @@ the namespaces needed. The browser must never import server runtime modules.
 
 The client uses the existing regional Firebase Functions provider in every
 configuration: local calls the emulator, while development and production use
-their configured projects. The shared callable handler creates
-`api(auth, signal)`; the exports delegate validated inputs to its methods.
-Its sole implementation currently uses the same fixed synthetic JSON fixture
-locally and remotely; there is no database.
+their configured projects. The shared callable handler resolves
+`SOLARSYS_ENVIRONMENT`, dynamically selects the backend provider, and delegates
+validated inputs to the selected `BackendApi` method.
+`local-mock` uses the fixture-backed `mockApi(auth, signal)` implementation.
+`local-sql`, `dev`, and `prod` use `sqlApi(auth, signal)`. Until SQL methods are
+implemented, every SQL API method throws
+`HttpsError('unimplemented', 'SQL-backed API is not implemented')`.
 It does not enforce authentication. Never put real customer or user data in
 the fixture.
 
@@ -36,3 +39,5 @@ backend work stops.
 The mock simulates one triangular 50–700 ms delay per API operation, peaking at
 200 ms. Clients calculate local calendar boundaries in UTC; Functions do not
 infer the user's timezone. Update related documentation when this contract changes.
+Do not allow `local-mock` in deployed environments; deployed aliases must remain
+SQL-backed only (`dev` for `solarsys-dev`, `prod` for `solarsys-prod`).

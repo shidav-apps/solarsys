@@ -304,86 +304,134 @@ introduce a default Firebase project alias.
 
 ### Backend contract and implementations
 
-- [ ] Move the current `api()` implementation to
+- [x] Move the current `api()` implementation to
       `functions/src/api/mock/mock-api.ts` and rename it `mockApi()`.
-- [ ] Leave `BackendApi` in `functions/src/api/api.ts`.
-- [ ] Add the exact `BackendAuth` and `BackendApiFactory` types to `api.ts`.
-- [ ] Declare both factories as `BackendApiFactory`.
-- [ ] Add `functions/src/api/sql/sql-api.ts`.
-- [ ] Implement every `BackendApi` method in the SQL stub with an explicit
+- [x] Leave `BackendApi` in `functions/src/api/api.ts`.
+- [x] Add the exact `BackendAuth` and `BackendApiFactory` types to `api.ts`.
+- [x] Declare both factories as `BackendApiFactory`.
+- [x] Add `functions/src/api/sql/sql-api.ts`.
+- [x] Implement every `BackendApi` method in the SQL stub with an explicit
       `unimplemented` error and the stable message specified above.
-- [ ] Preserve the current mock delay, abort handling, data, filtering, sorting,
+- [x] Preserve the current mock delay, abort handling, data, filtering, sorting,
       counting, and pagination behavior.
-- [ ] Use dynamic provider imports; do not import either implementation at
+- [x] Use dynamic provider imports; do not import either implementation at
       `index.ts` module scope.
 
 ### Environment selection
 
-- [ ] Add `BackendEnvironment`, `backendEnvironment`, and
+- [x] Add `BackendEnvironment`, `backendEnvironment`, and
       `resolveBackendEnvironment()` with the exact names and values above.
-- [ ] Read the parameter only during request handling.
-- [ ] Validate all four environment/emulator/project tuples.
-- [ ] Log invalid configuration details and return the stable
+- [x] Read the parameter only during request handling.
+- [x] Validate all four environment/emulator/project tuples.
+- [x] Log invalid configuration details and return the stable
       `failed-precondition` error.
-- [ ] Change `handle` to dynamically select `mockApi()` only for `local-mock`.
-- [ ] Change `handle` to dynamically select `sqlApi()` for `local-sql`, `dev`,
+- [x] Change `handle` to dynamically select `mockApi()` only for `local-mock`.
+- [x] Change `handle` to dynamically select `sqlApi()` for `local-sql`, `dev`,
       and `prod`.
-- [ ] Invoke each callable operation exactly once with the selected API.
-- [ ] Keep all callable exports thin and free of provider-selection logic.
-- [ ] Use the exact implementation-neutral error log and fallback error.
+- [x] Invoke each callable operation exactly once with the selected API.
+- [x] Keep all callable exports thin and free of provider-selection logic.
+- [x] Use the exact implementation-neutral error log and fallback error.
 
 ### Local scripts
 
-- [ ] Add `local-mock` and `local-sql` aliases mapped to `solarsys-dev`.
-- [ ] Add committed `functions/.env.local-mock` and
+- [x] Add `local-mock` and `local-sql` aliases mapped to `solarsys-dev`.
+- [x] Add committed `functions/.env.local-mock` and
       `functions/.env.local-sql`.
-- [ ] Add `scripts/start-local-backend.mjs` with the allowlist, lifecycle, signal,
+- [x] Add `scripts/start-local-backend.mjs` with the allowlist, lifecycle, signal,
       and exit-code behavior specified above.
-- [ ] Add `npm run srv-mock`.
-- [ ] Add `npm run srv-sql`.
-- [ ] Make `npm run srv` invoke `npm run srv-mock`.
-- [ ] Preserve all current emulator startup, readiness, seed, persistence, and
+- [x] Add `npm run srv-mock`.
+- [x] Add `npm run srv-sql`.
+- [x] Make `npm run srv` invoke `npm run srv-mock`.
+- [x] Preserve all current emulator startup, readiness, seed, persistence, and
       shutdown behavior in the shared orchestrator.
-- [ ] Confirm `srv-mock` requires no SQL Server or Google Cloud database access.
-- [ ] Confirm `srv-sql` selects the SQL stub and receives `unimplemented` from
+- [x] Confirm `srv-mock` requires no SQL Server or Google Cloud database access.
+- [x] Confirm `srv-sql` selects the SQL stub and receives `unimplemented` from
       every callable.
 
 ### Deployment
 
-- [ ] Add committed `functions/.env.dev` with the `dev` value.
-- [ ] Add committed `functions/.env.prod` with the `prod` value.
-- [ ] Add `scripts/validate-deployment-environment.mjs` with the exact validation
+- [x] Add committed `functions/.env.dev` with the `dev` value.
+- [x] Add committed `functions/.env.prod` with the `prod` value.
+- [x] Add `scripts/validate-deployment-environment.mjs` with the exact validation
       rules above.
-- [ ] Add `predeploy:dev` and `predeploy:prod` lifecycle scripts.
-- [ ] Preserve explicit `--project dev` and `--project prod` deployment scripts.
-- [ ] Confirm runtime validation rejects both local values outside the emulator,
+- [x] Add `predeploy:dev` and `predeploy:prod` lifecycle scripts.
+- [x] Preserve explicit `--project dev` and `--project prod` deployment scripts.
+- [x] Confirm runtime validation rejects both local values outside the emulator,
       even when npm preflight is bypassed.
-- [ ] Do not deploy this intermediate step while `sqlApi()` is still a stub.
+- [x] Do not deploy this intermediate step while `sqlApi()` is still a stub.
 
 ### Documentation and validation
 
-- [ ] Update `.github/instructions/api.instructions.md` after implementation to
+- [x] Update `.github/instructions/api.instructions.md` after implementation to
       describe the provider selection and deployed SQL-only invariant.
-- [ ] Update `documentation/firebase-environments-and-deployment.md` with the
+- [x] Update `documentation/firebase-environments-and-deployment.md` with the
       four backend values and the two local commands.
-- [ ] Run `npm --prefix functions run build`.
-- [ ] Start `npm run srv-mock` and verify `getApplicationMetadata`,
+- [x] Run `npm --prefix functions run build`.
+- [x] Start `npm run srv-mock` and verify `getApplicationMetadata`,
       `getDashboardCounts`, and `queryDashboard` still return the existing mock
       results for the same valid requests.
-- [ ] Start `npm run srv-sql` and verify `getApplicationMetadata`,
+- [x] Start `npm run srv-sql` and verify `getApplicationMetadata`,
       `getDashboardCounts`, and `queryDashboard` each return callable status
       `UNIMPLEMENTED` and message
       `SQL-backed API is not implemented`, rather than empty data or `INTERNAL`.
-- [ ] Verify missing, unknown, emulator-inconsistent, and project-inconsistent
+- [x] Verify missing, unknown, emulator-inconsistent, and project-inconsistent
       values log the configuration and return callable status
       `FAILED_PRECONDITION` with message
       `Backend environment configuration is invalid`.
-- [ ] Verify emulator startup logs show `.env.local-mock` for `srv-mock` and
+- [x] Verify emulator startup logs show `.env.local-mock` for `srv-mock` and
       `.env.local-sql` for `srv-sql`.
-- [ ] Run both deployment preflight commands directly and verify exit code zero;
+- [x] Run both deployment preflight commands directly and verify exit code zero;
       do not run either Firebase deployment.
-- [ ] Temporarily provide each preflight an incorrect expected value and verify
+- [x] Temporarily provide each preflight an incorrect expected value and verify
       a nonzero exit code, then leave the files with their specified values.
+
+## Implementation summary
+
+Implemented on December 29, 2026:
+
+- Split the backend contract from its implementations. `api.ts` now contains
+  only `BackendApi`, `BackendAuth`, and `BackendApiFactory`; the existing mock
+  behavior moved unchanged to `mock/mock-api.ts`, and `sql/sql-api.ts` provides
+  the complete SQL stub with stable `unimplemented` errors.
+- Added request-time `SOLARSYS_ENVIRONMENT` resolution and strict validation of
+  the environment, emulator state, and Firebase project tuple. Invalid
+  configurations log their non-secret details and return the stable
+  `failed-precondition` error.
+- Changed the shared callable handler to dynamically import only the selected
+  provider: `local-mock` uses `mockApi`, while `local-sql`, `dev`, and `prod`
+  use `sqlApi`. Callable exports remain transport and validation boundaries.
+- Added the `local-mock` and `local-sql` Firebase aliases and committed
+  non-secret `.env` files for all four environments, with exact root
+  `.gitignore` exceptions so those four files remain tracked while other dotenv
+  files stay ignored.
+- Added the shared local backend orchestrator and the public `srv-mock` and
+  `srv-sql` commands. `srv` now delegates to `srv-mock`; both explicit commands
+  preserve port cleanup, Functions build, persisted emulator import/export,
+  readiness checks, local seeding, failure propagation, and signal forwarding.
+- Added deployment-environment preflight validation and npm lifecycle hooks
+  without changing either Firebase deployment command. No deployment was run
+  because the SQL implementation remains a stub.
+- Updated the API instructions and Firebase environment documentation to record
+  the provider-selection contract and deployed SQL-only invariant.
+
+Validation completed:
+
+- `npm --prefix functions run build` passed.
+- Both valid deployment preflight tuples exited successfully, while unsupported
+  expected-value tuples exited nonzero.
+- `srv-mock` loaded `.env.local-mock`; all three callables returned the existing
+  mock result shapes.
+- `srv-sql` loaded `.env.local-sql`; all three callables returned callable
+  `UNIMPLEMENTED` with `SQL-backed API is not implemented`.
+- Missing/empty, unknown, emulator-inconsistent, and project-inconsistent
+  configurations logged their tuple details and returned callable
+  `FAILED_PRECONDITION` with
+  `Backend environment configuration is invalid`.
+- Both local environment values were rejected when evaluated outside the
+  emulator.
+- All emulator processes used for validation were stopped afterward, and the
+  existing unrelated `emulator-data/auth_export/accounts.json` change was not
+  modified.
 
 ## Deferred Cloud SQL milestone
 

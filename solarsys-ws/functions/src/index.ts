@@ -12,7 +12,8 @@ import {HttpsError, onCall} from "firebase-functions/v2/https";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {error} from "firebase-functions/logger";
 import type {Api} from "@common-model";
-import {api, type BackendApi} from "./api/api";
+import type {BackendApi} from "./api/api";
+import {resolveBackendEnvironment} from "./api/environment";
 import {validateGetDashboardCountsRequest, validateQueryDashboardRequest} from "./api/validation";
 
 // Start writing functions
@@ -36,10 +37,32 @@ async function handle<TRequest, TResponse>(
   operation: (backendApi: BackendApi) => Promise<TResponse>
 ): Promise<TResponse> {
   try {
-    return await operation(api<TRequest>(request.auth, signal));
+    const environment = resolveBackendEnvironment();
+    let backendApi: BackendApi;
+
+    switch (environment) {
+    case "local-mock": {
+      const {mockApi} = await import("./api/mock/mock-api.js");
+      backendApi = mockApi(request.auth, signal);
+      break;
+    }
+    case "local-sql":
+    case "dev":
+    case "prod": {
+      const {sqlApi} = await import("./api/sql/sql-api.js");
+      backendApi = sqlApi(request.auth, signal);
+      break;
+    }
+    default: {
+      const exhaustive: never = environment;
+      throw new Error(`Unknown backend environment: ${exhaustive}`);
+    }
+    }
+
+    return await operation(backendApi);
   } catch (cause) {
     if (cause instanceof HttpsError) throw cause;
-    error("Mock API operation failed", cause);
+    error("Backend API operation failed", cause);
     throw new HttpsError("internal", "Unable to complete request");
   }
 }

@@ -142,12 +142,26 @@ setGlobalOptions({region: "me-west1", maxInstances: 10});
 ```
 
 The source exports three callable Functions: `getApplicationMetadata`,
-`getDashboardCounts`, and `queryDashboard`. The local emulator and remote
-deployments use the same fixed synthetic mock under `functions/src/api/mock`;
-there is no database. Inputs are validated at the callable boundary. Auth is
-forwarded but not enforced, so these mock callables are publicly accessible.
-Per-request client cancellation and the backend disconnect signal are
+`getDashboardCounts`, and `queryDashboard`. `functions/src/index.ts` resolves
+`SOLARSYS_ENVIRONMENT` per request and dynamically selects the backend
+implementation:
+
+| `SOLARSYS_ENVIRONMENT` | Runtime | Implementation |
+| --- | --- | --- |
+| `local-mock` | Functions emulator (`solarsys-dev`) | `mockApi(auth, signal)` |
+| `local-sql` | Functions emulator (`solarsys-dev`) | `sqlApi(auth, signal)` |
+| `dev` | Deployed `solarsys-dev` | `sqlApi(auth, signal)` |
+| `prod` | Deployed `solarsys-prod` | `sqlApi(auth, signal)` |
+
+`mockApi` uses the fixed synthetic fixture under `functions/src/api/mock`.
+`sqlApi` currently has the final interface shape but each method throws
+`HttpsError('unimplemented', 'SQL-backed API is not implemented')` until the SQL
+milestone is implemented.
+Inputs are validated at the callable boundary. Auth is forwarded but not
+enforced. Per-request client cancellation and the backend disconnect signal are
 cooperative and do not replace stale-response guards.
+
+Do not deploy the current SQL-stub state to active environments.
 
 The old deployment-test callable `emulatorHealth` is removed from source and
 will be deleted on the next deployment using the existing `--force` scripts.
@@ -176,11 +190,19 @@ Run the Angular application:
 npm start
 ```
 
-Run the complete local Firebase backend:
+Run the local backend against the mock implementation:
 
 ```powershell
-npm run srv
+npm run srv-mock
 ```
+
+Run the same local emulator stack with the SQL stub selected:
+
+```powershell
+npm run srv-sql
+```
+
+`npm run srv` remains available and delegates to `npm run srv-mock`.
 
 Stop stale Firebase emulator processes:
 
@@ -188,11 +210,8 @@ Stop stale Firebase emulator processes:
 npm run kill
 ```
 
-`npm run srv` is intentionally the only public startup command for the local
-backend. Do not add a family of public `srv:*` helper scripts unless the
-workflow requirements change.
-
-The command:
+Both local commands share one orchestrator script and keep the same startup
+workflow:
 
 1. Clears stale Firebase emulator ports.
 2. Builds Functions.
@@ -254,7 +273,9 @@ Defined in [`package.json`](../package.json):
 | Command | Purpose |
 | ------- | ------- |
 | `npm start` | Serve Angular with the local configuration |
-| `npm run srv` | Start and seed the persisted Firebase emulators |
+| `npm run srv` | Alias for `npm run srv-mock` |
+| `npm run srv-mock` | Start and seed persisted emulators with `local-mock` |
+| `npm run srv-sql` | Start and seed persisted emulators with `local-sql` |
 | `npm run kill` | Clear stale Firebase emulator ports |
 | `npm run build:dev` | Build Angular for `solarsys-dev` |
 | `npm run build:prod` | Build Angular for `solarsys-prod` |
@@ -273,6 +294,9 @@ This is intentional. CI never waits for confirmation, and a Function removed
 from source is automatically removed from Firebase on the next deployment.
 Do not remove `--force` as a generic safety cleanup; automatic source-to-cloud
 synchronization is the desired behavior.
+
+`predeploy:dev` and `predeploy:prod` validate alias-to-project mapping and
+matching `functions/.env.<alias>` values before deployment scripts run.
 
 ## GitHub deployment architecture
 
@@ -484,7 +508,9 @@ Preserve these decisions unless the developer explicitly changes them:
 3. Keep Functions and Storage in `me-west1`.
 4. Keep local, development, and production Angular configurations distinct.
 5. Never allow a deployable environment to connect to emulators.
-6. Use only `npm run srv` to start the local Firebase backend.
+6. Keep `npm run srv` as the default local backend entrypoint, and keep
+   `npm run srv-mock` and `npm run srv-sql` as explicit local implementation
+   selectors.
 7. Keep Angular port `4200` outside automatic port cleanup.
 8. Define local Auth fixtures in the isolated `emulatorUsers` array.
 9. Keep emulator seeding guarded, local-only, and idempotent.
@@ -503,8 +529,8 @@ Preserve these decisions unless the developer explicitly changes them:
 
 ## Completed outcome
 
-- Local Angular and Firebase emulator development works through `npm start` and
-  `npm run srv`.
+- Local Angular and Firebase emulator development works through `npm start`,
+  `npm run srv` (default mock), `npm run srv-mock`, and `npm run srv-sql`.
 - Development and production builds use separate Firebase client
   configurations.
 - Email/password Authentication is enabled in both projects.
