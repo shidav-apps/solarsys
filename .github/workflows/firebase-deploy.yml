@@ -51,6 +51,14 @@ jobs:
         if: github.ref_name == 'deploy-prod'
         run: npm run ci:build:prod
 
+      - name: Validate development deployment
+        if: github.ref_name == 'deploy-dev'
+        run: npm run predeploy:dev
+
+      - name: Validate production deployment
+        if: github.ref_name == 'deploy-prod'
+        run: npm run predeploy:prod
+
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
         with:

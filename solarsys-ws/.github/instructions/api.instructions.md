@@ -17,17 +17,18 @@ their configured projects. The shared callable handler resolves
 `SOLARSYS_ENVIRONMENT`, dynamically selects the backend provider, and delegates
 validated inputs to the selected `BackendApi` method.
 `local-mock` uses the fixture-backed `mockApi(auth, signal)` implementation.
-`local-sql`, `dev`, and `prod` use `sqlApi(auth, signal)`. Until SQL methods are
-implemented, every SQL API method throws
-`HttpsError('unimplemented', 'SQL-backed API is not implemented')`.
-It does not enforce authentication. Never put real customer or user data in
-the fixture.
+`local-sql`, `dev`, and `prod` use the same `sqlApi(auth, signal)`, which
+requires a Firebase-authenticated user at factory creation. Any authenticated
+user can read its exposed data. Call types and site/customer details come from
+SQL; dashboard calls and their assignments are synthetic proof-of-concept data.
+Missing customers and missing or ambiguous site areas use explicitly labelled
+synthetic values. Never put real customer or user data in the fixture.
 
 When adding an operation, define its request and response types together in
 `functions/src/models/api/<operation>.api.ts` and export them from the API
 barrel. Validate untrusted input at the callable boundary, and keep handlers
-thin. Pass auth
-without treating it as authorization until a security strategy is implemented.
+thin. Preserve the SQL authentication check and do not add roles or allowlists
+without an explicit authorization decision. Mock authentication is unchanged.
 Specify the request and response types explicitly in `onCall` generics;
 these types do not replace runtime validation.
 Do not silently turn failures into empty results. Keep continuation values

@@ -7,10 +7,22 @@ const scriptPath = fileURLToPath(import.meta.url);
 const workspaceRoot = path.resolve(path.dirname(scriptPath), '..');
 
 const [alias, expectedProjectId, expectedEnvironment] = process.argv.slice(2);
-const allowedTuples = new Set([
-  'dev|solarsys-dev|dev',
-  'prod|solarsys-prod|prod',
-]);
+const allowedTuples = {
+  'dev|solarsys-dev|dev': {
+    SOLARSYS_ENVIRONMENT: 'dev',
+    SOLARSYS_SQL_INSTANCE: 'solarsys-dev:me-west1:solarsydev',
+    SOLARSYS_SQL_DATABASE: 'OradSolar',
+    SOLARSYS_SQL_USER: 'sqlserver',
+    SOLARSYS_RUNTIME_SERVICE_ACCOUNT: 'solarsys-functions@solarsys-dev.iam.gserviceaccount.com',
+  },
+  'prod|solarsys-prod|prod': {
+    SOLARSYS_ENVIRONMENT: 'prod',
+    SOLARSYS_SQL_INSTANCE: 'solarsys-prod:me-west1:solarsysprod',
+    SOLARSYS_SQL_DATABASE: 'OradSolar',
+    SOLARSYS_SQL_USER: 'sqlserver',
+    SOLARSYS_RUNTIME_SERVICE_ACCOUNT: 'solarsys-functions@solarsys-prod.iam.gserviceaccount.com',
+  },
+};
 
 function fail(message) {
   console.error(message);
@@ -21,7 +33,8 @@ if (!alias || !expectedProjectId || !expectedEnvironment) {
   fail('Expected arguments: <alias> <projectId> <environment>');
 }
 
-if (!allowedTuples.has(`${alias}|${expectedProjectId}|${expectedEnvironment}`)) {
+const expected = allowedTuples[`${alias}|${expectedProjectId}|${expectedEnvironment}`];
+if (!expected) {
   fail('Unsupported deployment tuple.');
 }
 
@@ -51,7 +64,7 @@ function parseEnvironmentEntries(envFileRaw) {
         value: line.slice(equals + 1).trim(),
       };
     })
-    .filter((entry) => entry?.key === 'SOLARSYS_ENVIRONMENT');
+    .filter(Boolean);
 }
 
 async function main() {
@@ -62,21 +75,12 @@ async function main() {
 
   const envFilePath = path.join(workspaceRoot, 'functions', `.env.${alias}`);
   const envFileRaw = await readFile(envFilePath, 'utf8');
-  const environmentEntries = parseEnvironmentEntries(envFileRaw);
-
-  if (environmentEntries.length !== 1) {
-    fail(`Expected exactly one SOLARSYS_ENVIRONMENT entry in functions/.env.${alias}.`);
-  }
-
-  const [{ value }] = environmentEntries;
-  if (value !== expectedEnvironment) {
-    fail(
-      `functions/.env.${alias} SOLARSYS_ENVIRONMENT is "${value}", expected "${expectedEnvironment}".`,
-    );
-  }
-
-  if (value === 'local-mock' || value === 'local-sql') {
-    fail(`functions/.env.${alias} cannot use local environment value "${value}".`);
+  const entries = parseEnvironmentEntries(envFileRaw);
+  for (const [key, expectedValue] of Object.entries(expected)) {
+    const matches = entries.filter((entry) => entry.key === key);
+    if (matches.length !== 1 || matches[0].value !== expectedValue) {
+      fail(`Expected exactly one approved ${key} value in functions/.env.${alias}.`);
+    }
   }
 }
 

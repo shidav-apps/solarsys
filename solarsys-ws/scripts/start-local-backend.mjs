@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import process from 'node:process';
@@ -68,6 +69,22 @@ function runShellCommand(command, options = {}) {
 }
 
 async function main() {
+  if (alias === 'local-sql') {
+    const require = createRequire(path.join(workspaceRoot, 'functions', 'package.json'));
+    const { SecretManagerServiceClient } = require('@google-cloud/secret-manager');
+    const client = new SecretManagerServiceClient();
+    try {
+      const credentials = await client.auth.getClient();
+      const token = await credentials.getAccessToken();
+      if (!token.token) throw new Error('Empty access token');
+    } catch {
+      console.error('Usable Application Default Credentials are required for local SQL. Run gcloud auth application-default login and retry.');
+      process.exitCode = 1;
+      return;
+    } finally {
+      await client.close();
+    }
+  }
   const killExitCode = await runShellCommand('npm run kill');
   if (killExitCode !== 0) process.exit(killExitCode);
 

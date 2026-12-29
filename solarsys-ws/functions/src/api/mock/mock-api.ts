@@ -1,6 +1,6 @@
 import { type BackendApiFactory } from '../api';
 import { mockApplicationMetadata, mockDashboardCalls } from './mock-data';
-import { countMockDashboard, queryMockDashboard } from './dashboard-query';
+import { countMockDashboard, queryMockDashboard } from '../dashboard-query';
 import { mockDelay } from './mock-delay';
 
 export const mockApi: BackendApiFactory = (_auth, signal) => {

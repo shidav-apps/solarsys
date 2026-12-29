@@ -11,6 +11,7 @@ import {setGlobalOptions} from "firebase-functions";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {error} from "firebase-functions/logger";
+import {defineString} from "firebase-functions/params";
 import type {Api} from "@common-model";
 import type {BackendApi} from "./api/api";
 import {importBackendApiFactory, resolveBackendEnvironment} from "./api/environment";
@@ -30,6 +31,8 @@ import {validateGetDashboardCountsRequest, validateQueryDashboardRequest} from "
 // In the v1 API, each function can only serve one request per container, so
 // this will be the maximum concurrent request count.
 setGlobalOptions({region: "me-west1", maxInstances: 10});
+const runtimeServiceAccount = defineString("SOLARSYS_RUNTIME_SERVICE_ACCOUNT");
+const callableOptions = {serviceAccount: runtimeServiceAccount};
 
 async function handle<TRequest, TResponse>(
   request: CallableRequest<TRequest>,
@@ -48,11 +51,11 @@ async function handle<TRequest, TResponse>(
   }
 }
 
-export const getApplicationMetadata = onCall<void, Promise<Api.GetApplicationMetadataResponse>>((request, response) =>
+export const getApplicationMetadata = onCall<void, Promise<Api.GetApplicationMetadataResponse>>(callableOptions, (request, response) =>
   handle(request, response?.signal, (backendApi) => backendApi.getApplicationMetadata()));
 
-export const getDashboardCounts = onCall<Api.GetDashboardCountsRequest, Promise<Api.GetDashboardCountsResponse>>((request, response) =>
+export const getDashboardCounts = onCall<Api.GetDashboardCountsRequest, Promise<Api.GetDashboardCountsResponse>>(callableOptions, (request, response) =>
   handle(request, response?.signal, (backendApi) => backendApi.getDashboardCounts(validateGetDashboardCountsRequest(request.data))));
 
-export const queryDashboard = onCall<Api.QueryDashboardRequest, Promise<Api.QueryDashboardResponse>>((request, response) =>
+export const queryDashboard = onCall<Api.QueryDashboardRequest, Promise<Api.QueryDashboardResponse>>(callableOptions, (request, response) =>
   handle(request, response?.signal, (backendApi) => backendApi.queryDashboard(validateQueryDashboardRequest(request.data))));

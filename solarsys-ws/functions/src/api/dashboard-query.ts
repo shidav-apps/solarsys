@@ -1,6 +1,6 @@
 import { HttpsError } from 'firebase-functions/v2/https';
 import type { Api, Model } from '@common-model';
-import { validateGetDashboardCountsRequest } from '../validation';
+import { validateGetDashboardCountsRequest } from './validation';
 
 const collator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
 const priorities: readonly Model.Priority[] = ['critical', 'high', 'medium', 'low'];
@@ -27,7 +27,7 @@ function matches(row: Model.DashboardCallRow, filters: Model.DashboardFilters, n
     return (range.fromUtc === null || time >= Date.parse(range.fromUtc)) &&
       (range.toUtcExclusive === null || time < Date.parse(range.toUtcExclusive));
   };
-  // Mock-only literal matching; the production backend defines searchable fields.
+  // The proof-of-concept providers share literal matching over synthetic rows.
   const text = filters.text?.trim().toLocaleLowerCase('he');
   const textMatches = !text || [
     row.number, row.site.name, row.site.code, row.region.name, row.customer.name,
