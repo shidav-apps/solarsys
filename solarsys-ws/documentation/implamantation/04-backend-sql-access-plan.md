@@ -37,8 +37,10 @@ SQL dependencies must not initialize in `local-mock`.
 
 The existing synchronous `BackendApiFactory` signature stays unchanged.
 `sqlApi(auth, signal)` must synchronously throw
-`HttpsError('unauthenticated', ...)` when `auth` is absent, before returning an
-API object or initializing SQL. This applies to every SQL environment,
+`HttpsError('unauthenticated', 'Authentication required')` when `auth` is
+absent, before returning an API object or initializing SQL. Any authenticated
+Firebase user may read the data exposed by these API methods; do not require
+additional roles, claims or an allowlist. This applies to every SQL environment,
 including `prod`; do not change mock authentication behavior. SQL connection
 setup remains asynchronous and lazy inside the returned methods.
 
@@ -253,9 +255,10 @@ directly. Instead, implement the following with the SQL work:
   instances. Use a single shared initialization promise for concurrent calls.
   Fetch the secret and configure the connector only after environment and auth
   checks succeed.
-- Start with pool `min: 0`, `max: 2`, bounded acquisition, connection and query
-  timeouts, and idle connection cleanup. Confirm the installed driver APIs and
-  test the actual values. Each separately scaled callable instance and each
+- Use pool `min: 0`, `max: 2`, a 15-second pool acquisition timeout, a
+  10-second SQL connection timeout, a 20-second SQL request timeout, and a
+  30-second idle timeout. Verify these settings against the installed driver
+  APIs and test their behavior. Each separately scaled callable instance and each
   developer has its own pool; `maxInstances: 10` on three callables can
   multiply database connections. Review each target instance's capacity and
   platform scaling behavior before its deployment.
@@ -293,29 +296,36 @@ rely on the dev counts.
    fixed-width strings, validate nonempty string codes and descriptions,
    reject duplicate normalized codes, and fail explicitly if the result is
    empty or exceeds 100 rows. Do not silently discard rows or invent substitutes.
-   Sort the validated options deterministically by code in application code.
+   Sort the validated options by code using JavaScript string code-unit order
+   in application code; do not use locale-dependent ordering.
 2. Map each normalized code to `ReferenceOption.id` and its description to
    `ReferenceOption.label`. This is the only real business data returned.
 3. Use the existing validated, synthetic mock metadata and dashboard rows for
    all other fields. Replace metadata `callTypes` with those SQL options and
    replace `diagnoses` with one clearly labeled synthetic diagnosis per call
-   type: a stable synthetic ID derived from the code and `callTypeId` equal to
-   that code. In stable fixture order, assign each synthetic dashboard row a
-   call type and its matching diagnosis round-robin from the sorted options.
-   Preserve all other fixture references and fields.
+   type: ID `poc-diagnosis:<code>`, label `אבחון לדוגמה`, and `callTypeId`
+   equal to that code. In stable fixture order, assign each synthetic dashboard
+   row a call type and its matching diagnosis round-robin from the sorted
+   options. Preserve all other fixture references and fields.
 4. Build metadata, counts and dashboard results from this same deterministic
    dataset construction. Validate reference consistency: every row's call type
    is in metadata, every diagnosis belongs to its row's call type, and all
    remaining site/customer/region/technician references remain consistent.
    Counts, filters, sorting, date handling and pagination use the existing
    dashboard semantics. Do not add simulated mock latency to SQL.
-5. Real reference values may change between calls or instances. Include a
-   deterministic fingerprint of the normalized, sorted SQL options in
-   **SQL-only** continuation state. If it differs on a subsequent page, return
-   an explicit error requiring the query to restart instead of silently
-   returning inconsistent pages. Keep continuations opaque and query-specific;
-   preserve existing mock tokens. Do not promise snapshot consistency across
-   independent metadata/count/dashboard requests when the SQL source changes.
+5. Real reference values may change between calls or instances. Compute a
+   dataset revision as the lowercase SHA-256 hex digest of the UTF-8 bytes of
+   `JSON.stringify(options.map(({ id, label }) => [id, label]))`, with the
+   options in the code-unit order above. Wrap each non-null shared dashboard
+   continuation for SQL as URI-encoded JSON with exactly the fields
+   `{ version: 1, revision, continuation }`, where `continuation` is the
+   unchanged shared helper token. Reject malformed SQL envelopes with
+   `HttpsError('invalid-argument', 'Invalid dashboard continuation')`. If the
+   revision differs on a subsequent page, throw
+   `HttpsError('failed-precondition', 'Dashboard data changed; restart query')`
+   rather than returning inconsistent pages. Keep tokens opaque and
+   query-specific; preserve existing mock tokens. Do not promise snapshot
+   consistency across independent requests when the SQL source changes.
 
 No diagnosis, dashboard call, site, customer, technician, status, date, count or
 relationship in this proof of concept represents actual business records.
@@ -342,15 +352,14 @@ the SQL-derived reference values, customer records or query results.
 
 ## Security and failure behavior
 
-Firebase authentication is not application authorization. The current callable
-functions do not enforce it, and an authenticated Firebase user may be able to
-retrieve real reference data. In particular, check whether public
-email/password registration is enabled in each project: a valid account alone
-may not be an acceptable access boundary. Before deploying real-data access
-in either environment, obtain explicit owner approval of that environment's
-exposure and put the owner's chosen access controls in place; do not invent an
-authorization policy as part of this plan. Application user authentication is
-separate from the automatic Google runtime identity.
+The owner chose to allow any authenticated Firebase user to read the data
+exposed by these methods in all SQL environments. Do not add a role check or
+user allowlist. Unauthenticated users must be rejected. Check each project's
+sign-up settings and document the resulting exposure: anyone who can obtain
+an account or use the temporary test credentials can access that data.
+Application user authentication is separate from the automatic Google runtime
+identity. Deployment and production use still require the approvals described
+above.
 
 Use parameterized Kysely queries; never interpolate untrusted values into SQL.
 Although only reference data is currently read, the provisional dev
@@ -361,9 +370,15 @@ privileges separately.
 Propagate `HttpsError` values through the existing handler. Categorize
 configuration, permission, connection, timeout, invalid-source-data and query
 failures in server logs without secret values, SQL result rows, user data or
-raw driver errors that might contain them. Return stable, non-sensitive
-callable errors; never return empty success-shaped responses or silently switch
-to mock. Validate requests and response shapes as before.
+raw driver errors that might contain them. Use
+`HttpsError('failed-precondition', 'SQL configuration is invalid')` for invalid
+SQL configuration and `HttpsError('failed-precondition',
+'SQL reference data is invalid')` for invalid source data. Map recognized
+database timeouts to `HttpsError('deadline-exceeded', 'Database request timed out')`;
+map other secret, connection and query failures to the existing generic
+`HttpsError('internal', 'Unable to complete request')`. Preserve existing
+request-validation errors. Never return empty success-shaped responses or
+silently switch to mock.
 
 ## Implementation checklist
 
@@ -374,10 +389,11 @@ to mock. Validate requests and response shapes as before.
       SQL instances remain separate.
 - [x] Verify the production SQL login, password secret and database with a
       read-only `SELECT 1`.
-- [ ] Independently verify production schema compatibility and decide data
-      exposure controls.
-- [ ] Confirm acceptable dev and production access controls and review the
-      synthetic proof-of-concept mapping before either environment is deployed.
+- [ ] Independently verify production schema compatibility and review the
+      exposure resulting from each project's sign-up settings.
+- [x] Confirm that any authenticated user may read the exposed SQL data.
+- [ ] Review the synthetic proof-of-concept mapping before either environment
+      is deployed.
 - [ ] Add and lock the SQL/Secret Manager dependencies; build against Node 24.
 - [ ] Implement the minimal schema, lazy connector/pool and data service;
       verify concurrent initialization, bounded resources, cleanup and retry
