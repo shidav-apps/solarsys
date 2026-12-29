@@ -5,8 +5,8 @@
 This plan introduces an explicit backend environment and separates the current
 mock API from the future SQL-backed API. Firebase callable Functions remain the
 only backend transport in every environment. The shared `handle` function in
-`functions/src/index.ts` becomes the single decision point that selects an API
-implementation.
+`functions/src/index.ts` resolves the validated environment and uses its lazy
+factory importer to create the selected API implementation.
 
 This step creates the SQL API in its final structural shape, but does not connect
 to Cloud SQL or add the connector, migrations, schema, credentials, or seed
@@ -106,8 +106,8 @@ Refactor the current API files into these responsibilities:
 | `functions/src/api/api.ts` | Declare and export `BackendApi`, `BackendAuth`, and `BackendApiFactory`. It contains no mock or SQL implementation. |
 | `functions/src/api/mock/mock-api.ts` | Export `mockApi(auth, signal)` and contain the behavior currently implemented by `api(auth, signal)`. Reuse the existing mock data, delay, and dashboard-query helpers without changing behavior. |
 | `functions/src/api/sql/sql-api.ts` | Export `sqlApi(auth, signal)` with the same factory shape. Return a complete `BackendApi`; every method initially throws `HttpsError("unimplemented", ...)`. |
-| `functions/src/api/environment.ts` | Define `SOLARSYS_ENVIRONMENT`, its four-value TypeScript union, strict parsing, and runtime/project consistency validation. It does not choose an API implementation. |
-| `functions/src/index.ts` | Keep `handle` as the only selection point. Dynamically import the selected factory, create the API, and invoke the requested operation. |
+| `functions/src/api/environment.ts` | Define `SOLARSYS_ENVIRONMENT`, its four-value TypeScript union, strict parsing, runtime/project consistency validation, and the lazy API factory importer for each valid environment. |
+| `functions/src/index.ts` | Resolve the environment, await its API factory importer, create the API, and invoke the requested operation. |
 
 Use these exact shared factory types:
 
@@ -127,11 +127,14 @@ export const sqlApi: BackendApiFactory = (_auth, _signal) => { /* stub */ };
 ```
 
 `handle` imports `BackendApi` as a type and imports no provider at module scope.
-Inside its existing `try`, resolve the environment and use an exhaustive switch:
+Each validated environment tuple owns an async `apiFactory` importer:
 
-- `local-mock`: `await import('./api/mock/mock-api')`, then call `mockApi`.
-- `local-sql`, `dev`, and `prod`: `await import('./api/sql/sql-api')`, then
-  call `sqlApi`.
+- `local-mock`: dynamically import `./mock/mock-api.js` and return `mockApi`.
+- `local-sql`, `dev`, and `prod`: dynamically import `./sql/sql-api.js` and
+  return `sqlApi`.
+
+Inside its existing `try`, `handle` resolves the environment, awaits
+`importBackendApiFactory(environment)`, and calls the returned factory.
 
 Pass `request.auth` and the existing signal unchanged. Invoke the supplied
 operation exactly once with the selected `BackendApi`.
@@ -325,9 +328,9 @@ introduce a default Firebase project alias.
 - [x] Validate all four environment/emulator/project tuples.
 - [x] Log invalid configuration details and return the stable
       `failed-precondition` error.
-- [x] Change `handle` to dynamically select `mockApi()` only for `local-mock`.
-- [x] Change `handle` to dynamically select `sqlApi()` for `local-sql`, `dev`,
-      and `prod`.
+- [x] Map `local-mock` to a lazy `mockApi` factory importer in its environment tuple.
+- [x] Map `local-sql`, `dev`, and `prod` to lazy `sqlApi` factory importers in
+      their environment tuples.
 - [x] Invoke each callable operation exactly once with the selected API.
 - [x] Keep all callable exports thin and free of provider-selection logic.
 - [x] Use the exact implementation-neutral error log and fallback error.
@@ -397,9 +400,10 @@ Implemented on December 29, 2026:
   the environment, emulator state, and Firebase project tuple. Invalid
   configurations log their non-secret details and return the stable
   `failed-precondition` error.
-- Changed the shared callable handler to dynamically import only the selected
-  provider: `local-mock` uses `mockApi`, while `local-sql`, `dev`, and `prod`
-  use `sqlApi`. Callable exports remain transport and validation boundaries.
+- Added lazy API factory importers to the validated environment tuples:
+  `local-mock` imports `mockApi`, while `local-sql`, `dev`, and `prod` import
+  `sqlApi`. The shared callable handler awaits the selected importer; callable
+  exports remain transport and validation boundaries.
 - Added the `local-mock` and `local-sql` Firebase aliases and committed
   non-secret `.env` files for all four environments, with exact root
   `.gitignore` exceptions so those four files remain tracked while other dotenv

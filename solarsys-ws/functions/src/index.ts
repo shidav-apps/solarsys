@@ -13,7 +13,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {error} from "firebase-functions/logger";
 import type {Api} from "@common-model";
 import type {BackendApi} from "./api/api";
-import {resolveBackendEnvironment} from "./api/environment";
+import {importBackendApiFactory, resolveBackendEnvironment} from "./api/environment";
 import {validateGetDashboardCountsRequest, validateQueryDashboardRequest} from "./api/validation";
 
 // Start writing functions
@@ -38,27 +38,8 @@ async function handle<TRequest, TResponse>(
 ): Promise<TResponse> {
   try {
     const environment = resolveBackendEnvironment();
-    let backendApi: BackendApi;
-
-    switch (environment) {
-    case "local-mock": {
-      const {mockApi} = await import("./api/mock/mock-api.js");
-      backendApi = mockApi(request.auth, signal);
-      break;
-    }
-    case "local-sql":
-    case "dev":
-    case "prod": {
-      const {sqlApi} = await import("./api/sql/sql-api.js");
-      backendApi = sqlApi(request.auth, signal);
-      break;
-    }
-    default: {
-      const exhaustive: never = environment;
-      throw new Error(`Unknown backend environment: ${exhaustive}`);
-    }
-    }
-
+    const apiFactory = await importBackendApiFactory(environment);
+    const backendApi = apiFactory(request.auth, signal);
     return await operation(backendApi);
   } catch (cause) {
     if (cause instanceof HttpsError) throw cause;
