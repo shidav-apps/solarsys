@@ -1,0 +1,58 @@
+@let editing = store.editing();
+<div class="filter-heading">סינון לפי</div>
+<div class="chips">
+  @for (item of store.filters(); track item.id) {
+    <lib-filter-chip #chip="libFilterChip" [label]="item.label" [clearLabel]="'ניקוי ' + item.label"
+      [active]="item.active" [summary]="item.summary" [open]="editing?.id === item.id"
+      (openChange)="store.open(item)" (clear)="clear(item.id, chip)" />
+    @if (editing && editing.id === item.id) {
+      <lib-anchored-popup [anchor]="chip.origin()" [label]="item.label" [width]="item.popupWidth"
+        [open]="true" [constrainContent]="item.searchable" (dismissed)="store.dismiss(item.id)">
+        <h2>
+          <span>סינון לפי {{ item.label }}</span>
+          @if (item.searchable && editing.kind === 'options') {
+            <span class="selection-count" aria-live="polite">{{ editing.selected.length }} מתוך {{ item.options.length }} נבחרו</span>
+          }
+        </h2>
+        @switch (editing.kind) {
+          @case ('text') {
+            <label class="text-field"><span class="text-label">טקסט חופשי</span>
+              <input libTextInput type="text" [formField]="textField" />
+            </label>
+            <p class="popup-hint">החיפוש מתבצע בנתוני הקריאות</p>
+          }
+          @case ('date') {
+            <div class="date-caption">טווחים מהירים</div>
+            <div class="date-presets">
+              <button libButton type="button" [attr.aria-pressed]="editing.preset === 'today'" (click)="store.choosePreset('today')">היום</button>
+              <button libButton type="button" [attr.aria-pressed]="editing.preset === 'last7'" (click)="store.choosePreset('last7')">7 ימים {{ item.id === 'opened' ? 'אחרונים' : 'הבאים' }}</button>
+              <button libButton type="button" [attr.aria-pressed]="editing.preset === 'last30'" (click)="store.choosePreset('last30')">30 ימים {{ item.id === 'opened' ? 'אחרונים' : 'הבאים' }}</button>
+            </div>
+            <div class="date-caption custom-range">טווח מותאם אישית</div>
+            <div class="date-fields">
+              <label>מתאריך <input libTextInput type="date" [formField]="fromField" [attr.aria-invalid]="store.invalidDates() ? 'true' : null" /></label>
+              <label>עד תאריך <input libTextInput type="date" [formField]="toField" [attr.aria-invalid]="store.invalidDates() ? 'true' : null" /></label>
+            </div>
+            <p class="popup-hint">אפשר להזין את שני התאריכים או להשאיר אחד מהם פתוח</p>
+            @if (store.invalidDates()) {
+              <p class="date-error" role="alert">תאריך ההתחלה חייב להיות לפני תאריך הסיום או זהה לו.</p>
+            }
+          }
+          @case ('options') {
+            <lib-checkbox-list [options]="item.options" [selected]="editing.selected" [searchable]="item.searchable"
+              searchLabel="חיפוש אפשרויות" removeLabel="הסרת" selectionPlaceholder="הפריטים שנבחרו יופיעו כאן"
+              (selectionChange)="store.setSelection($event)" />
+          }
+        }
+        <div class="popup-actions">
+          <button libButton variant="primary" type="button" [disabled]="store.invalidDates()"
+            (click)="apply(chip)">החלה</button>
+          <button libButton type="button" (click)="clear(item.id, chip)">ניקוי</button>
+        </div>
+      </lib-anchored-popup>
+    }
+  }
+</div>
+@if (store.hasActiveFilters()) {
+  <button type="button" class="clear-all" (click)="clearAll()">ניקוי הכל</button>
+}

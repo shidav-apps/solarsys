@@ -11,6 +11,12 @@
   "hosting": {
     "public": "dist/main-app/browser",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "headers": [
+      {
+        "regex": "^/[^.]*$|^/index\\.html$",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ],
     "rewrites": [
       {
         "source": "**",

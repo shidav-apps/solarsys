@@ -82,6 +82,8 @@ for both remote projects. It declares:
 - Second-generation Cloud Functions from [`functions/`](../functions/).
 - Firebase Hosting from `dist/main-app/browser`.
 - Single-page application rewrites to `index.html`.
+- Revalidation of the application shell for extensionless routes and
+  `index.html`; deployable bundles use content-hashed filenames.
 - Cloud Storage rules from [`storage.rules`](../storage.rules).
 - Email/password Firebase Authentication.
 - Local Auth, Functions, and Storage emulators.
@@ -141,11 +143,46 @@ Functions options:
 setGlobalOptions({region: "me-west1", maxInstances: 10});
 ```
 
-The current deployed callable Function is `emulatorHealth`, which returns:
+The source exports three callable Functions: `getApplicationMetadata`,
+`getDashboardCounts`, and `queryDashboard`. `functions/src/index.ts` resolves
+`SOLARSYS_ENVIRONMENT` per request and dynamically selects the backend
+implementation:
 
-```json
-{ "status": "ok" }
-```
+| `SOLARSYS_ENVIRONMENT` | Runtime | Implementation |
+| --- | --- | --- |
+| `local-mock` | Functions emulator (`solarsys-dev`) | `mockApi(auth, signal)` |
+| `local-sql` | Functions emulator (`solarsys-dev`) | `sqlApi(auth, signal)` |
+| `dev` | Deployed `solarsys-dev` | `sqlApi(auth, signal)` |
+| `prod` | Deployed `solarsys-prod` | `sqlApi(auth, signal)` |
+
+`mockApi` uses the fixed synthetic fixture under `functions/src/api/mock`.
+The SQL implementation requires a Firebase-authenticated user before opening
+SQL resources. Any authenticated user can read the exposed data; there are no
+additional role or allowlist checks. Inputs are validated at the callable
+boundary. Cancellation is cooperative and does not replace stale-response guards.
+
+**Proof of concept:** call types, sites, associated customers, addresses, and
+uniquely matched site areas come from SQL. Dashboard calls, their assignment to
+sites, diagnoses, counts, and other relationships are synthetic and do not
+represent real service activity. A missing customer or missing/ambiguous area
+uses an explicitly labelled example value; a customer with no name is labelled
+unknown. Missing addresses stay blank and contacts are not exposed. The existing
+metadata contract lists customers through their sites, not customers without
+sites. The same mapping is used in each SQL environment. Continuations detect
+changes to mapped reference data between pages, but independent requests and
+the reference queries within them are not a database snapshot.
+
+The Kysely schema describes every column of the four currently queried tables
+as verified in dev and production. Those types do not change which columns the
+API reads or exposes.
+
+Email/password account creation is enabled in both projects. Anyone who can
+create an account or use the temporary test credentials can access the exposed
+SQL-backed data. Review this exposure before broader use.
+
+The old deployment-test callable `emulatorHealth` is removed from source and
+the existing `--force` scripts delete it when it is still deployed.
+Changes are not deployed automatically from the working tree.
 
 The Functions runtime is Node.js 24. New Functions should use second-generation
 triggers and normally inherit the global `me-west1` region and
@@ -154,7 +191,8 @@ triggers and normally inherit the global `me-west1` region and
 Environment-specific Function configuration must use
 `firebase-functions/params`:
 
-- Use `defineSecret` for sensitive values.
+- Use `defineSecret` for sensitive values, except for the SQL password described
+  below.
 - Set each secret separately in `solarsys-dev` and `solarsys-prod`.
 - Use typed parameters such as `defineString` for non-secret values.
 - Do not use legacy `functions.config()`;
@@ -170,11 +208,19 @@ Run the Angular application:
 npm start
 ```
 
-Run the complete local Firebase backend:
+Run the local backend against the mock implementation:
 
 ```powershell
-npm run srv
+npm run srv-mock
 ```
+
+Run the same local emulator stack against the development SQL instance:
+
+```powershell
+npm run srv-sql
+```
+
+`npm run srv` remains available and delegates to `npm run srv-mock`.
 
 Stop stale Firebase emulator processes:
 
@@ -182,11 +228,8 @@ Stop stale Firebase emulator processes:
 npm run kill
 ```
 
-`npm run srv` is intentionally the only public startup command for the local
-backend. Do not add a family of public `srv:*` helper scripts unless the
-workflow requirements change.
-
-The command:
+Both local commands share one orchestrator script and keep the same startup
+workflow:
 
 1. Clears stale Firebase emulator ports.
 2. Builds Functions.
@@ -198,6 +241,37 @@ The command:
 
 Angular port `4200` is intentionally not killed; the developer stops the Angular
 server manually.
+On a shared machine, inspect the emulator ports and obtain approval before
+the startup script terminates any existing processes.
+
+For `srv-sql`, run `gcloud auth application-default login` once and refresh the
+credentials when required. ADC is distinct from Firebase CLI login. Developers
+need Cloud SQL Client on the dev project and secret accessor on the dev SQL
+password secret. Mock-only development requires neither ADC nor SQL access.
+The emulator's Firebase user must also sign in; Google ADC is not app auth.
+
+### SQL connections and secret
+
+The dev and local SQL modes use `solarsys-dev:me-west1:solarsydev`; prod uses
+`solarsys-prod:me-west1:solarsysprod`. Each uses its own project's
+`SOLARSYS_SQL_PASSWORD` Secret Manager secret and configured dedicated runtime
+account. The database and login are configured separately in each alias file.
+No passwords belong in those files.
+
+The SQL secret is fetched directly using ADC only during lazy SQL initialization.
+Unlike unrelated secrets, it is deliberately not bound with `defineSecret`:
+the emulator otherwise attempts secret access even for mock invocations.
+The value is kept in memory. After rotation, restart the local emulators and
+restart or redeploy affected cloud runtimes to pick up the latest version.
+
+Each callable process has a pool of at most two connections, with up to ten
+instances per callable. Three independently scaling callables can therefore
+use up to 60 database connections, in addition to developers and other clients;
+review capacity and actual platform scaling before deployment.
+The current SQL logins can write to the source table even though this code
+only issues reads. Provision dedicated least-privilege read-only SQL logins
+before broader use. Rotate the previously exposed development password and
+update its secret before broader use.
 
 ### Emulator ports
 
@@ -248,7 +322,9 @@ Defined in [`package.json`](../package.json):
 | Command | Purpose |
 | ------- | ------- |
 | `npm start` | Serve Angular with the local configuration |
-| `npm run srv` | Start and seed the persisted Firebase emulators |
+| `npm run srv` | Alias for `npm run srv-mock` |
+| `npm run srv-mock` | Start and seed persisted emulators with `local-mock` |
+| `npm run srv-sql` | Start and seed persisted emulators with `local-sql` |
 | `npm run kill` | Clear stale Firebase emulator ports |
 | `npm run build:dev` | Build Angular for `solarsys-dev` |
 | `npm run build:prod` | Build Angular for `solarsys-prod` |
@@ -267,6 +343,10 @@ This is intentional. CI never waits for confirmation, and a Function removed
 from source is automatically removed from Firebase on the next deployment.
 Do not remove `--force` as a generic safety cleanup; automatic source-to-cloud
 synchronization is the desired behavior.
+
+`predeploy:dev` and `predeploy:prod` validate the alias, environment, instance,
+database, login and dedicated runtime account against their approved tuples.
+The workflow runs the corresponding check before Google authentication.
 
 ## GitHub deployment architecture
 
@@ -411,8 +491,10 @@ continue working as Firebase adds deployment prerequisites.
 
 ### Runtime service-account bindings
 
-Each deployer has `roles/iam.serviceAccountUser` on only its matching project's
-default Compute and App Engine runtime accounts.
+Each deployer has `roles/iam.serviceAccountUser` on its matching project's
+dedicated Functions runtime account (and the existing default accounts).
+The callables use the dedicated account; it has Cloud SQL Client on its project
+and secret accessor on that project's SQL password secret.
 
 Development:
 
@@ -478,7 +560,9 @@ Preserve these decisions unless the developer explicitly changes them:
 3. Keep Functions and Storage in `me-west1`.
 4. Keep local, development, and production Angular configurations distinct.
 5. Never allow a deployable environment to connect to emulators.
-6. Use only `npm run srv` to start the local Firebase backend.
+6. Keep `npm run srv` as the default local backend entrypoint, and keep
+   `npm run srv-mock` and `npm run srv-sql` as explicit local implementation
+   selectors.
 7. Keep Angular port `4200` outside automatic port cleanup.
 8. Define local Auth fixtures in the isolated `emulatorUsers` array.
 9. Keep emulator seeding guarded, local-only, and idempotent.
@@ -497,8 +581,8 @@ Preserve these decisions unless the developer explicitly changes them:
 
 ## Completed outcome
 
-- Local Angular and Firebase emulator development works through `npm start` and
-  `npm run srv`.
+- Local Angular and Firebase emulator development works through `npm start`,
+  `npm run srv` (default mock), `npm run srv-mock`, and `npm run srv-sql`.
 - Development and production builds use separate Firebase client
   configurations.
 - Email/password Authentication is enabled in both projects.

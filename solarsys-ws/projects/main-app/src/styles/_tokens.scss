@@ -24,6 +24,7 @@
   --color-faint: var(--neutral-400);
   --color-line: var(--neutral-200);
   --color-line-subtle: var(--color-primary-50);
+  --color-scrollbar-thumb: var(--primary-400);
   --color-canvas: var(--neutral-100);
   --color-surface: var(--neutral-0);
   --color-surface-secondary: var(--neutral-50);
@@ -35,7 +36,7 @@
   // Semantic colors
   --color-info: var(--color-primary);
   --color-info-background: var(--primary-75);
-  --color-success: var(--success-500);
+  --color-success: var(--success-600);
   --color-success-background: var(--success-50);
   --color-warning: var(--warning-500);
   --color-warning-background: var(--warning-50);
@@ -56,6 +57,11 @@
   --color-priority-high: var(--yellow-550);
   --color-priority-medium: var(--color-primary);
   --color-priority-low: var(--color-faint);
+
+  --color-dashboard-card-unassigned-accent: var(--yellow-500);
+  --color-dashboard-card-today-accent: var(--blue-350);
+  --color-dashboard-card-handled-accent: var(--green-500);
+  --color-dashboard-card-handled-icon: var(--success-500);
 
   --color-highlight-background: var(--yellow-25);
   --color-highlight-border: var(--yellow-250);
@@ -101,7 +107,7 @@
   --focus-ring-color: var(--color-primary-100);
 
   // Layout, elevation, and motion
-  --layout-content-max-width: 1600px;
+  --layout-content-max-width: 1920px;
   --layout-top-bar-height: 56px;
   --layout-modal-min-width: 1260px;
   --layout-modal-max-width: 1460px;
@@ -114,4 +120,6 @@
   --shadow-modal: 0 30px 80px color-mix(in srgb, var(--neutral-1000) 30%, transparent);
   --color-overlay: color-mix(in srgb, var(--primary-700) 28%, transparent);
   --transition-duration: 150ms;
+  --transition-login-duration: 1s;
+  --transition-login-card-duration: 750ms;
 }

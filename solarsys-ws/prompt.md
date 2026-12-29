@@ -1,0 +1,1 @@
+diversify the numbers between the statuses so that they are not equal and in fact there are lots more closed then anything else .

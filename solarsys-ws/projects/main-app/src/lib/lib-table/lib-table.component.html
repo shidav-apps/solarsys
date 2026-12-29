@@ -1,0 +1,32 @@
+@let vm = store.vm();
+
+<ng-template #defaultCellTemplate let-value>
+  {{ value }}
+</ng-template>
+
+<ng-template #defaultHeaderTemplate let-header>
+  {{ header }}
+</ng-template>
+
+<div class="header-area" role="rowgroup">
+  <lib-header-row [columns]="vm.columns" />
+</div>
+@if (pending()) {
+  <div class="pending" role="status">טוען...</div>
+}
+<cdk-virtual-scroll-viewport
+  role="rowgroup"
+  tabindex="0"
+  (keydown)="onViewportKeydown($event)"
+  [itemSize]="rowHeight()"
+  [style.--rows-count]="vm.rows.length"
+  [style.display]="pending() ? 'none' : null"
+>
+  <lib-data-row
+    [row]="row"
+    *cdkVirtualFor="let row of vm.rows; trackBy: trackByRowKey"
+    [class.clickable]="vm.selectionMode !== 'none'"
+    [class.selected]="(row.isSelected) && (vm.selectionMode === 'select')"
+    (click)="toggleSelection(row.key)"
+  />
+</cdk-virtual-scroll-viewport>

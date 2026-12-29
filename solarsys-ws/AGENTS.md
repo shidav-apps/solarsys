@@ -10,6 +10,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Prefer type inference when the type is obvious
 - Avoid the `any` type; use `unknown` when type is uncertain
 
+## Tests
+
+- Do not create any `.spec.ts` files, for components, services, or any other code.
+- Do not create component tests.
+- Use existing tests and other appropriate validation without creating new `.spec.ts` files.
+
 ## Angular Best Practices
 
 - Always use standalone components over NgModules
@@ -29,6 +35,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ## Components
 
 - Keep components small and focused on a single responsibility
+- Use the component host as the wrapper when possible. Avoid extra wrapper elements unless needed for semantics, accessibility, or layout.
+- Use the shared `lib-icon` component with a named icon for application SVG icons; keep logos and illustrations as images.
 - Use `input()` and `output()` functions instead of decorators
 - Use `model()` for two-way bound properties with `[(prop)]` syntax instead of pairing `input()` with `output()`
 - Use `computed()` for derived state
@@ -40,6 +48,13 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT use `ngStyle`, use `style` bindings instead
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
 - Reference the HTML and SCSS files using paths relative to the component TypeScript file.
+
+## Reusable widgets
+
+- Look for reusable widgets when building UI, especially form controls and small recurring elements.
+- Propose each new or extracted widget and obtain the user's approval before creating it, including when moving an existing component into the library.
+- Place approved portable widgets under `projects/main-app/src/lib`. Keep them independent of application-specific behavior, design tokens, and global style classes.
+- Give each widget its own CSS custom properties with usable defaults for styling. Consumers can map application design tokens to those widget properties outside the widget.
 
 ## State Management
 

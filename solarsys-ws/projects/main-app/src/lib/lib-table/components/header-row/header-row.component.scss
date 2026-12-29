@@ -1,0 +1,46 @@
+:host {
+    display: flex;
+    flex-direction: row;
+    font-weight: var(--lib-table-header-font-weight, bold);
+    font-size: var(--lib-table-header-font-size, inherit);
+    height: var(--lib-table-header-height, var(--row-height));
+    box-shadow: var(--lib-table-header-shadow, 0px 2px 4px rgba(11, 25, 48, 0.12));
+    padding-inline-end: var(--lib-table-header-padding-end, 8px);
+    direction: var(--lib-table-row-direction, inherit);
+    overflow-x: hidden;
+
+    .cell {
+        width: calc(var(--width) * 1px);
+        flex-shrink: 0;
+        flex-basis: calc(var(--width) * 1px);
+        flex-grow: var(--grow);
+        flex-shrink: 0;
+        overflow: hidden;  
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        user-select: none;
+        padding: 8px;
+
+        .sort-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--lib-table-header-hover-color, #173c77);
+            }
+
+            &:focus-visible {
+                outline: 3px solid var(--lib-table-focus-color, #6b95dd);
+                outline-offset: 2px;
+            }
+        }
+    }
+}

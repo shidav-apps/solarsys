@@ -1,0 +1,5 @@
+:host {
+  display: grid;
+  block-size: var(--lib-divider-thickness, 1px);
+  background: var(--lib-divider-color, #ddd);
+}

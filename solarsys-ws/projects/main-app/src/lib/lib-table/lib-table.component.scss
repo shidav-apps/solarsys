@@ -1,0 +1,68 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    --p-lib-table-row-selected-background: var(--lib-table-row-selected-bg-color, var(--p-20, lightgray));
+    --p-lib-table-header-text-color: var(--lib-table-header-text-color, var(--p-700, #24303a));
+    --p-lib-table-row-background: var(--lib-table-row-background, var(--p-50, #f3e5f5));
+    --p-lib-table-row-alternate-background: var(--lib-table-row-alternate-background, var(--p-100, #e1bee7));
+
+  .header-area {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background-color: var(--lib-table-header-background, white);
+    color: var(--p-lib-table-header-text-color);
+    direction: var(--lib-table-viewport-direction, inherit);
+    overflow-y: var(--lib-table-header-overflow-y, visible);
+    scrollbar-color: var(--lib-table-header-scrollbar-color, auto);
+  } // .header-area
+
+  .pending {
+    display: var(--lib-table-pending-display, grid);
+    min-height: 160px;
+    place-items: center;
+    color: var(--color-muted);
+  }
+
+  cdk-virtual-scroll-viewport {
+    max-height: inherit;
+    height: calc(var(--row-height) * var(--rows-count));
+    overflow-x: hidden;
+    overflow-y: var(--lib-table-viewport-overflow-y, auto);
+    direction: var(--lib-table-viewport-direction, inherit);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lib-table-results-enter var(--lib-table-results-enter-duration, 0s) ease-out;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--lib-table-focus-color, #6b95dd);
+      outline-offset: -3px;
+    }
+
+    @keyframes lib-table-results-enter {
+      from { opacity: 0; }
+    }
+
+    lib-data-row {
+      direction: var(--lib-table-row-direction, inherit);
+      &:nth-child(2n) {
+        background-color: var(--p-lib-table-row-background);
+      }
+
+      &.selected {
+        background-color: var(--p-lib-table-row-alternate-background);
+      }
+
+      &.clickable:hover {
+        cursor: pointer;
+        &:not(.selected):hover {
+          background-color: var(--b-hover);
+        }
+      }
+    }
+
+
+  }
+}
+ 

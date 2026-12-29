@@ -1,7 +1,9 @@
 {
   "projects": {
     "dev": "solarsys-dev",
-    "prod": "solarsys-prod"
+    "prod": "solarsys-prod",
+    "local-mock": "solarsys-dev",
+    "local-sql": "solarsys-dev"
   },
   "targets": {},
   "etags": {}

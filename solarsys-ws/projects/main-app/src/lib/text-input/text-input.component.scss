@@ -1,0 +1,27 @@
+:host {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--lib-text-input-min-height, 42px);
+  padding-inline: var(--lib-text-input-padding-inline, 6px);
+  border: var(--lib-text-input-border, 1px solid #767676);
+  border-radius: var(--lib-text-input-border-radius, 4px);
+  outline: var(--lib-text-input-outline, revert);
+  color: var(--lib-text-input-color, #333);
+  background: var(--lib-text-input-background, #fff);
+  font: inherit;
+  font-size: var(--lib-text-input-font-size, 14px);
+  unicode-bidi: plaintext;
+
+  &::placeholder {
+    color: var(--lib-text-input-placeholder-color, #666);
+  }
+
+  &:focus-visible {
+    outline: var(--lib-text-input-outline, 3px solid #2457a5);
+    outline-offset: 2px;
+  }
+
+  &:placeholder-shown {
+    direction: var(--lib-text-input-placeholder-direction, inherit);
+  }
+}

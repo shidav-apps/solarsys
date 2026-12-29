@@ -8,8 +8,10 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router, UrlTree } from '@angular/router';
-import { filter, pairwise } from 'rxjs';
-import { AuthSession, AuthStore } from './auth.store';
+import { filter, map, of, pairwise, switchMap, take } from 'rxjs';
+import { AuthSession } from './store/auth.slice';
+import { AuthStore } from './store/auth.store';
+import { MetadataStore } from '../metadata/store/metadata.store';
 
 function sameIdentity(previous: AuthSession, current: AuthSession): boolean {
   if (previous.status === 'authenticated' && current.status === 'authenticated') {
@@ -23,40 +25,31 @@ export class AuthRoutingCoordinator {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly sessionChanges = toObservable<AuthSession>(this.auth.session);
-  private logoutRequested = false;
+  private readonly signInPending = toObservable(this.auth.signInPending);
   private failedTarget: UrlTree | null = null;
   private navigationSequence = 0;
   readonly navigationError = signal(false);
 
-  start(): void {
+  constructor() {
+    inject(MetadataStore);
     this.sessionChanges
       .pipe(
         filter((session) => session.status !== 'initializing'),
         pairwise(),
         filter(([previous, current]) => !sameIdentity(previous, current)),
+        switchMap(([, current]) => current.status === 'authenticated'
+          ? this.signInPending.pipe(filter(() => !this.auth.signInPending()), take(1), map(() => current))
+          : of(current)),
         takeUntilDestroyed(),
       )
-      .subscribe(([, current]) => {
-        const logout = this.logoutRequested && current.status === 'unauthenticated';
-        if (logout) {
-          this.logoutRequested = false;
-        }
+      .subscribe((current) => {
+        const logout = current.status === 'unauthenticated' && current.reason === 'signOut';
         const navigation = this.router.currentNavigation();
         const target = logout
           ? this.router.parseUrl('/')
           : (navigation?.extractedUrl ?? this.router.parseUrl(this.router.url));
         void this.navigate(target, logout || !navigation);
       });
-  }
-
-  async logout(): Promise<void> {
-    this.logoutRequested = true;
-    try {
-      await this.auth.signOut();
-    } catch (error) {
-      this.logoutRequested = false;
-      throw error;
-    }
   }
 
   retry(): void {
@@ -94,6 +87,6 @@ export class AuthRoutingCoordinator {
 export function provideAuthAwareRouting(): EnvironmentProviders {
   return makeEnvironmentProviders([
     AuthRoutingCoordinator,
-    provideEnvironmentInitializer(() => inject(AuthRoutingCoordinator).start()),
+    provideEnvironmentInitializer(() => inject(AuthRoutingCoordinator)),
   ]);
 }

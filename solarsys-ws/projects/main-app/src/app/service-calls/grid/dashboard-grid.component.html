@@ -1,0 +1,75 @@
+@let vm = store.gridVm();
+<div class="table-scroll" [class.compact]="vm.showMessage">
+  <lib-table aria-label="קריאות שירות" [data]="store.error() ? [] : vm.rows" [columns]="columns" [trackBy]="trackById"
+    [rowHeight]="71" [sortable]="true" [sort]="vm.sort" (sortChange)="sortChanged($event)"
+    sortMode="external" [pending]="store.loading()">
+  <lib-column id="call">
+    <div *libCell="let row = item" class="stack"><strong class="call-number" dir="ltr">{{ row.number }}</strong><small dir="ltr">{{ row.opened }}</small></div>
+  </lib-column>
+  <lib-column id="priority">
+    <span *libCell="let row = item" class="priority" [class]="row.priority">{{ row.priorityLabel }}</span>
+  </lib-column>
+  <lib-column id="sla">
+    <span *libCell="let row = item" class="sla" [class]="row.slaTone">{{ row.sla }}</span>
+  </lib-column>
+  <lib-column id="status">
+    <span *libCell="let row = item" class="status" [class]="row.statusKind">{{ row.status }}</span>
+  </lib-column>
+  <lib-column id="site">
+    <div *libCell="let row = item" class="stack"><span dir="auto">{{ row.site }}</span><small dir="auto">{{ row.siteDetail }}</small></div>
+  </lib-column>
+  <lib-column id="customer">
+    <span *libCell="let row = item" dir="auto">{{ row.customer }}</span>
+  </lib-column>
+  <lib-column id="type">
+    <div *libCell="let row = item" class="stack"><span>{{ row.callType }}</span><small>{{ row.diagnosis }} @if (row.billable) { <span class="billable">לחיוב</span> }</small></div>
+  </lib-column>
+  <lib-column id="technician">
+    <span *libCell="let row = item" dir="auto" [class.unassigned]="row.technicianUnassigned">{{ row.technician }}</span>
+  </lib-column>
+  <lib-column id="scheduled">
+    <span *libCell="let row = item" dir="ltr">{{ row.scheduled }}</span>
+  </lib-column>
+  </lib-table>
+</div>
+@if (store.loading()) {
+  <div class="message" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <strong>טוען קריאות...</strong>
+    <p>הסינון והמיון הנוכחיים נשמרים</p>
+  </div>
+} @else if (store.error()) {
+  <div class="message error" role="alert">
+    <span class="state-icon"><lib-icon name="alert" /></span>
+    <strong>לא ניתן לטעון את הקריאות</strong>
+    <p>הסינון נשמר. אפשר לנסות שוב.</p>
+    <button libButton variant="primary" type="button" (click)="store.retry()">ניסיון נוסף</button>
+  </div>
+} @else {
+  @if (vm.noCalls) {
+    <div class="message">
+      <span class="state-icon"><lib-icon name="calls" /></span>
+      <strong>אין עדיין קריאות שירות</strong>
+    </div>
+  } @else if (vm.noMatches) {
+    <div class="message">
+      <span class="state-icon"><lib-icon name="search" /></span>
+      <strong>לא נמצאו קריאות מתאימות</strong>
+      <p>אפשר לשנות את החיפוש או להסיר את הסינון הפעיל</p>
+      @if (store.hasActiveFilters()) {
+        <button libButton type="button" (click)="store.clearAll()">ניקוי כל המסננים</button>
+      }
+    </div>
+  }
+  <footer>
+    <span>מוצגות {{ vm.rows.length }} מתוך {{ store.total() }} קריאות</span>
+    @if (store.appendError()) {
+      <span role="alert">לא ניתן לטעון קריאות נוספות.</span>
+      <button libButton type="button" (click)="store.loadMore()">ניסיון נוסף</button>
+    } @else if (store.continuation()) {
+      <button libButton type="button" [disabled]="store.appendLoading()" (click)="store.loadMore()">
+        {{ store.appendLoading() ? 'טוענים...' : 'טעינת קריאות נוספות' }}
+      </button>
+    }
+  </footer>
+}

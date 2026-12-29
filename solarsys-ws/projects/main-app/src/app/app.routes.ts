@@ -5,11 +5,14 @@ export const routes: Routes = [
   {
     path: '',
     canMatch: [matchAuthenticated],
+    data: { transitionPage: 'authenticated' },
+    loadComponent: () =>
+      import('./authenticated-shell/authenticated-shell.component').then((m) => m.AuthenticatedShell),
     children: [
       {
         path: '',
         pathMatch: 'full',
-        loadComponent: () => import('./home/home.component').then((m) => m.Home),
+        loadComponent: () => import('./service-calls/dashboard.component').then((m) => m.Dashboard),
       },
       {
         path: '**',
@@ -20,6 +23,7 @@ export const routes: Routes = [
   {
     path: '**',
     canMatch: [matchUnauthenticated],
+    data: { transitionPage: 'login' },
     loadComponent: () => import('./login/login.component').then((m) => m.Login),
   },
   {

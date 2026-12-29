@@ -2,7 +2,8 @@ import { inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CanMatchFn } from '@angular/router';
 import { filter, map, take } from 'rxjs';
-import { AuthSession, AuthStore } from './auth.store';
+import { AuthSession } from './store/auth.slice';
+import { AuthStore } from './store/auth.store';
 
 function isDecided(session: AuthSession): boolean {
   return session.status !== 'initializing';
